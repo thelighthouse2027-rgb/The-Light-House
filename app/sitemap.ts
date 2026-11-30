@@ -7,19 +7,15 @@ const baseUrl = 'https://www.thelighthousee.com'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sitemapEntries: MetadataRoute.Sitemap = []
 
-  // 1. الصفحات الثابتة
+  // 1. الصفحات الأساسية الثابتة فقط (الشغالة بنسبة 100% بدون أي روابط محذوفة)
   const staticRoutes = [
     { path: '', changeFreq: 'daily' as const, priority: 1.0 },
-    { path: '/about', changeFreq: 'weekly' as const, priority: 0.8 },
     { path: '/services', changeFreq: 'daily' as const, priority: 0.9 },
-    { path: '/media', changeFreq: 'weekly' as const, priority: 0.7 },
+    { path: '/about', changeFreq: 'weekly' as const, priority: 0.8 },
     { path: '/contact', changeFreq: 'weekly' as const, priority: 0.8 },
-    { path: '/features/underwater-photography', changeFreq: 'monthly' as const, priority: 0.7 },
-    { path: '/features/wreck-diving', changeFreq: 'monthly' as const, priority: 0.7 },
-    { path: '/features/snorkeling', changeFreq: 'monthly' as const, priority: 0.7 },
-    { path: '/features/night-diving', changeFreq: 'monthly' as const, priority: 0.7 },
-    { path: '/features/coral-reefs', changeFreq: 'monthly' as const, priority: 0.7 },
-    { path: '/features/diving-experience', changeFreq: 'monthly' as const, priority: 0.7 },
+    { path: '/media', changeFreq: 'weekly' as const, priority: 0.7 },
+    { path: '/privacy', changeFreq: 'monthly' as const, priority: 0.5 },
+    { path: '/terms', changeFreq: 'monthly' as const, priority: 0.5 },
   ]
 
   // بناء روابط اللغات للصفحات الثابتة
@@ -39,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   })
 
-  // 2. جلب صفحات الخدمات من Sanity (الصفحات النشطة فقط وبالمسار السليم)
+  // 2. جلب صفحات الخدمات والرحلات النشطة فقط من Sanity
   try {
     const sanityPages = await client.fetch(`
       *[_type == "flexiblePage" && defined(slug.current) && isActive != false] {
@@ -49,9 +45,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     `)
 
     sanityPages.forEach((page: { slug: string; _updatedAt: string }) => {
-      const cleanSlug = page.slug?.trim()
-      if (!cleanSlug || cleanSlug === '/') return
+      const rawSlug = page.slug?.trim()
+      // حماية صارمة: منع الروابط الفارغة أو التي تبدأ برموز خطأ مثل $ أو /
+      if (!rawSlug || rawSlug === '/' || rawSlug === '$') return
 
+      const cleanSlug = rawSlug.replace(/^\/+/, '').replace(/^\$+/, '')
       const servicePath = `/services/${cleanSlug}`
 
       languages.forEach((lang) => {
