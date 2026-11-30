@@ -30,6 +30,7 @@ export async function generateMetadata({
         'de': `${domain}/de`,
         'fr': `${domain}/fr`,
         'pl': `${domain}/pl`,
+        'x-default': `${domain}/en`,
       },
     },
     openGraph: {
@@ -63,14 +64,17 @@ export default async function LocaleLayout({
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'TouristInformationCenter',
+    '@type': ['SportsActivityLocation', 'LocalBusiness'],
     'name': 'The Light House Diving Center',
+    'alternateName': 'مركز ذا لايت هاوس للغوص',
     'description': 'Premier diving and safari center in Hurghada offering PADI & CMAS courses, daily boat diving, snorkeling, and wreck excursions.',
     'image': 'https://www.thelighthousee.com/images/hero-bg.jpg',
     '@id': 'https://www.thelighthousee.com',
     'url': 'https://www.thelighthousee.com',
     'telephone': '+201036930803',
     'priceRange': '€€',
+    'currenciesAccepted': 'EUR, EGP, USD',
+    'hasMap': 'https://maps.app.goo.gl/Tga72jbAFuDDgFJW7',
     'address': {
       '@type': 'PostalAddress',
       'streetAddress': 'Sahl Hasheesh Road, Long Beach Resort',
@@ -84,21 +88,24 @@ export default async function LocaleLayout({
       'latitude': 27.0858,
       'longitude': 33.8647,
     },
-    'openingHoursSpecification': {
-      '@type': 'OpeningHoursSpecification',
-      'dayOfWeek': [
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-        'Sunday'
-      ],
-      'opens': '08:30',
-      'closes': '17:00'
-    },
+    'openingHoursSpecification': [
+      {
+        '@type': 'OpeningHoursSpecification',
+        'dayOfWeek': [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday'
+        ],
+        'opens': '08:30',
+        'closes': '17:00'
+      }
+    ],
     'sameAs': [
+      'https://maps.app.goo.gl/Tga72jbAFuDDgFJW7',
       'https://www.facebook.com/thelighthousee',
       'https://www.instagram.com/thelighthousee'
     ]
