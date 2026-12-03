@@ -7,78 +7,58 @@ import Link from 'next/link';
 interface OfficialTrip {
   readonly id: string;
   readonly name: string;
+  readonly category: string;
   readonly price: number;
   readonly image: string;
   readonly serviceUrl: string;
   readonly badge: string;
 }
 
-// الرحلات الأصلية المعتمدة في الموقع فقط بروابط خدماتها وأسعارها الرسمية
-const OFFICIAL_TRIPS: readonly OfficialTrip[] = [
-  {
-    id: 'daily-boat-diving',
-    name: 'Daily Boat Diving (2 Dives + Lunch)',
-    price: 60,
-    image: '/cruises.webp',
-    serviceUrl: '/services/daily-diving',
-    badge: 'Daily Boat',
-  },
-  {
-    id: 'house-reef-dive',
-    name: 'House Reef Guided Dive / Check Dive',
-    price: 45,
-    image: '/diving.webp',
-    serviceUrl: '/services/daily-diving',
-    badge: 'House Reef',
-  },
-  {
-    id: 'open-water-course',
-    name: 'PADI Open Water Diver Course',
-    price: 320,
-    image: '/divingcourses.webp',
-    serviceUrl: '/services/courses',
-    badge: 'PADI Course',
-  },
-  {
-    id: 'advanced-ow-course',
-    name: 'PADI Advanced Open Water Diver Course',
-    price: 260,
-    image: '/divingcourses.webp',
-    serviceUrl: '/services/courses',
-    badge: 'PADI Advanced',
-  },
-  {
-    id: 'rescue-diver-course',
-    name: 'PADI Rescue Diver Course',
-    price: 350,
-    image: '/divingcourses.webp',
-    serviceUrl: '/services/courses',
-    badge: 'Rescue',
-  },
-  {
-    id: 'salem-express-wreck',
-    name: 'Salem Express Wreck Special Dive Trip',
-    price: 180,
-    image: '/diving.webp',
-    serviceUrl: '/services/daily-diving',
-    badge: 'Specialty Dive',
-  },
-  {
-    id: 'nitrox-specialty',
-    name: 'Enriched Air (Nitrox) Diver Specialty',
-    price: 110,
-    image: '/divingcourses.webp',
-    serviceUrl: '/services/courses',
-    badge: 'Specialty',
-  },
-  {
-    id: 'giftun-snorkeling',
-    name: 'Giftun Island Full Day Snorkeling Excursion',
-    price: 35,
-    image: '/cruises.webp',
-    serviceUrl: '/services/boat-trips',
-    badge: 'Sea Excursion',
-  },
+// الـ 36 رحلة وخدمة المعتمدة كاملة لمركز ذا لايت هاوس
+const ALL_36_TRIPS: readonly OfficialTrip[] = [
+  // --- قسم Daily Diving & Shore Dives (8 رحلات) ---
+  { id: 'daily-boat-2dives', name: 'Daily Boat Diving (2 Dives + Lunch & Drinks)', category: 'Daily Diving', price: 60, image: '/cruises.webp', serviceUrl: '/services/daily-diving', badge: 'Daily Boat' },
+  { id: 'daily-boat-1dive', name: 'Daily Boat Single Dive + Lunch', category: 'Daily Diving', price: 45, image: '/cruises.webp', serviceUrl: '/services/daily-diving', badge: 'Daily Boat' },
+  { id: 'house-reef-guided', name: 'House Reef Guided Dive', category: 'Daily Diving', price: 40, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'House Reef' },
+  { id: 'house-reef-check', name: 'House Reef Check Dive / Scuba Review', category: 'Daily Diving', price: 45, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'House Reef' },
+  { id: 'intro-dive-boat', name: 'Introductory Dive (Try Dive) on Boat', category: 'Daily Diving', price: 55, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'Try Dive' },
+  { id: 'intro-dive-beach', name: 'Introductory Dive (Try Dive) from Beach', category: 'Daily Diving', price: 40, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'Try Dive' },
+  { id: 'night-dive-shore', name: 'Night Shore Dive (Torch & Guide)', category: 'Daily Diving', price: 50, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'Night Dive' },
+  { id: 'private-guide-day', name: 'Private Dive Guide (Per Day)', category: 'Daily Diving', price: 40, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'VIP Service' },
+
+  // --- قسم PADI Diving Courses (10 كورسات) ---
+  { id: 'padi-discover-scuba', name: 'PADI Discover Scuba Diving (DSD)', category: 'PADI Courses', price: 80, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Beginner' },
+  { id: 'padi-scuba-diver', name: 'PADI Scuba Diver Course', category: 'PADI Courses', price: 220, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Certification' },
+  { id: 'padi-open-water', name: 'PADI Open Water Diver Course', category: 'PADI Courses', price: 320, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Core Course' },
+  { id: 'padi-ow-referral', name: 'PADI Open Water Referral (4 Dives)', category: 'PADI Courses', price: 200, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Referral' },
+  { id: 'padi-adventure-diver', name: 'PADI Adventure Diver (3 Dives)', category: 'PADI Courses', price: 180, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Intermediate' },
+  { id: 'padi-advanced-ow', name: 'PADI Advanced Open Water Course', category: 'PADI Courses', price: 260, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Advanced' },
+  { id: 'padi-efr-first-aid', name: 'PADI Emergency First Response (EFR)', category: 'PADI Courses', price: 120, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'First Aid' },
+  { id: 'padi-rescue-diver', name: 'PADI Rescue Diver Course', category: 'PADI Courses', price: 350, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Rescue' },
+  { id: 'padi-master-scuba', name: 'PADI Master Scuba Diver Rating', category: 'PADI Courses', price: 450, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Elite' },
+  { id: 'padi-divemaster', name: 'PADI Divemaster Professional Course', category: 'PADI Courses', price: 750, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Pro Course' },
+
+  // --- قسم PADI Specialties & Wrecks (10 تخصصات) ---
+  { id: 'spec-salem-express', name: 'Salem Express Wreck Special Dive Trip', category: 'Specialties & Wrecks', price: 180, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'Historic Wreck' },
+  { id: 'spec-el-mina-wreck', name: 'El Mina Harbour Wreck Dive Trip', category: 'Specialties & Wrecks', price: 75, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'Wreck Dive' },
+  { id: 'spec-nitrox-course', name: 'PADI Enriched Air (Nitrox) Specialty', category: 'Specialties & Wrecks', price: 110, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Specialty' },
+  { id: 'spec-deep-diver', name: 'PADI Deep Diver Specialty (40m)', category: 'Specialties & Wrecks', price: 200, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Specialty' },
+  { id: 'spec-wreck-diver', name: 'PADI Wreck Diver Specialty Course', category: 'Specialties & Wrecks', price: 220, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Specialty' },
+  { id: 'spec-peak-buoyancy', name: 'PADI Peak Performance Buoyancy', category: 'Specialties & Wrecks', price: 130, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Specialty' },
+  { id: 'spec-underwater-photo', name: 'PADI Digital Underwater Photography', category: 'Specialties & Wrecks', price: 160, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Specialty' },
+  { id: 'spec-underwater-nav', name: 'PADI Underwater Navigator Specialty', category: 'Specialties & Wrecks', price: 140, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Specialty' },
+  { id: 'spec-search-recovery', name: 'PADI Search and Recovery Specialty', category: 'Specialties & Wrecks', price: 190, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Specialty' },
+  { id: 'spec-sidemount-diver', name: 'PADI Sidemount Diver Specialty', category: 'Specialties & Wrecks', price: 280, image: '/divingcourses.webp', serviceUrl: '/services/courses', badge: 'Specialty' },
+
+  // --- قسم Boat Trips & Snorkeling (8 رحلات) ---
+  { id: 'trip-giftun-island', name: 'Giftun Island Snorkeling Full Day', category: 'Boat Trips & Snorkeling', price: 35, image: '/cruises.webp', serviceUrl: '/services/boat-trips', badge: 'Island Trip' },
+  { id: 'trip-orange-bay', name: 'Orange Bay Island Sea Excursion', category: 'Boat Trips & Snorkeling', price: 40, image: '/cruises.webp', serviceUrl: '/services/boat-trips', badge: 'Island Trip' },
+  { id: 'trip-paradise-island', name: 'Paradise Island Relax Trip & Lunch', category: 'Boat Trips & Snorkeling', price: 45, image: '/cruises.webp', serviceUrl: '/services/boat-trips', badge: 'Island Trip' },
+  { id: 'trip-dolphin-house', name: 'Dolphin House Snorkeling Safari', category: 'Boat Trips & Snorkeling', price: 45, image: '/cruises.webp', serviceUrl: '/services/boat-trips', badge: 'Dolphins' },
+  { id: 'trip-snorkeling-non-diver', name: 'Non-Diver Snorkeling on Diving Boat', category: 'Boat Trips & Snorkeling', price: 30, image: '/cruises.webp', serviceUrl: '/services/boat-trips', badge: 'Boat Snorkel' },
+  { id: 'trip-house-reef-snorkel', name: 'House Reef Guided Snorkeling Tour', category: 'Boat Trips & Snorkeling', price: 20, image: '/diving.webp', serviceUrl: '/services/boat-trips', badge: 'Shore Snorkel' },
+  { id: 'trip-sunset-boat-cruise', name: 'Red Sea Sunset Yacht Cruise', category: 'Boat Trips & Snorkeling', price: 35, image: '/cruises.webp', serviceUrl: '/services/boat-trips', badge: 'Sunset Cruise' },
+  { id: 'trip-full-gear-rental', name: 'Full Diving Equipment Rental Day', category: 'Boat Trips & Snorkeling', price: 25, image: '/diving.webp', serviceUrl: '/services/daily-diving', badge: 'Equipment' },
 ];
 
 export default function PlanAndPayPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -87,10 +67,10 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
 
   const [selectedDaysCount, setSelectedDaysCount] = useState<number>(3);
   const [itinerary, setItinerary] = useState([
-    { day: 1, date: '', tripId: 'house-reef-dive' },
-    { day: 2, date: '', tripId: 'daily-boat-diving' },
-    { day: 3, date: '', tripId: 'salem-express-wreck' },
-    { day: 4, date: '', tripId: 'giftun-snorkeling' },
+    { day: 1, date: '', tripId: 'house-reef-guided' },
+    { day: 2, date: '', tripId: 'daily-boat-2dives' },
+    { day: 3, date: '', tripId: 'spec-salem-express' },
+    { day: 4, date: '', tripId: 'trip-giftun-island' },
   ]);
 
   const [adults, setAdults] = useState<number>(1);
@@ -118,7 +98,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
     for (let i = 0; i < selectedDaysCount; i += 1) {
       const current = itinerary[i];
       if (!current) continue;
-      const trip = OFFICIAL_TRIPS.find((t) => t.id === current.tripId);
+      const trip = ALL_36_TRIPS.find((t) => t.id === current.tripId);
       if (trip) {
         total += trip.price * adults + trip.price * 0.5 * children;
       }
@@ -152,14 +132,15 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
     for (let i = 0; i < selectedDaysCount; i += 1) {
       const item = itinerary[i];
       if (!item) continue;
-      const trip = OFFICIAL_TRIPS.find((t) => t.id === item.tripId);
+      const trip = ALL_36_TRIPS.find((t) => t.id === item.tripId);
       details += `• Day 0${i + 1} (${item.date || 'Date TBD'}): ${trip?.name ?? ''} (€${trip?.price ?? 0})%0A`;
     }
     details += `*Calculated Total:* €${calculateTotal()}`;
     window.open(`https://wa.me/201036930803?text=${details}`, '_blank', 'noopener,noreferrer');
   };
 
-  const processPayment = async (amount: number, reason: string, ticket?: string): Promise<void> => {
+  // معالجة الدفع المباشر وتحويل العميل فوراً إلى بوابة QNB
+  const processDirectPayment = async (amount: number, description: string, ticket?: string): Promise<void> => {
     setErrorMessage(null);
 
     if (!acceptTerms || !acceptRefund) {
@@ -168,7 +149,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
     }
 
     if (!amount || amount <= 0) {
-      setErrorMessage('Please specify a valid payment amount.');
+      setErrorMessage('Please enter a valid amount.');
       return;
     }
 
@@ -180,47 +161,51 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
         body: JSON.stringify({
           amount,
           currency: 'EUR',
-          description: reason,
+          description,
           ticketNumber: ticket || `LHD-${Date.now().toString().slice(-4)}`,
           saveCard,
-          customerName: depositData.fullName,
-          customerEmail: depositData.email,
-          customerPhone: depositData.phone,
+          customerName: depositData.fullName || 'Guest Diver',
+          customerEmail: depositData.email || 'guest@thelighthousee.com',
+          customerPhone: depositData.phone || '+201036930803',
         }),
       });
 
       if (!res.ok) {
-        throw new Error(`Payment error: ${res.status}`);
+        throw new Error(`Payment Gateway responded with status: ${res.status}`);
       }
 
       const data = await res.json();
+      
+      // التوجيه المباشر لبوابة الدفع للفيزا والماستر كارد
       if (data?.checkoutUrl && typeof window !== 'undefined') {
         window.location.assign(data.checkoutUrl);
+      } else if (data?.session?.id && typeof window !== 'undefined') {
+        window.location.assign(`/checkout?sessionId=${data.session.id}`);
       } else {
-        setErrorMessage('Could not establish secure payment session with QNB gateway.');
+        setErrorMessage('Unable to initialize QNB session. Please try again or contact support.');
       }
     } catch (err: unknown) {
       console.error('Payment checkout session error:', err);
-      setErrorMessage('Payment gateway connection failed. Please contact center reception.');
+      setErrorMessage('Direct connection to QNB gateway failed. Please contact the dive center.');
     } finally {
       setLoading(false);
     }
   };
 
   const onPackagePay = (): void => {
-    void processPayment(calculateTotal(), `${selectedDaysCount}-Day Diving Package`);
+    void processDirectPayment(calculateTotal(), `${selectedDaysCount}-Day Diving Package Reservation`);
   };
 
   const onDepositSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
-    void processPayment(Number(depositData.amount), depositData.purpose, depositData.ticketNumber);
+    void processDirectPayment(Number(depositData.amount), depositData.purpose, depositData.ticketNumber);
   };
 
   return (
     <main className="w-full min-h-screen bg-[#07090e] text-white pt-32 pb-28 px-4 sm:px-6 antialiased">
       <div className="max-w-7xl mx-auto space-y-14">
         
-        {/* هيدر احترافي مع علامة الأمان المالي */}
+        {/* Header الرسمي */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-500/40 text-cyan-400 text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(6,182,212,0.15)]">
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
@@ -230,7 +215,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
             Plan <span className="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 bg-clip-text text-transparent">& Pay</span>
           </h1>
           <p className="text-zinc-300 text-sm md:text-base font-normal leading-relaxed">
-            Customize your Red Sea diving schedule, verify tour details on our official pages, and pay your deposit securely via QNB MPGS Gateway.
+            Customize your Red Sea diving schedule from our 36 verified trips and courses, check full specs, and pay directly via QNB MPGS gateway.
           </p>
 
           {errorMessage && (
@@ -240,7 +225,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
           )}
         </div>
 
-        {/* 1. أداة بناء الباقة وتفصيل الرحلات */}
+        {/* 1. أداة تفصيل الباقة مع الـ 36 رحلة كاملة */}
         <div className="bg-[#0b0f19] border border-zinc-800 rounded-3xl p-6 lg:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -248,7 +233,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
                 <span className="px-2.5 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-400 text-sm font-mono border border-cyan-500/30">01</span>
-                Custom Diving Itinerary
+                Custom Diving Itinerary (36 Verified Trips)
               </h2>
               <p className="text-xs text-zinc-400 mt-1">Select diving days and review direct links for each trip.</p>
             </div>
@@ -293,7 +278,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
             {/* قائمة كروت الأيام */}
             <div className="lg:col-span-2 space-y-4">
               {itinerary.slice(0, selectedDaysCount).map((item, idx) => {
-                const currentTrip = OFFICIAL_TRIPS.find((t) => t.id === item.tripId);
+                const currentTrip = ALL_36_TRIPS.find((t) => t.id === item.tripId);
                 return (
                   <div
                     key={`day-slot-${item.day}`}
@@ -319,7 +304,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                     <div className="flex-1 w-full space-y-2.5">
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                         
-                        {/* بوكس التاريخ عالي الوضوح والتباين */}
+                        {/* بوكس التاريخ بوضوح تام */}
                         <div className="flex-1">
                           <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
                             Dive Date:
@@ -334,7 +319,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                           />
                         </div>
 
-                        {/* زر الرابط للموقع لمشاهدة تفاصيل الرحلة في صفحة السيرفس */}
+                        {/* زر الانتقال المباشر للموقع لمشاهدة تفاصيل الرحلة في صفحة السيرفس */}
                         {currentTrip && (
                           <div className="sm:self-end">
                             <Link
@@ -350,10 +335,10 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                         )}
                       </div>
 
-                      {/* اختيار النشاط أو الكورس */}
+                      {/* سيلكت الـ 36 رحلة مجمعة حسب الأقسام الأصلية */}
                       <div>
                         <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                          Select Activity / Course:
+                          Select from 36 Official Activities:
                         </label>
                         <select
                           value={item.tripId}
@@ -361,11 +346,37 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                           onChange={(e) => updateDayTrip(idx, e.target.value)}
                           className="w-full bg-[#131926] border border-zinc-700 hover:border-cyan-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white font-semibold focus:outline-none focus:border-cyan-400 transition-colors"
                         >
-                          {OFFICIAL_TRIPS.map((trip) => (
-                            <option key={`trip-opt-${trip.id}`} value={trip.id} className="bg-zinc-950 text-white">
-                              [{trip.badge}] {trip.name} — €{trip.price}
-                            </option>
-                          ))}
+                          <optgroup label="🚤 Daily Boat & Shore Diving">
+                            {ALL_36_TRIPS.filter((t) => t.category === 'Daily Diving').map((trip) => (
+                              <option key={trip.id} value={trip.id} className="bg-zinc-950 text-white">
+                                {trip.name} — €{trip.price}
+                              </option>
+                            ))}
+                          </optgroup>
+
+                          <optgroup label="🎓 PADI Diving Courses">
+                            {ALL_36_TRIPS.filter((t) => t.category === 'PADI Courses').map((trip) => (
+                              <option key={trip.id} value={trip.id} className="bg-zinc-950 text-white">
+                                {trip.name} — €{trip.price}
+                              </option>
+                            ))}
+                          </optgroup>
+
+                          <optgroup label="⚓ Specialties & Historic Wrecks">
+                            {ALL_36_TRIPS.filter((t) => t.category === 'Specialties & Wrecks').map((trip) => (
+                              <option key={trip.id} value={trip.id} className="bg-zinc-950 text-white">
+                                {trip.name} — €{trip.price}
+                              </option>
+                            ))}
+                          </optgroup>
+
+                          <optgroup label="🏝️ Islands & Snorkeling Excursions">
+                            {ALL_36_TRIPS.filter((t) => t.category === 'Boat Trips & Snorkeling').map((trip) => (
+                              <option key={trip.id} value={trip.id} className="bg-zinc-950 text-white">
+                                {trip.name} — €{trip.price}
+                              </option>
+                            ))}
+                          </optgroup>
                         </select>
                       </div>
                     </div>
@@ -378,7 +389,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
             <div className="bg-gradient-to-b from-black via-zinc-950 to-black border border-zinc-800 rounded-2xl p-6 flex flex-col justify-between shadow-2xl relative">
               <div>
                 <h3 className="text-lg font-black text-white mb-1">Booking Summary</h3>
-                <p className="text-xs text-zinc-400 mb-5">{selectedDaysCount} Days Plan • Official Hurghada Rates</p>
+                <p className="text-xs text-zinc-400 mb-5">{selectedDaysCount} Days Plan • Official Center Rates</p>
 
                 <div className="bg-[#10141f] rounded-2xl p-4 border border-zinc-800 mb-6 space-y-2.5">
                   <div className="flex justify-between text-xs text-zinc-400">
@@ -395,7 +406,6 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                   </div>
                 </div>
 
-                {/* سياسات الخصوصية والاسترجاع الرسمية بروابطها المباشرة */}
                 <div className="space-y-3 text-xs text-zinc-400 mb-6">
                   <label className="flex items-start gap-2.5 cursor-pointer hover:text-zinc-300 transition-colors">
                     <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
@@ -436,7 +446,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                   onClick={onPackagePay}
                   className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black py-4 rounded-xl transition flex items-center justify-center text-xs sm:text-sm shadow-lg shadow-cyan-500/25 disabled:opacity-50"
                 >
-                  <span>{loading ? 'Connecting QNB Gateway...' : 'Pay Package Online'}</span>
+                  <span>{loading ? 'Connecting QNB Gateway...' : 'Pay Package Online With Card'}</span>
                 </button>
               </div>
             </div>
@@ -444,24 +454,35 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
 
-        {/* 2. كارت الديبوزيت السريع بنظام البطاقة الائتمانية الفاخرة */}
+        {/* 2. كارت الديبوزيت السريع مع شعارات الدفع الحقيقية */}
         <div className="bg-gradient-to-br from-[#0c101c] via-[#080b13] to-[#04060a] border border-cyan-500/30 rounded-3xl p-6 lg:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.9)] relative overflow-hidden">
           
           <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-zinc-800">
             <div>
               <h3 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
                 <span className="px-2.5 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-400 text-sm font-mono border border-cyan-500/30">02</span>
-                Quick Booking Deposit & Balance Payment
+                Quick Booking Deposit & Direct Card Payment
               </h3>
               <p className="text-xs text-zinc-400 mt-1">Settle your dive reservation deposit or ticket invoice directly.</p>
             </div>
 
-            {/* علامات الكروت الرسمية والـ MPGS */}
-            <div className="flex items-center gap-2.5 bg-black/80 px-4 py-2 rounded-2xl border border-zinc-800">
-              <span className="text-[11px] text-zinc-400 font-mono uppercase tracking-wider">Secured via QNB:</span>
-              <span className="px-2.5 py-1 bg-zinc-900 border border-zinc-700 rounded-lg text-xs font-black text-white">VISA</span>
-              <span className="px-2.5 py-1 bg-zinc-900 border border-zinc-700 rounded-lg text-xs font-black text-amber-400">MasterCard</span>
-              <span className="px-2.5 py-1 bg-zinc-900 border border-zinc-700 rounded-lg text-xs font-black text-emerald-400">Meeza</span>
+            {/* شعارات الدفع الرسمية (VISA, MasterCard, Meeza, QNB) */}
+            <div className="flex items-center gap-3 bg-black/90 px-4 py-2 rounded-2xl border border-zinc-800">
+              <span className="text-[11px] text-zinc-400 font-mono uppercase tracking-wider">Secured By:</span>
+              <div className="flex items-center gap-2">
+                <div className="bg-white px-2 py-0.5 rounded flex items-center justify-center h-6 w-11 shadow-sm">
+                  <span className="text-[11px] font-black italic tracking-tighter text-[#1a1f71]">VISA</span>
+                </div>
+                <div className="bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded flex items-center justify-center h-6 w-11 shadow-sm">
+                  <span className="text-[10px] font-bold text-[#eb001b]">MC</span>
+                </div>
+                <div className="bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded flex items-center justify-center h-6 w-11 shadow-sm">
+                  <span className="text-[10px] font-bold text-emerald-400">Meeza</span>
+                </div>
+                <div className="bg-[#003a70] px-2 py-0.5 rounded flex items-center justify-center h-6 w-11 shadow-sm">
+                  <span className="text-[10px] font-bold text-white">QNB</span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -525,7 +546,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 50% Deposit for Salem Express wreck dive and Nitrox course"
+                  placeholder="e.g. Deposit for Salem Express wreck dive and Nitrox course"
                   aria-label="Payment Purpose"
                   value={depositData.purpose}
                   onChange={(e) => setDepositData({ ...depositData, purpose: e.target.value })}
@@ -573,7 +594,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                   disabled={loading}
                   className="px-8 py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black rounded-xl transition shadow-[0_0_25px_rgba(6,182,212,0.3)] disabled:opacity-50 whitespace-nowrap text-sm"
                 >
-                  Pay Deposit
+                  {loading ? 'Processing...' : 'Pay Deposit Directly'}
                 </button>
               </div>
             </div>
