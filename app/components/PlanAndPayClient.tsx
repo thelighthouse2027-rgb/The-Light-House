@@ -8,12 +8,11 @@ export interface TripItem {
   name: string;
   price: number;
   image: string;
-  category?: 'daily' | 'courses' | 'specialties' | 'trips' | 'private';
-  badge?: string;
-  desc?: string;
+  category: 'daily' | 'courses' | 'specialties' | 'trips' | 'private';
+  badge: string;
 }
 
-const DEFAULT_TRIPS: TripItem[] = [
+const DEFAULT_TRIPS: readonly TripItem[] = [
   { id: 'daily-boat', name: 'Daily Boat Diving (2 Dives + Lunch)', price: 60, image: '/cruises.webp', category: 'daily', badge: 'Daily' },
   { id: 'house-reef', name: 'House Reef Guided / Check Dive', price: 45, image: '/diving.webp', category: 'daily', badge: 'House Reef' },
   { id: 'private-daily-boat', name: 'Private Daily Boat VIP', price: 500, image: '/cruises.webp', category: 'private', badge: 'Private Yacht' },
@@ -29,7 +28,7 @@ export default function PlanAndPayClient({
   initialTrips = DEFAULT_TRIPS,
   locale,
 }: {
-  initialTrips?: TripItem[];
+  initialTrips?: readonly TripItem[];
   locale: string;
 }) {
   const trips = initialTrips;
@@ -48,6 +47,8 @@ export default function PlanAndPayClient({
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [acceptRefund, setAcceptRefund] = useState(false);
   const [saveCard, setSaveCard] = useState(false);
+
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [depositData, setDepositData] = useState({
     fullName: '',
@@ -76,36 +77,42 @@ export default function PlanAndPayClient({
   };
 
   const updateDayTrip = (dayIndex: number, tripId: string) => {
-    const updated = [...itinerary];
-    updated[dayIndex].tripId = tripId;
-    setItinerary(updated);
+    setItinerary((prev) => {
+      const updated = [...prev];
+      updated[dayIndex] = { ...updated[dayIndex], tripId };
+      return updated;
+    });
   };
 
   const updateDayDate = (dayIndex: number, date: string) => {
-    const updated = [...itinerary];
-    updated[dayIndex].date = date;
-    setItinerary(updated);
+    setItinerary((prev) => {
+      const updated = [...prev];
+      updated[dayIndex] = { ...updated[dayIndex], date };
+      return updated;
+    });
   };
 
   const handleWhatsAppInquiry = () => {
-    let details = `Hello The Lighthouse Diving Center!%0A*Plan & Pay Request:*%0A`;
+    let details = `Hello The Lighthouse Diving Center!%0A*Plan & Pay Request (%2F${locale}):*%0A`;
     details += `• Adults: ${adults}, Children: ${children}%0A`;
     for (let i = 0; i < selectedDaysCount; i++) {
       const trip = trips.find((t) => t.id === itinerary[i].tripId);
-      details += `• Day ${i + 1} (${itinerary[i].date || 'TBD'}): ${trip?.name} (€${trip?.price})%0A`;
+      details += `• Day ${i + 1} (${itinerary[i].date || 'Date TBD'}): ${trip?.name} (€${trip?.price})%0A`;
     }
     details += `*Total Estimate:* €${calculateTotal()}`;
-    window.open(`https://wa.me/201036930803?text=${details}`, '_blank');
+    window.open(`https://wa.me/201036930803?text=${details}`, '_blank', 'noopener,noreferrer');
   };
 
   const handlePayment = async (amount: number, reason: string, ticket?: string) => {
+    setErrorMessage(null);
+
     if (!acceptTerms || !acceptRefund) {
-      alert('Please accept QNB Terms & Conditions and Refund Policy.');
+      setErrorMessage('Please accept QNB Terms & Conditions and Refund Policy before proceeding.');
       return;
     }
 
     if (!amount || amount <= 0) {
-      alert('Please enter a valid amount.');
+      setErrorMessage('Please enter a valid payment amount.');
       return;
     }
 
@@ -126,14 +133,19 @@ export default function PlanAndPayClient({
         }),
       });
 
-      const data = await res.json();
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
-      } else {
-        alert('Payment session initiation failed. Please try again.');
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
       }
-    } catch {
-      alert('Could not connect to payment gateway.');
+
+      const data = await res.json();
+      if (data?.checkoutUrl && typeof window !== 'undefined') {
+        window.location.assign(data.checkoutUrl);
+      } else {
+        setErrorMessage('Payment session could not be created. Please try again.');
+      }
+    } catch (err) {
+      console.error('Payment checkout session error:', err);
+      setErrorMessage('Payment gateway connection failed. Please contact center support.');
     } finally {
       setLoading(false);
     }
@@ -141,6 +153,12 @@ export default function PlanAndPayClient({
 
   return (
     <div className="space-y-16">
+      {errorMessage && (
+        <div className="p-4 rounded-xl bg-red-950/80 border border-red-500/50 text-red-200 text-sm">
+          {errorMessage}
+        </div>
+      )}
+
       {/* 1. بناء باقة الأيام المرنة */}
       <div className="bg-gradient-to-b from-zinc-900/90 to-zinc-950/95 border border-zinc-800/90 rounded-3xl p-6 lg:p-10 backdrop-blur-2xl shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-6 mb-8 pb-6 border-b border-zinc-800">
@@ -171,15 +189,15 @@ export default function PlanAndPayClient({
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-3 bg-black/80 px-4 py-2 rounded-2xl border border-zinc-800 text-xs">
               <span className="text-zinc-400">Adults:</span>
-              <button type="button" onClick={() => setAdults(Math.max(1, adults - 1))} className="w-6 h-6 rounded bg-zinc-900 text-cyan-400 font-bold">-</button>
+              <button type="button" aria-label="Decrease adults" onClick={() => setAdults((prev) => Math.max(1, prev - 1))} className="w-6 h-6 rounded bg-zinc-900 text-cyan-400 font-bold">-</button>
               <span className="text-white font-bold text-sm">{adults}</span>
-              <button type="button" onClick={() => setAdults(adults + 1)} className="w-6 h-6 rounded bg-zinc-900 text-cyan-400 font-bold">+</button>
+              <button type="button" aria-label="Increase adults" onClick={() => setAdults((prev) => prev + 1)} className="w-6 h-6 rounded bg-zinc-900 text-cyan-400 font-bold">+</button>
             </div>
             <div className="flex items-center gap-3 bg-black/80 px-4 py-2 rounded-2xl border border-zinc-800 text-xs">
               <span className="text-zinc-400">Children:</span>
-              <button type="button" onClick={() => setChildren(Math.max(0, children - 1))} className="w-6 h-6 rounded bg-zinc-900 text-cyan-400 font-bold">-</button>
+              <button type="button" aria-label="Decrease children" onClick={() => setChildren((prev) => Math.max(0, prev - 1))} className="w-6 h-6 rounded bg-zinc-900 text-cyan-400 font-bold">-</button>
               <span className="text-white font-bold text-sm">{children}</span>
-              <button type="button" onClick={() => setChildren(children + 1)} className="w-6 h-6 rounded bg-zinc-900 text-cyan-400 font-bold">+</button>
+              <button type="button" aria-label="Increase children" onClick={() => setChildren((prev) => prev + 1)} className="w-6 h-6 rounded bg-zinc-900 text-cyan-400 font-bold">+</button>
             </div>
           </div>
         </div>
@@ -199,6 +217,7 @@ export default function PlanAndPayClient({
                       src={currentTrip?.image || '/diving.webp'}
                       alt={currentTrip?.name || 'Trip'}
                       fill
+                      sizes="(max-width: 640px) 100vw, 112px"
                       className="object-cover"
                     />
                   </div>
@@ -208,6 +227,7 @@ export default function PlanAndPayClient({
                       <input
                         type="date"
                         value={item.date}
+                        aria-label={`Select date for Day ${idx + 1}`}
                         onChange={(e) => updateDayDate(idx, e.target.value)}
                         className="w-full bg-zinc-900/90 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-cyan-500"
                       />
@@ -219,6 +239,7 @@ export default function PlanAndPayClient({
                     </div>
                     <select
                       value={item.tripId}
+                      aria-label={`Select trip for Day ${idx + 1}`}
                       onChange={(e) => updateDayTrip(idx, e.target.value)}
                       className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-medium focus:outline-none focus:border-cyan-500"
                     >
@@ -292,7 +313,7 @@ export default function PlanAndPayClient({
         </div>
       </div>
 
-      {/* 2. كارت الديبوزيت السريع الاحترافي */}
+      {/* 2. كارت الديبوزيت السريع */}
       <div className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 border border-cyan-500/30 rounded-3xl p-6 lg:p-10 backdrop-blur-2xl shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-zinc-800">
           <div>
@@ -322,6 +343,7 @@ export default function PlanAndPayClient({
               type="text"
               required
               placeholder="Guest Full Name"
+              aria-label="Guest Full Name"
               value={depositData.fullName}
               onChange={(e) => setDepositData({ ...depositData, fullName: e.target.value })}
               className="w-full bg-black/80 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:border-cyan-500 focus:outline-none"
@@ -330,6 +352,7 @@ export default function PlanAndPayClient({
               type="email"
               required
               placeholder="Email Address (Receipt)"
+              aria-label="Email Address (Receipt)"
               value={depositData.email}
               onChange={(e) => setDepositData({ ...depositData, email: e.target.value })}
               className="w-full bg-black/80 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:border-cyan-500 focus:outline-none"
@@ -338,6 +361,7 @@ export default function PlanAndPayClient({
               type="tel"
               required
               placeholder="WhatsApp / Phone Number"
+              aria-label="WhatsApp / Phone Number"
               value={depositData.phone}
               onChange={(e) => setDepositData({ ...depositData, phone: e.target.value })}
               className="w-full bg-black/80 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:border-cyan-500 focus:outline-none"
@@ -348,6 +372,7 @@ export default function PlanAndPayClient({
             <input
               type="text"
               placeholder="Ticket / Booking Ref (Optional)"
+              aria-label="Ticket / Booking Ref (Optional)"
               value={depositData.ticketNumber}
               onChange={(e) => setDepositData({ ...depositData, ticketNumber: e.target.value })}
               className="w-full bg-black/80 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:border-cyan-500 focus:outline-none"
@@ -356,6 +381,7 @@ export default function PlanAndPayClient({
               type="text"
               required
               placeholder="Payment Reason (e.g. Deposit for Private Speedboat)"
+              aria-label="Payment Reason"
               value={depositData.purpose}
               onChange={(e) => setDepositData({ ...depositData, purpose: e.target.value })}
               className="md:col-span-2 w-full bg-black/80 border border-zinc-800 rounded-xl px-4 py-3 text-white text-sm focus:border-cyan-500 focus:outline-none"
@@ -389,6 +415,7 @@ export default function PlanAndPayClient({
                   required
                   min="1"
                   placeholder="Amount"
+                  aria-label="Payment Amount"
                   value={depositData.amount}
                   onChange={(e) => setDepositData({ ...depositData, amount: e.target.value })}
                   className="w-full bg-zinc-950 border border-zinc-700 rounded-xl pl-8 pr-4 py-3 text-white font-bold text-lg focus:border-cyan-500 focus:outline-none"
