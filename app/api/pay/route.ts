@@ -35,9 +35,9 @@ export async function POST(req: Request) {
       tokens: bodyTokens = [],
     } = body;
 
-    const host = process.env.QNB_MPGS_HOST || 'qnbalahli.test.gateway.mastercard.com';
+    const host = process.env.QNB_MPGS_HOST || 'qnbalahli.gateway.mastercard.com';
     const version = process.env.QNB_API_VERSION || '100';
-    const merchantId = process.env.QNB_MERCHANT_ID || 'NWTOKEN';
+    const merchantId = process.env.QNB_MERCHANT_ID || 'LIGHTHOUSE';
     const username = process.env.QNB_API_USERNAME || `merchant.${merchantId}`;
     const password = process.env.QNB_API_PASSWORD;
 
