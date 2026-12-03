@@ -14,7 +14,7 @@ interface OfficialTrip {
   readonly badge: string;
 }
 
-// الـ 36 رحلة وخدمة المعتمدة كاملة لمركز ذا لايت هاوس
+// قائمة الـ 36 خدمة ورحلة الرسمية لمركز ذا لايت هاوس
 const ALL_36_TRIPS: readonly OfficialTrip[] = [
   // --- قسم Daily Diving & Shore Dives (8 رحلات) ---
   { id: 'daily-boat-2dives', name: 'Daily Boat Diving (2 Dives + Lunch & Drinks)', category: 'Daily Diving', price: 60, image: '/cruises.webp', serviceUrl: '/services/daily-diving', badge: 'Daily Boat' },
@@ -65,10 +65,11 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
   const resolvedParams = use(params);
   const locale = resolvedParams.locale;
 
-  const [selectedDaysCount, setSelectedDaysCount] = useState<number>(3);
+  // 1. الديفولت أصبح يوم واحد فقط
+  const [selectedDaysCount, setSelectedDaysCount] = useState<number>(1);
   const [itinerary, setItinerary] = useState([
-    { day: 1, date: '', tripId: 'house-reef-guided' },
-    { day: 2, date: '', tripId: 'daily-boat-2dives' },
+    { day: 1, date: '', tripId: 'daily-boat-2dives' },
+    { day: 2, date: '', tripId: 'house-reef-guided' },
     { day: 3, date: '', tripId: 'spec-salem-express' },
     { day: 4, date: '', tripId: 'trip-giftun-island' },
   ]);
@@ -76,12 +77,17 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
   const [adults, setAdults] = useState<number>(1);
   const [children, setChildren] = useState<number>(0);
 
-  const [acceptTerms, setAcceptTerms] = useState(false);
-  const [acceptRefund, setAcceptRefund] = useState(false);
-  const [saveCard, setSaveCard] = useState(false);
+  // موافقات خاصة بسيكشن باقة الغوص فقط
+  const [packageTerms, setPackageTerms] = useState(false);
+  const [packageRefund, setPackageRefund] = useState(false);
+  const [packageSaveCard, setPackageSaveCard] = useState(false);
+  const [packageGuestName, setPackageGuestName] = useState('');
+  const [packageGuestEmail, setPackageGuestEmail] = useState('');
+  const [packageGuestPhone, setPackageGuestPhone] = useState('');
+  const [packageError, setPackageError] = useState<string | null>(null);
+  const [packageLoading, setPackageLoading] = useState(false);
 
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
+  // 2. سيكشن الديبوزيت السريع المستقل تماماً
   const [depositData, setDepositData] = useState({
     fullName: '',
     email: '',
@@ -90,8 +96,11 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
     purpose: '',
     amount: '50',
   });
-
-  const [loading, setLoading] = useState(false);
+  const [depositTerms, setDepositTerms] = useState(false);
+  const [depositRefund, setDepositRefund] = useState(false);
+  const [depositSaveCard, setDepositSaveCard] = useState(false);
+  const [depositError, setDepositError] = useState<string | null>(null);
+  const [depositLoading, setDepositLoading] = useState(false);
 
   const calculateTotal = (): number => {
     let total = 0;
@@ -126,106 +135,173 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
     });
   };
 
+  // تفاصيل رسالة الواتساب الدقيقة والشاملة لكل اختيارات العميل
   const handleWhatsAppInquiry = (): void => {
-    let details = `Hello The Light House Diving Center!%0A*Plan & Pay Booking Request:*%0A`;
-    details += `• Adults: ${adults}, Children: ${children}%0A`;
+    let msg = `*New Booking Request - The Light House Diving Center*%0A`;
+    msg += `---------------------------------------%0A`;
+    msg += `• *Selected Plan:* ${selectedDaysCount} ${selectedDaysCount === 1 ? 'Day' : 'Days'}%0A`;
+    msg += `• *Guests:* ${adults} Adult(s), ${children} Child(ren)%0A`;
+    msg += `---------------------------------------%0A`;
+    msg += `*Detailed Schedule:*%0A`;
+
     for (let i = 0; i < selectedDaysCount; i += 1) {
       const item = itinerary[i];
       if (!item) continue;
       const trip = ALL_36_TRIPS.find((t) => t.id === item.tripId);
-      details += `• Day 0${i + 1} (${item.date || 'Date TBD'}): ${trip?.name ?? ''} (€${trip?.price ?? 0})%0A`;
+      const tripCost = trip ? (trip.price * adults + trip.price * 0.5 * children) : 0;
+      msg += `*Day 0${i + 1}* [Date: ${item.date ? item.date : 'Not Chosen Yet'}]:%0A`;
+      msg += `  - Trip: ${trip?.name ?? 'Selected Dive'}%0A`;
+      msg += `  - Price: €${trip?.price ?? 0} / person (Day Total: €${tripCost})%0A`;
     }
-    details += `*Calculated Total:* €${calculateTotal()}`;
-    window.open(`https://wa.me/201036930803?text=${details}`, '_blank', 'noopener,noreferrer');
+
+    msg += `---------------------------------------%0A`;
+    msg += `*Estimated Grand Total:* €${calculateTotal()}%0A`;
+    if (packageGuestName) msg += `• *Guest Name:* ${packageGuestName}%0A`;
+    if (packageGuestPhone) msg += `• *Contact:* ${packageGuestPhone}%0A`;
+    msg += `Please confirm availability for the selected dates.`;
+
+    window.open(`https://wa.me/201036930803?text=${msg}`, '_blank', 'noopener,noreferrer');
   };
 
-  // معالجة الدفع المباشر وتحويل العميل فوراً إلى بوابة QNB
-  const processDirectPayment = async (amount: number, description: string, ticket?: string): Promise<void> => {
-    setErrorMessage(null);
+  // وظيفة التحويل المباشر لبوابة QNB MPGS
+  const executePaymentGateway = async (
+    amount: number,
+    description: string,
+    customerName: string,
+    customerEmail: string,
+    customerPhone: string,
+    saveCard: boolean,
+    ticketNumber?: string
+  ): Promise<string | null> => {
+    const res = await fetch('/api/create-payment-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount,
+        currency: 'EUR',
+        description,
+        ticketNumber: ticketNumber || `LHD-${Date.now().toString().slice(-4)}`,
+        saveCard,
+        customerName: customerName || 'Diver Guest',
+        customerEmail: customerEmail || 'booking@thelighthousee.com',
+        customerPhone: customerPhone || '+201036930803',
+      }),
+    });
 
-    if (!acceptTerms || !acceptRefund) {
-      setErrorMessage('Please accept the Terms & Conditions and Refund Policy before proceeding.');
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gateway returned status ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    const targetUrl = data?.checkoutUrl || data?.redirectUrl || data?.url;
+
+    if (targetUrl && typeof window !== 'undefined') {
+      window.location.assign(targetUrl);
+      return targetUrl;
+    }
+
+    return null;
+  };
+
+  // دفع الباقة الأولى
+  const onPackagePay = async (): Promise<void> => {
+    setPackageError(null);
+
+    if (!packageTerms || !packageRefund) {
+      setPackageError('Please accept the Terms & Conditions and Refund Policy for this package.');
       return;
     }
 
-    if (!amount || amount <= 0) {
-      setErrorMessage('Please enter a valid amount.');
+    const total = calculateTotal();
+    if (!total || total <= 0) {
+      setPackageError('Please select valid diving services.');
       return;
     }
 
-    setLoading(true);
+    setPackageLoading(true);
     try {
-      const res = await fetch('/api/create-payment-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount,
-          currency: 'EUR',
-          description,
-          ticketNumber: ticket || `LHD-${Date.now().toString().slice(-4)}`,
-          saveCard,
-          customerName: depositData.fullName || 'Guest Diver',
-          customerEmail: depositData.email || 'guest@thelighthousee.com',
-          customerPhone: depositData.phone || '+201036930803',
-        }),
-      });
+      const redirected = await executePaymentGateway(
+        total,
+        `${selectedDaysCount}-Day Diving Package (${adults} Adults, ${children} Children)`,
+        packageGuestName,
+        packageGuestEmail,
+        packageGuestPhone,
+        packageSaveCard,
+        `PKG-${Date.now().toString().slice(-4)}`
+      );
 
-      if (!res.ok) {
-        throw new Error(`Payment Gateway responded with status: ${res.status}`);
-      }
-
-      const data = await res.json();
-      
-      // التوجيه المباشر لبوابة الدفع للفيزا والماستر كارد
-      if (data?.checkoutUrl && typeof window !== 'undefined') {
-        window.location.assign(data.checkoutUrl);
-      } else if (data?.session?.id && typeof window !== 'undefined') {
-        window.location.assign(`/checkout?sessionId=${data.session.id}`);
-      } else {
-        setErrorMessage('Unable to initialize QNB session. Please try again or contact support.');
+      if (!redirected) {
+        setPackageError('QNB payment session was created, but no checkout redirect URL was provided.');
       }
     } catch (err: unknown) {
-      console.error('Payment checkout session error:', err);
-      setErrorMessage('Direct connection to QNB gateway failed. Please contact the dive center.');
+      console.error('Package Payment error:', err);
+      setPackageError('Could not connect to QNB payment gateway. Please verify your connection or contact center.');
     } finally {
-      setLoading(false);
+      setPackageLoading(false);
     }
   };
 
-  const onPackagePay = (): void => {
-    void processDirectPayment(calculateTotal(), `${selectedDaysCount}-Day Diving Package Reservation`);
-  };
-
-  const onDepositSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+  // دفع الديبوزيت السريع المنفصل
+  const onDepositSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
-    void processDirectPayment(Number(depositData.amount), depositData.purpose, depositData.ticketNumber);
+    setDepositError(null);
+
+    if (!depositTerms || !depositRefund) {
+      setDepositError('Please accept the Terms & Conditions and Refund Policy for this deposit.');
+      return;
+    }
+
+    const amount = Number(depositData.amount);
+    if (!amount || amount <= 0) {
+      setDepositError('Please provide a valid deposit amount.');
+      return;
+    }
+
+    setDepositLoading(true);
+    try {
+      const redirected = await executePaymentGateway(
+        amount,
+        depositData.purpose || 'Direct Dive Center Deposit Payment',
+        depositData.fullName,
+        depositData.email,
+        depositData.phone,
+        depositSaveCard,
+        depositData.ticketNumber || `DEP-${Date.now().toString().slice(-4)}`
+      );
+
+      if (!redirected) {
+        setDepositError('Payment session created, but redirection failed.');
+      }
+    } catch (err: unknown) {
+      console.error('Deposit Payment error:', err);
+      setDepositError('Payment gateway connection failed. Please contact center support.');
+    } finally {
+      setDepositLoading(false);
+    }
   };
 
   return (
     <main className="w-full min-h-screen bg-[#07090e] text-white pt-32 pb-28 px-4 sm:px-6 antialiased">
-      <div className="max-w-7xl mx-auto space-y-14">
+      <div className="max-w-7xl mx-auto space-y-16">
         
-        {/* Header الرسمي */}
+        {/* هيدر الصفحة */}
         <div className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-500/40 text-cyan-400 text-xs font-bold uppercase tracking-wider backdrop-blur-md shadow-[0_0_20px_rgba(6,182,212,0.15)]">
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            Official The Light House Reservation & Payment
+            The Light House Diving Center • Direct Booking & Pay
           </div>
           <h1 className="text-4xl md:text-6xl font-black text-white tracking-tight">
             Plan <span className="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 bg-clip-text text-transparent">& Pay</span>
           </h1>
           <p className="text-zinc-300 text-sm md:text-base font-normal leading-relaxed">
-            Customize your Red Sea diving schedule from our 36 verified trips and courses, check full specs, and pay directly via QNB MPGS gateway.
+            Customize your Red Sea diving schedule with real-time calculations, or settle your reservation deposit instantly via QNB MPGS online gateway.
           </p>
-
-          {errorMessage && (
-            <div className="p-4 rounded-2xl bg-red-950/90 border border-red-500/80 text-red-200 text-xs sm:text-sm font-semibold shadow-lg">
-              {errorMessage}
-            </div>
-          )}
         </div>
 
-        {/* 1. أداة تفصيل الباقة مع الـ 36 رحلة كاملة */}
+        {/* ======================================================== */}
+        {/* 1. سيكشن باقة الغوص المرنة (مستقل تماماً بكل بياناته وشروطه) */}
+        {/* ======================================================== */}
         <div className="bg-[#0b0f19] border border-zinc-800 rounded-3xl p-6 lg:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.8)] relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -233,12 +309,12 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
                 <span className="px-2.5 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-400 text-sm font-mono border border-cyan-500/30">01</span>
-                Custom Diving Itinerary (36 Verified Trips)
+                Custom Diving Itinerary (36 Official Activities)
               </h2>
-              <p className="text-xs text-zinc-400 mt-1">Select diving days and review direct links for each trip.</p>
+              <p className="text-xs text-zinc-400 mt-1">Select your duration and choose daily boat trips, courses, or wrecks.</p>
             </div>
 
-            {/* محدد الأيام */}
+            {/* محدد الأيام - الافتراضي 1 Day */}
             <div className="flex items-center gap-1.5 bg-black/80 p-1.5 rounded-2xl border border-zinc-800">
               {[1, 2, 3, 4].map((num) => (
                 <button
@@ -273,6 +349,12 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
 
+          {packageError && (
+            <div className="mb-6 p-4 rounded-xl bg-red-950/80 border border-red-500/80 text-red-200 text-xs sm:text-sm font-semibold">
+              {packageError}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             
             {/* قائمة كروت الأيام */}
@@ -290,7 +372,6 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                       </span>
                     </div>
 
-                    {/* صورة الرحلة */}
                     <div className="relative w-full sm:w-28 h-20 rounded-xl overflow-hidden bg-zinc-900 flex-shrink-0 border border-zinc-800">
                       <Image
                         src={currentTrip?.image || '/diving.webp'}
@@ -307,7 +388,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                         {/* بوكس التاريخ بوضوح تام */}
                         <div className="flex-1">
                           <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                            Dive Date:
+                            Scheduled Date:
                           </label>
                           <input
                             type="date"
@@ -335,10 +416,10 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                         )}
                       </div>
 
-                      {/* سيلكت الـ 36 رحلة مجمعة حسب الأقسام الأصلية */}
+                      {/* سيلكت الـ 36 رحلة مقسمة بالأقسام */}
                       <div>
                         <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                          Select from 36 Official Activities:
+                          Select Activity / Course:
                         </label>
                         <select
                           value={item.tripId}
@@ -385,11 +466,11 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
               })}
             </div>
 
-            {/* ملخص الحساب والدفع المباشر */}
+            {/* ملخص الحساب والدفع للباقة الأولى فقط */}
             <div className="bg-gradient-to-b from-black via-zinc-950 to-black border border-zinc-800 rounded-2xl p-6 flex flex-col justify-between shadow-2xl relative">
               <div>
-                <h3 className="text-lg font-black text-white mb-1">Booking Summary</h3>
-                <p className="text-xs text-zinc-400 mb-5">{selectedDaysCount} Days Plan • Official Center Rates</p>
+                <h3 className="text-lg font-black text-white mb-1">Package Summary</h3>
+                <p className="text-xs text-zinc-400 mb-5">{selectedDaysCount} Days Plan • Live Price</p>
 
                 <div className="bg-[#10141f] rounded-2xl p-4 border border-zinc-800 mb-6 space-y-2.5">
                   <div className="flex justify-between text-xs text-zinc-400">
@@ -406,9 +487,35 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                   </div>
                 </div>
 
-                <div className="space-y-3 text-xs text-zinc-400 mb-6">
+                {/* بيانات اختيارية للعميل في الباقة */}
+                <div className="space-y-2 mb-4">
+                  <input
+                    type="text"
+                    placeholder="Your Name (Optional)"
+                    value={packageGuestName}
+                    onChange={(e) => setPackageGuestName(e.target.value)}
+                    className="w-full bg-[#131926] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+                  />
+                  <input
+                    type="email"
+                    placeholder="Your Email (Optional)"
+                    value={packageGuestEmail}
+                    onChange={(e) => setPackageGuestEmail(e.target.value)}
+                    className="w-full bg-[#131926] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+                  />
+                  <input
+                    type="tel"
+                    placeholder="Your WhatsApp (Optional)"
+                    value={packageGuestPhone}
+                    onChange={(e) => setPackageGuestPhone(e.target.value)}
+                    className="w-full bg-[#131926] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+
+                {/* سياسات الخصوصية والاسترجاع الخاصة بسيكشن الباقة */}
+                <div className="space-y-2.5 text-xs text-zinc-400 mb-6">
                   <label className="flex items-start gap-2.5 cursor-pointer hover:text-zinc-300 transition-colors">
-                    <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
+                    <input type="checkbox" checked={packageTerms} onChange={(e) => setPackageTerms(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
                     <span>
                       I agree to the{' '}
                       <Link href={`/${locale}/terms`} target="_blank" className="text-cyan-400 underline hover:text-cyan-300">
@@ -417,7 +524,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                     </span>
                   </label>
                   <label className="flex items-start gap-2.5 cursor-pointer hover:text-zinc-300 transition-colors">
-                    <input type="checkbox" checked={acceptRefund} onChange={(e) => setAcceptRefund(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
+                    <input type="checkbox" checked={packageRefund} onChange={(e) => setPackageRefund(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
                     <span>
                       I acknowledge the{' '}
                       <Link href={`/${locale}/privacy-policy`} target="_blank" className="text-cyan-400 underline hover:text-cyan-300">
@@ -426,8 +533,8 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                     </span>
                   </label>
                   <label className="flex items-start gap-2.5 cursor-pointer hover:text-zinc-300 transition-colors">
-                    <input type="checkbox" checked={saveCard} onChange={(e) => setSaveCard(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
-                    <span>Save card securely for future center bookings</span>
+                    <input type="checkbox" checked={packageSaveCard} onChange={(e) => setPackageSaveCard(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
+                    <span>Save card securely for this booking</span>
                   </label>
                 </div>
               </div>
@@ -438,15 +545,15 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                   onClick={handleWhatsAppInquiry}
                   className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm shadow-lg shadow-emerald-950/40"
                 >
-                  <span>WhatsApp Inquiry</span>
+                  <span>💬 WhatsApp Detailed Inquiry</span>
                 </button>
                 <button
                   type="button"
-                  disabled={loading}
-                  onClick={onPackagePay}
+                  disabled={packageLoading}
+                  onClick={() => { void onPackagePay(); }}
                   className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black py-4 rounded-xl transition flex items-center justify-center text-xs sm:text-sm shadow-lg shadow-cyan-500/25 disabled:opacity-50"
                 >
-                  <span>{loading ? 'Connecting QNB Gateway...' : 'Pay Package Online With Card'}</span>
+                  <span>{packageLoading ? 'Connecting to QNB Gateway...' : 'Pay Package Online With Card'}</span>
                 </button>
               </div>
             </div>
@@ -454,7 +561,9 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
 
-        {/* 2. كارت الديبوزيت السريع مع شعارات الدفع الحقيقية */}
+        {/* ======================================================== */}
+        {/* 2. سيكشن الديبوزيت السريع (مستقل 100% بشروطه وفورمه الخاص) */}
+        {/* ======================================================== */}
         <div className="bg-gradient-to-br from-[#0c101c] via-[#080b13] to-[#04060a] border border-cyan-500/30 rounded-3xl p-6 lg:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.9)] relative overflow-hidden">
           
           <div className="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-zinc-800">
@@ -463,15 +572,15 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                 <span className="px-2.5 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-400 text-sm font-mono border border-cyan-500/30">02</span>
                 Quick Booking Deposit & Direct Card Payment
               </h3>
-              <p className="text-xs text-zinc-400 mt-1">Settle your dive reservation deposit or ticket invoice directly.</p>
+              <p className="text-xs text-zinc-400 mt-1">Settle a specific reservation deposit, ticket balance, or private excursion directly.</p>
             </div>
 
-            {/* شعارات الدفع الرسمية (VISA, MasterCard, Meeza, QNB) */}
+            {/* شعارات الدفع الرسمية الحقيقية */}
             <div className="flex items-center gap-3 bg-black/90 px-4 py-2 rounded-2xl border border-zinc-800">
               <span className="text-[11px] text-zinc-400 font-mono uppercase tracking-wider">Secured By:</span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <div className="bg-white px-2 py-0.5 rounded flex items-center justify-center h-6 w-11 shadow-sm">
-                  <span className="text-[11px] font-black italic tracking-tighter text-[#1a1f71]">VISA</span>
+                  <span className="text-[12px] font-black italic tracking-tighter text-[#1a1f71]">VISA</span>
                 </div>
                 <div className="bg-zinc-900 border border-zinc-700 px-2 py-0.5 rounded flex items-center justify-center h-6 w-11 shadow-sm">
                   <span className="text-[10px] font-bold text-[#eb001b]">MC</span>
@@ -486,7 +595,13 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
 
-          <form onSubmit={onDepositSubmit} className="space-y-6">
+          {depositError && (
+            <div className="mb-6 p-4 rounded-xl bg-red-950/80 border border-red-500/80 text-red-200 text-xs sm:text-sm font-semibold">
+              {depositError}
+            </div>
+          )}
+
+          <form onSubmit={(e) => { void onDepositSubmit(e); }} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Guest Full Name</label>
@@ -515,7 +630,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">WhatsApp / Mobile Number</label>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">WhatsApp / Phone</label>
                 <input
                   type="tel"
                   required
@@ -546,7 +661,7 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Deposit for Salem Express wreck dive and Nitrox course"
+                  placeholder="e.g. 50% Deposit for Salem Express wreck dive and Nitrox specialty"
                   aria-label="Payment Purpose"
                   value={depositData.purpose}
                   onChange={(e) => setDepositData({ ...depositData, purpose: e.target.value })}
@@ -555,7 +670,34 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
               </div>
             </div>
 
-            {/* أزرار المبالغ الجاهزة وإدخال المبلغ الفعلي */}
+            {/* سياسات وشروط مستقلة تماماً خاصة بسيكشن الديبوزيت */}
+            <div className="bg-[#10141f] border border-zinc-800 rounded-2xl p-4 space-y-2.5 text-xs text-zinc-400">
+              <label className="flex items-start gap-2.5 cursor-pointer hover:text-zinc-300 transition-colors">
+                <input type="checkbox" checked={depositTerms} onChange={(e) => setDepositTerms(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
+                <span>
+                  I accept the{' '}
+                  <Link href={`/${locale}/terms`} target="_blank" className="text-cyan-400 underline hover:text-cyan-300">
+                    Terms & Conditions
+                  </Link>{' '}
+                  for this direct deposit payment.
+                </span>
+              </label>
+              <label className="flex items-start gap-2.5 cursor-pointer hover:text-zinc-300 transition-colors">
+                <input type="checkbox" checked={depositRefund} onChange={(e) => setDepositRefund(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
+                <span>
+                  I acknowledge the{' '}
+                  <Link href={`/${locale}/privacy-policy`} target="_blank" className="text-cyan-400 underline hover:text-cyan-300">
+                    Cancellation & Refund Policy
+                  </Link>.
+                </span>
+              </label>
+              <label className="flex items-start gap-2.5 cursor-pointer hover:text-zinc-300 transition-colors">
+                <input type="checkbox" checked={depositSaveCard} onChange={(e) => setDepositSaveCard(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
+                <span>Save card securely for this deposit transaction.</span>
+              </label>
+            </div>
+
+            {/* أزرار مبالغ سريعة وإدخال المبلغ الفعلي */}
             <div className="bg-black/60 border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
                 <span className="text-xs text-zinc-400 mr-2 font-medium">Quick Presets:</span>
@@ -591,10 +733,10 @@ export default function PlanAndPayPage({ params }: { params: Promise<{ locale: s
                 </div>
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={depositLoading}
                   className="px-8 py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black rounded-xl transition shadow-[0_0_25px_rgba(6,182,212,0.3)] disabled:opacity-50 whitespace-nowrap text-sm"
                 >
-                  {loading ? 'Processing...' : 'Pay Deposit Directly'}
+                  {depositLoading ? 'Connecting to QNB...' : 'Pay Deposit Directly'}
                 </button>
               </div>
             </div>
