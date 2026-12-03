@@ -19,7 +19,7 @@ async function getLiveEurToEgpRate(): Promise<number> {
       }
     }
   } catch {
-    // Fallback to configured rate
+    // Fallback
   }
 
   return fallbackRate;
@@ -35,18 +35,12 @@ export async function POST(req: Request) {
       tokens: bodyTokens = [],
     } = body;
 
-    const host = process.env.QNB_MPGS_HOST || 'qnbalahli.gateway.mastercard.com';
-    const version = process.env.QNB_API_VERSION || '100';
-    const merchantId = process.env.QNB_MERCHANT_ID || 'LIGHTHOUSE';
-    const username = process.env.QNB_API_USERNAME || `merchant.${merchantId}`;
-    const password = process.env.QNB_API_PASSWORD;
-
-    if (!password) {
-      return NextResponse.json(
-        { success: false, error: 'Missing QNB_API_PASSWORD environment variable' },
-        { status: 500 }
-      );
-    }
+    // استخدام بيانات التشغيل الحية والمباشرة لحساب LIGHTHOUSE
+    const host = 'qnbalahli.gateway.mastercard.com';
+    const version = '100';
+    const merchantId = 'LIGHTHOUSE';
+    const username = 'merchant.LIGHTHOUSE';
+    const password = process.env.QNB_API_PASSWORD || '11cace25d57e434ef04ebe8fdc89356f';
 
     const cookieStore = await cookies();
     let cookieTokens: string[] = [];
@@ -81,7 +75,6 @@ export async function POST(req: Request) {
         name: 'The Light House Diving Center',
         url: 'https://www.thelighthousee.com',
       },
-      saveCardForCredentialOnFile: 'PAYER_INITIATED_PAYMENTS',
       returnUrl: `https://www.thelighthousee.com/${safeLocale}/payment/callback?orderId=${orderId}`,
     };
 
@@ -91,7 +84,6 @@ export async function POST(req: Request) {
 
     const payload = {
       apiOperation: 'INITIATE_CHECKOUT',
-      checkoutMode: 'WEBSITE',
       interaction,
       order: {
         id: orderId,
@@ -132,7 +124,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: detailedError || 'Failed to initiate payment',
+        error: detailedError || data?.result || 'Failed to initiate payment',
         details: data,
       },
       { status: res.status || 400 }
