@@ -19,7 +19,7 @@ async function getLiveEurToEgpRate(): Promise<number> {
       }
     }
   } catch {
-    // Fallback
+    // Fallback to configured rate
   }
 
   return fallbackRate;
@@ -35,29 +35,41 @@ export async function POST(req: Request) {
       tokens: bodyTokens = [],
     } = body;
 
-    // استخدام بيانات التشغيل الحية والمباشرة لحساب LIGHTHOUSE
-    const host = 'qnbalahli.gateway.mastercard.com';
-    const version = '100';
-    const merchantId = 'LIGHTHOUSE';
-    const username = 'merchant.LIGHTHOUSE';
-    const password = process.env.QNB_API_PASSWORD || '11cace25d57e434ef04ebe8fdc89356f';
+    const host = process.env.QNB_MPGS_HOST || 'qnbalahli.test.gateway.mastercard.com';
+    const version = process.env.QNB_API_VERSION || '100';
+    const merchantId = process.env.QNB_MERCHANT_ID || 'NWTOKEN';
+    const username = process.env.QNB_API_USERNAME || `merchant.${merchantId}`;
+    const password = process.env.QNB_API_PASSWORD;
+    const enableTokenization = process.env.QNB_ENABLE_TOKENIZATION === 'true';
 
-    const cookieStore = await cookies();
-    let cookieTokens: string[] = [];
-    try {
-      const parsed = JSON.parse(cookieStore.get('lh_qnb_tokens')?.value || '[]');
-      if (Array.isArray(parsed)) {
-        cookieTokens = parsed.filter((t): t is string => typeof t === 'string' && t.trim().length > 0);
-      }
-    } catch {
-      cookieTokens = [];
+    if (!password) {
+      return NextResponse.json(
+        { success: false, error: 'Missing QNB_API_PASSWORD environment variable' },
+        { status: 500 }
+      );
     }
 
-    const clientTokens = Array.isArray(bodyTokens)
-      ? bodyTokens.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
-      : [];
+    let savedTokens: string[] = [];
+    if (enableTokenization) {
+      const cookieStore = await cookies();
+      let cookieTokens: string[] = [];
+      try {
+        const parsed = JSON.parse(cookieStore.get('lh_qnb_tokens')?.value || '[]');
+        if (Array.isArray(parsed)) {
+          cookieTokens = parsed.filter(
+            (t): t is string => typeof t === 'string' && t.trim().length > 0
+          );
+        }
+      } catch {
+        cookieTokens = [];
+      }
 
-    const savedTokens = Array.from(new Set([...cookieTokens, ...clientTokens])).slice(0, 5);
+      const clientTokens = Array.isArray(bodyTokens)
+        ? bodyTokens.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+        : [];
+
+      savedTokens = Array.from(new Set([...cookieTokens, ...clientTokens])).slice(0, 5);
+    }
 
     const authHeader = 'Basic ' + Buffer.from(`${username}:${password}`).toString('base64');
     const orderId = `LH-${Date.now()}`;
@@ -78,12 +90,16 @@ export async function POST(req: Request) {
       returnUrl: `https://www.thelighthousee.com/${safeLocale}/payment/callback?orderId=${orderId}`,
     };
 
-    if (savedTokens.length > 0) {
-      interaction.tokens = savedTokens;
+    if (enableTokenization) {
+      interaction.saveCardForCredentialOnFile = 'PAYER_INITIATED_PAYMENTS';
+      if (savedTokens.length > 0) {
+        interaction.tokens = savedTokens;
+      }
     }
 
     const payload = {
       apiOperation: 'INITIATE_CHECKOUT',
+      checkoutMode: 'WEBSITE',
       interaction,
       order: {
         id: orderId,
@@ -124,7 +140,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: detailedError || data?.result || 'Failed to initiate payment',
+        error: detailedError || 'Failed to initiate payment',
         details: data,
       },
       { status: res.status || 400 }
