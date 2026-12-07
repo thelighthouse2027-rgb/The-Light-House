@@ -20,6 +20,7 @@ function PaymentCallbackContent() {
   const params = useParams();
   const locale = typeof params?.locale === 'string' ? params.locale : 'en';
   const orderId = searchParams.get('orderId') || '';
+  const meta = searchParams.get('m') || '';
 
   const [loading, setLoading] = useState(true);
   const [result, setResult] = useState<VerifyResult | null>(null);
@@ -31,7 +32,10 @@ function PaymentCallbackContent() {
       return;
     }
 
-    fetch(`/api/pay/verify?orderId=${encodeURIComponent(orderId)}`)
+    const query = new URLSearchParams({ orderId });
+    if (meta) query.set('m', meta);
+
+    fetch(`/api/pay/verify?${query.toString()}`)
       .then((res) => res.json())
       .then((data: VerifyResult) => {
         if (data?.paid && data?.savedToken) {
@@ -53,7 +57,7 @@ function PaymentCallbackContent() {
         setResult({ success: false, paid: false, error: 'Could not verify payment status.' })
       )
       .finally(() => setLoading(false));
-  }, [orderId]);
+  }, [orderId, meta]);
 
   const whatsappText = encodeURIComponent(
     `Hello The Light House! I completed my payment. Order ID: ${orderId}`
