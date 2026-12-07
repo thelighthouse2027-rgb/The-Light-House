@@ -4,6 +4,15 @@ import PlanAndPayClient, { SanityTrip } from './PlanAndPayClient';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+interface RawCard {
+  title?: Record<string, string> | string;
+  desc?: string;
+  price?: number | string | null;
+  priceText?: string;
+  slug?: string;
+  img?: string;
+}
+
 interface RawSanityPage {
   slug?: string;
   title?: Record<string, string> | string;
@@ -11,15 +20,22 @@ interface RawSanityPage {
   price?: number | string | null;
   img?: string;
   category?: string;
+  cards?: RawCard[];
 }
 
 function normalizePrice(val: number | string | null | undefined): number {
   if (typeof val === 'number' && Number.isFinite(val)) return val;
   if (typeof val === 'string') {
-    const cleaned = Number(val.replace(/[^0-9.]/g, ''));
-    return Number.isFinite(cleaned) ? cleaned : 0;
+    const match = val.match(/[0-9]+(\.[0-9]+)?/);
+    if (match) return Number(match[0]);
   }
   return 0;
+}
+
+function pickLang(val: Record<string, string> | string | undefined, lang: string): string {
+  if (!val) return '';
+  if (typeof val === 'object') return val[lang] || val.en || Object.values(val)[0] || '';
+  return val;
 }
 
 export default async function PlanAndPayPage({
@@ -44,15 +60,25 @@ export default async function PlanAndPayPage({
       ),
       "price": coalesce(
         basePriceEur,
+        sections[_type == "bookingFormSection"][0].defaultAdultPrice,
         sections[_type == "gridCardsSection"][0].cards[0].servicePrice,
+        sections[_type == "gridCardsSection"][0].cards[0].priceText,
         0
       ),
       "img": coalesce(
         mainCoverImage.asset->url,
         sections[_type == "heroSection"][0].bgImage.asset->url,
         sections[_type == "splitSection"][0].image.asset->url,
+        sections[_type == "gridCardsSection"][0].cards[0].cardImage.asset->url,
         "/diving.webp"
-      )
+      ),
+      "cards": sections[_type == "gridCardsSection"][].cards[] {
+        "title": cardTitle,
+        "desc": coalesce(pt::text(cardDesc[$currentLang]), pt::text(cardDesc.en), ""),
+        "price": coalesce(servicePrice, priceText, 0),
+        "slug": serviceSlug,
+        "img": cardImage.asset->url
+      }
     }
   `;
 
@@ -67,22 +93,44 @@ export default async function PlanAndPayPage({
     console.error('Error fetching trips from Sanity for Plan & Pay:', err);
   }
 
-  const trips: SanityTrip[] = (rawPages || [])
-    .map((p) => {
-      const title =
-        p.title && typeof p.title === 'object'
-          ? p.title[currentLang] || p.title.en || 'Untitled'
-          : p.title || 'Untitled';
-      return {
-        slug: p.slug || '',
-        title,
+  const trips: SanityTrip[] = [];
+  const seen = new Set<string>();
+
+  for (const p of rawPages || []) {
+    const pageSlug = p.slug || '';
+    const pageTitle = pickLang(p.title, currentLang) || 'Untitled';
+    const pagePrice = normalizePrice(p.price);
+
+    if (pageSlug && pagePrice > 0 && !seen.has(pageSlug)) {
+      seen.add(pageSlug);
+      trips.push({
+        slug: pageSlug,
+        title: pageTitle,
         desc: p.desc || '',
-        price: normalizePrice(p.price),
+        price: pagePrice,
         img: p.img || '/diving.webp',
         category: p.category || 'other',
-      };
-    })
-    .filter((tr) => tr.slug && tr.price > 0);
+      });
+    }
+
+    for (const c of p.cards || []) {
+      const cTitle = pickLang(c.title, currentLang);
+      const cPrice = normalizePrice(c.price);
+      const cSlug = c.slug || pageSlug;
+      const key = `${cSlug}::${cTitle}`;
+      if (cTitle && cPrice > 0 && !seen.has(key) && !seen.has(c.slug || '')) {
+        seen.add(key);
+        trips.push({
+          slug: cSlug,
+          title: cTitle,
+          desc: c.desc || p.desc || '',
+          price: cPrice,
+          img: c.img || p.img || '/diving.webp',
+          category: p.category || 'other',
+        });
+      }
+    }
+  }
 
   return <PlanAndPayClient trips={trips} locale={currentLang} />;
 }
