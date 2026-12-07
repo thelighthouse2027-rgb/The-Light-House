@@ -27,6 +27,12 @@ interface DaySlot {
   activities: DayActivity[];
 }
 
+interface SavedPlanPayload {
+  dc?: number;
+  it?: { d?: string; a?: { s: string; ad: number; ch: number }[] }[];
+  g?: { n?: string; e?: string; p?: string };
+}
+
 const KEYS = [
   'badge', 'titleStart', 'titleHighlight', 'subtitle', 'sec1Title', 'sec1Sub',
   'day', 'days', 'dayPrefix', 'adults', 'children', 'dateLabel', 'changeTrip',
@@ -144,18 +150,18 @@ function getCopy(lang: Lang) {
 
 const FIELD_STYLE = 'w-full bg-[#11182d] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400';
 
-function encodePlan(data: unknown): string {
+function encodePlan(data: SavedPlanPayload): string {
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   let bin = '';
   bytes.forEach((b) => { bin += String.fromCharCode(b); });
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function decodePlan(encoded: string): Record<string, unknown> | null {
+function decodePlan(encoded: string): SavedPlanPayload | null {
   try {
     const bin = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
     const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes));
+    return JSON.parse(new TextDecoder().decode(bytes)) as SavedPlanPayload;
   } catch {
     return null;
   }
@@ -220,31 +226,44 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const [depError, setDepError] = useState<string | null>(null);
   const [depLoading, setDepLoading] = useState(false);
 
-  // تحميل البرنامج تلقائياً لو الرابط مبعوت لعميل (?plan=...)
   useEffect(() => {
     const planParam = new URLSearchParams(window.location.search).get('plan');
     if (!planParam) return;
     const saved = decodePlan(planParam);
     if (!saved) return;
 
-    if (typeof saved.dc === 'number' && saved.dc >= 1 && saved.dc <= 4) setDaysCount(saved.dc);
-    if (Array.isArray(saved.it)) {
+    if (typeof saved.dc === 'number' && saved.dc >= 1 && saved.dc <= 4) {
+      setDaysCount(saved.dc);
+    }
+    const savedDays = saved.it;
+    if (Array.isArray(savedDays)) {
       setItinerary((prev) =>
         prev.map((slot, idx) => {
-          const item = saved.it?.[idx] as { d?: string; a?: { s: string; ad: number; ch: number }[] } | undefined;
+          const item = savedDays[idx];
           if (!item) return slot;
           const acts = Array.isArray(item.a)
             ? item.a
                 .filter((x) => trips.some((tr) => tr.slug === x.s))
-                .map((x) => ({ slug: x.s, adults: Math.max(1, Number(x.ad) || 1), children: Math.max(0, Number(x.ch) || 0) }))
+                .map((x) => ({
+                  slug: x.s,
+                  adults: Math.max(1, Number(x.ad) || 1),
+                  children: Math.max(0, Number(x.ch) || 0),
+                }))
             : slot.activities;
-          return { ...slot, date: typeof item.d === 'string' ? item.d : '', activities: acts.length ? acts : slot.activities };
+          return {
+            ...slot,
+            date: typeof item.d === 'string' ? item.d : '',
+            activities: acts.length ? acts : slot.activities,
+          };
         })
       );
     }
-    if (saved.g && typeof saved.g === 'object') {
-      const g = saved.g as { n?: string; e?: string; p?: string };
-      setPkgGuest({ name: g.n || '', email: g.e || '', phone: g.p || '' });
+    if (saved.g) {
+      setPkgGuest({
+        name: saved.g.n || '',
+        email: saved.g.e || '',
+        phone: saved.g.p || '',
+      });
     }
   }, [trips]);
 
@@ -311,7 +330,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   };
 
   const handleCopyShareLink = async () => {
-    const payload = {
+    const payload: SavedPlanPayload = {
       dc: daysCount,
       it: itinerary.slice(0, daysCount).map((d) => ({
         d: d.date,
