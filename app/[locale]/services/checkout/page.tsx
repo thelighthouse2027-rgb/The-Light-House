@@ -130,6 +130,14 @@ _I need assistance regarding my payment or booking._`;
           description: `${service} (${date})`,
           locale,
           tokens: savedTokens,
+          bookingType: 'Direct Tour Checkout',
+          customerName: name,
+          customerEmail: email,
+          customerWhatsapp: phone,
+          tripTitle: service,
+          tripDate: date,
+          guestsBreakdown: `${adults} Adults, ${children} Children`,
+          notes: `Country: ${country}`,
         }),
       });
 
@@ -367,7 +375,7 @@ _I need assistance regarding my payment or booking._`;
                   </p>
                 ) : (
                   <p className="text-xs text-amber-400/90 mt-2.5 pl-8">
-                    * Please confirm the Terms &amp; Conditions to unlock the Pay Now button.
+                    - Please confirm the Terms &amp; Conditions to unlock the Pay Now button.
                   </p>
                 )}
               </div>
