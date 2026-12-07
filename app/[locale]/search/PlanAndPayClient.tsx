@@ -49,6 +49,7 @@ interface LocaleCopy {
   connecting: string;
   errTerms: string;
   errAmount: string;
+  errContact: string;
   noTrips: string;
   sec2Title: string;
   sec2Sub: string;
@@ -75,10 +76,11 @@ const UI_TEXT: Record<SupportedLang, LocaleCopy> = {
     dateLabel: 'Preferred Date', activityLabel: 'Select Trip / Course', viewTrip: 'View Trip Details', perPerson: '/ person',
     summaryTitle: 'Package Summary', summarySub: 'Live Calculation', duration: 'Duration', guests: 'Guests', total: 'Total',
     egpNote: "Settled in EGP at the live exchange rate on QNB's gateway.",
-    namePh: 'Your Name (Optional)', emailPh: 'Your Email (Optional)', phonePh: 'Your WhatsApp (Optional)',
+    namePh: 'Your Full Name *', emailPh: 'Your Email *', phonePh: 'Your WhatsApp / Phone *',
     agreeTerms: 'I agree to the', termsLink: 'Terms & Conditions', agreePrivacy: 'I acknowledge the', privacyLink: 'Refund & Privacy Policy',
     whatsappBtn: 'WhatsApp Detailed Inquiry', payPackageBtn: 'Pay Package Online', connecting: 'Connecting to QNB...',
     errTerms: 'Please accept the Terms & Conditions and Privacy Policy first.', errAmount: 'Please enter a valid amount.',
+    errContact: 'Please enter your Name and WhatsApp or Email so we can confirm your booking.',
     noTrips: 'No priced activities are currently available.',
     sec2Title: 'Quick Deposit & Direct Card Payment', sec2Sub: 'Settle a reservation deposit, ticket balance, or private excursion directly.',
     guestName: 'Guest Full Name', guestEmail: 'Email (For Receipt)', guestPhone: 'WhatsApp / Phone',
@@ -97,10 +99,11 @@ const UI_TEXT: Record<SupportedLang, LocaleCopy> = {
     dateLabel: 'Wunschdatum', activityLabel: 'Tour / Kurs auswählen', viewTrip: 'Tour-Details ansehen', perPerson: '/ Person',
     summaryTitle: 'Paket-Übersicht', summarySub: 'Live-Preisberechnung', duration: 'Dauer', guests: 'Gäste', total: 'Gesamtbetrag',
     egpNote: 'Abrechnung sicher in EGP zum aktuellen Wechselkurs über QNB.',
-    namePh: 'Ihr Name (Optional)', emailPh: 'Ihre E-Mail (Optional)', phonePh: 'Ihre WhatsApp-Nummer (Optional)',
+    namePh: 'Ihr Name *', emailPh: 'Ihre E-Mail *', phonePh: 'Ihre WhatsApp-Nummer *',
     agreeTerms: 'Ich akzeptiere die', termsLink: 'AGB & Stornierungsbedingungen', agreePrivacy: 'Ich akzeptiere die', privacyLink: 'Datenschutzerklärung',
     whatsappBtn: 'Anfrage per WhatsApp', payPackageBtn: 'Paket online bezahlen', connecting: 'Verbindung zu QNB...',
     errTerms: 'Bitte akzeptieren Sie zuerst die AGB und Datenschutzerklärung.', errAmount: 'Bitte geben Sie einen gültigen Betrag ein.',
+    errContact: 'Bitte geben Sie Ihren Namen und Ihre WhatsApp-Nummer oder E-Mail ein.',
     noTrips: 'Derzeit sind keine buchbaren Touren verfügbar.',
     sec2Title: 'Schnelle Anzahlung & Direktzahlung', sec2Sub: 'Begleichen Sie eine Buchungsanzahlung oder Restzahlung direkt per Karte.',
     guestName: 'Vollständiger Name', guestEmail: 'E-Mail (für Quittung)', guestPhone: 'WhatsApp / Telefon',
@@ -119,10 +122,11 @@ const UI_TEXT: Record<SupportedLang, LocaleCopy> = {
     dateLabel: 'Date souhaitée', activityLabel: 'Choisir une activité / un cours', viewTrip: 'Voir les détails', perPerson: '/ personne',
     summaryTitle: 'Récapitulatif', summarySub: 'Calcul en direct', duration: 'Durée', guests: 'Participants', total: 'Total',
     egpNote: 'Débité en EGP au taux de change en direct sur le portail QNB.',
-    namePh: 'Votre nom (Optionnel)', emailPh: 'Votre e-mail (Optionnel)', phonePh: 'Votre WhatsApp (Optionnel)',
+    namePh: 'Votre nom *', emailPh: 'Votre e-mail *', phonePh: 'Votre WhatsApp *',
     agreeTerms: "J'accepte les", termsLink: 'Conditions générales', agreePrivacy: "J'accepte la", privacyLink: 'Politique de confidentialité',
     whatsappBtn: 'Demande via WhatsApp', payPackageBtn: 'Payer en ligne', connecting: 'Connexion à QNB...',
     errTerms: 'Veuillez accepter les conditions générales et la politique de confidentialité.', errAmount: 'Veuillez saisir un montant valide.',
+    errContact: 'Veuillez saisir votre nom ainsi que votre WhatsApp ou e-mail.',
     noTrips: 'Aucune activité disponible pour le moment.',
     sec2Title: 'Acompte Rapide & Paiement Direct', sec2Sub: 'Réglez un acompte de réservation ou un solde directement par carte.',
     guestName: 'Nom complet', guestEmail: 'E-mail (pour le reçu)', guestPhone: 'WhatsApp / Téléphone',
@@ -141,10 +145,11 @@ const UI_TEXT: Record<SupportedLang, LocaleCopy> = {
     dateLabel: 'Preferowana data', activityLabel: 'Wybierz wycieczkę / kurs', viewTrip: 'Zobacz szczegóły', perPerson: '/ os.',
     summaryTitle: 'Podsumowanie', summarySub: 'Kalkulacja na żywo', duration: 'Czas trwania', guests: 'Uczestnicy', total: 'Razem',
     egpNote: 'Rozliczane w EGP po aktualnym kursie na bramce QNB.',
-    namePh: 'Imię i nazwisko (Opcjonalnie)', emailPh: 'Adres e-mail (Opcjonalnie)', phonePh: 'Numer WhatsApp (Opcjonalnie)',
+    namePh: 'Imię i nazwisko *', emailPh: 'Adres e-mail *', phonePh: 'Numer WhatsApp *',
     agreeTerms: 'Akceptuję', termsLink: 'Regulamin i warunki zwrotów', agreePrivacy: 'Akceptuję', privacyLink: 'Politykę prywatności',
     whatsappBtn: 'Zapytaj przez WhatsApp', payPackageBtn: 'Zapłać online', connecting: 'Łączenie z QNB...',
     errTerms: 'Najpierw zaakceptuj Regulamin oraz Politykę prywatności.', errAmount: 'Podaj prawidłową kwotę.',
+    errContact: 'Podaj imię i nazwisko oraz numer WhatsApp lub e-mail.',
     noTrips: 'Brak dostępnych ofert w tej chwili.',
     sec2Title: 'Szybka Zaliczka i Płatność Bezpośrednia', sec2Sub: 'Opłać zaliczkę za rezerwację lub dopłatę bezpośrednio kartą.',
     guestName: 'Imię i nazwisko', guestEmail: 'E-mail (do potwierdzenia)', guestPhone: 'WhatsApp / Telefon',
@@ -252,10 +257,22 @@ function ConsentBoxes({
   );
 }
 
+interface BookingMetaPayload {
+  bookingType: string;
+  customerName: string;
+  customerEmail: string;
+  customerWhatsapp: string;
+  tripTitle: string;
+  tripDate: string;
+  guestsBreakdown: string;
+  notes: string;
+}
+
 async function openQnbSession(
   amount: number,
   description: string,
   locale: string,
+  meta: BookingMetaPayload,
   ticketNumber?: string
 ): Promise<void> {
   const raw = localStorage.getItem('lh_qnb_tokens') || '[]';
@@ -270,6 +287,7 @@ async function openQnbSession(
       description: ticketNumber ? `${description} [${ticketNumber}]` : description,
       locale,
       tokens,
+      ...meta,
     }),
   });
 
@@ -359,12 +377,36 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const onPackagePay = async () => {
     setPackageError(null);
     if (!packageTerms || !packagePrivacy) return setPackageError(t.errTerms);
+    if (!packageGuestName.trim() || (!packageGuestPhone.trim() && !packageGuestEmail.trim())) {
+      return setPackageError(t.errContact);
+    }
     const total = calculateTotal();
     if (!total || total <= 0) return setPackageError(t.errAmount);
     setPackageLoading(true);
     try {
+      const selectedDays = itinerary.slice(0, selectedDaysCount).map((item, idx) => {
+        const trip = trips.find((tr) => tr.slug === item.slug);
+        return `Day ${idx + 1} (${item.date || 'Flexible'}): ${trip?.title || item.slug}`;
+      });
       const firstTrip = trips.find((tr) => tr.slug === itinerary[0]?.slug)?.title || 'Diving Package';
-      await openQnbSession(total, `${selectedDaysCount}D: ${firstTrip} (${adults}A/${children}C)`, lang, `PKG-${Date.now().toString().slice(-4)}`);
+      const firstDate = itinerary[0]?.date || 'Flexible';
+
+      await openQnbSession(
+        total,
+        `${selectedDaysCount}D: ${firstTrip} (${adults}A/${children}C)`,
+        lang,
+        {
+          bookingType: 'Custom Package',
+          customerName: packageGuestName.trim(),
+          customerEmail: packageGuestEmail.trim(),
+          customerWhatsapp: packageGuestPhone.trim(),
+          tripTitle: selectedDays.join(' | '),
+          tripDate: firstDate,
+          guestsBreakdown: `${adults} Adults, ${children} Children`,
+          notes: `${selectedDaysCount} Days Itinerary`,
+        },
+        `PKG-${Date.now().toString().slice(-4)}`
+      );
     } catch (err: unknown) {
       setPackageError(err instanceof Error ? err.message : 'Could not connect to QNB payment gateway.');
       setPackageLoading(false);
@@ -379,7 +421,22 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     if (!amount || amount <= 0) return setDepositError(t.errAmount);
     setDepositLoading(true);
     try {
-      await openQnbSession(amount, depositData.purpose || 'Direct Dive Center Deposit', lang, depositData.ticketNumber || `DEP-${Date.now().toString().slice(-4)}`);
+      await openQnbSession(
+        amount,
+        depositData.purpose || 'Direct Dive Center Deposit',
+        lang,
+        {
+          bookingType: 'Quick Deposit',
+          customerName: depositData.fullName.trim(),
+          customerEmail: depositData.email.trim(),
+          customerWhatsapp: depositData.phone.trim(),
+          tripTitle: depositData.purpose || 'Direct Dive Center Deposit',
+          tripDate: 'See Notes / Ref',
+          guestsBreakdown: 'Deposit / Balance Payment',
+          notes: depositData.ticketNumber ? `Ticket/Ref: ${depositData.ticketNumber}` : '-',
+        },
+        depositData.ticketNumber || `DEP-${Date.now().toString().slice(-4)}`
+      );
     } catch (err: unknown) {
       setDepositError(err instanceof Error ? err.message : 'Payment gateway connection failed.');
       setDepositLoading(false);
