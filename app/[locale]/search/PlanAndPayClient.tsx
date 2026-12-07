@@ -15,6 +15,12 @@ export interface SanityTrip {
 
 type Lang = 'en' | 'de' | 'fr' | 'pl';
 
+interface DayActivity {
+  slug: string;
+  adults: number;
+  children: number;
+}
+
 const KEYS = [
   'badge', 'titleStart', 'titleHighlight', 'subtitle', 'sec1Title', 'sec1Sub',
   'day', 'days', 'dayPrefix', 'adults', 'children', 'dateLabel', 'activityLabel',
@@ -164,9 +170,15 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const pickSlug = (i: number) => trips[i % Math.max(trips.length, 1)]?.slug || '';
 
   const [daysCount, setDaysCount] = useState(1);
-  const [itinerary, setItinerary] = useState([1, 2, 3, 4].map((d, i) => ({ day: d, date: '', slugs: [pickSlug(i)] })));
-  const [adults, setAdults] = useState(1);
-  const [children, setChildren] = useState(0);
+  const [defaultAdults, setDefaultAdults] = useState(1);
+  const [defaultChildren, setDefaultChildren] = useState(0);
+  const [itinerary, setItinerary] = useState(
+    [1, 2, 3, 4].map((d, i) => ({
+      day: d,
+      date: '',
+      activities: [{ slug: pickSlug(i), adults: 1, children: 0 }] as DayActivity[],
+    }))
+  );
 
   const [pkgConsent, setPkgConsent] = useState({ terms: false, privacy: false });
   const [pkgGuest, setPkgGuest] = useState({ name: '', email: '', phone: '' });
@@ -183,26 +195,68 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     return acc;
   }, {});
 
+  const updateGlobalAdults = (next: number) => {
+    setDefaultAdults(next);
+    setItinerary((prev) =>
+      prev.map((day) => ({
+        ...day,
+        activities: day.activities.map((act) => ({ ...act, adults: next })),
+      }))
+    );
+  };
+
+  const updateGlobalChildren = (next: number) => {
+    setDefaultChildren(next);
+    setItinerary((prev) =>
+      prev.map((day) => ({
+        ...day,
+        activities: day.activities.map((act) => ({ ...act, children: next })),
+      }))
+    );
+  };
+
+  const updateActivity = (dayIdx: number, actIdx: number, patch: Partial<DayActivity>) => {
+    setItinerary((prev) =>
+      prev.map((slot, i) =>
+        i === dayIdx
+          ? { ...slot, activities: slot.activities.map((a, j) => (j === actIdx ? { ...a, ...patch } : a)) }
+          : slot
+      )
+    );
+  };
+
+  const activityCost = (act: DayActivity) => {
+    const tr = trips.find((x) => x.slug === act.slug);
+    return tr ? tr.price * act.adults + tr.price * 0.5 * act.children : 0;
+  };
+
   const calcTotal = () => {
     let sum = 0;
     for (let i = 0; i < daysCount; i += 1) {
-      for (const s of itinerary[i]?.slugs || []) {
-        const tr = trips.find((x) => x.slug === s);
-        if (tr) sum += tr.price * adults + tr.price * 0.5 * children;
-      }
+      for (const act of itinerary[i]?.activities || []) sum += activityCost(act);
     }
     return Math.round(sum * 100) / 100;
   };
 
+  const formatGuestsText = () => {
+    const active = itinerary.slice(0, daysCount).flatMap((d) => d.activities);
+    if (active.length <= 1) {
+      const a = active[0]?.adults ?? defaultAdults;
+      const c = active[0]?.children ?? defaultChildren;
+      return `${a} ${t.adults}, ${c} ${t.children}`;
+    }
+    return `${active.length} Activities (Per-Trip)`;
+  };
+
   const openWhatsApp = () => {
     const lines = itinerary.slice(0, daysCount).map((item, i) => {
-      const names = item.slugs.map((s) => {
-        const tr = trips.find((x) => x.slug === s);
-        return `${tr?.title || 'Trip'} (€${tr ? tr.price * adults + tr.price * 0.5 * children : 0})`;
+      const names = item.activities.map((act) => {
+        const tr = trips.find((x) => x.slug === act.slug);
+        return `${tr?.title || 'Trip'} [${act.adults}A/${act.children}C] (€${activityCost(act)})`;
       });
       return `*Day 0${i + 1}* [${item.date || 'Flexible'}]: ${names.join(' + ')}`;
     });
-    const text = `*New Booking Request - The Light House*%0APlan: ${daysCount} ${t.days} | ${adults}A, ${children}C%0A${lines.join('%0A')}%0A*Total:* €${calcTotal()}`;
+    const text = `*New Booking Request - The Light House*%0APlan: ${daysCount} ${t.days}%0A${lines.join('%0A')}%0A*Total:* €${calcTotal()}`;
     window.open(`https://wa.me/201036930803?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -216,13 +270,17 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     setPkgLoading(true);
     try {
       const details = itinerary.slice(0, daysCount).map((item, idx) => {
-        const names = item.slugs.map((s) => trips.find((x) => x.slug === s)?.title || s);
+        const names = item.activities.map((act) => {
+          const title = trips.find((x) => x.slug === act.slug)?.title || act.slug;
+          return `${title} (${act.adults} Adults, ${act.children} Children)`;
+        });
         return `Day ${idx + 1} (${item.date || 'Flexible'}): ${names.join(' + ')}`;
       });
-      const first = trips.find((x) => x.slug === itinerary[0]?.slugs[0])?.title || 'Diving Package';
+      const firstAct = itinerary[0]?.activities[0];
+      const firstTitle = trips.find((x) => x.slug === firstAct?.slug)?.title || 'Diving Package';
       await launchGateway({
         amount: total,
-        description: `${daysCount}D: ${first} (${adults}A/${children}C) [PKG-${Date.now().toString().slice(-4)}]`,
+        description: `${daysCount}D: ${firstTitle} [PKG-${Date.now().toString().slice(-4)}]`,
         locale: lang,
         bookingType: 'Custom Package',
         customerName: pkgGuest.name.trim(),
@@ -230,7 +288,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
         customerWhatsapp: pkgGuest.phone.trim(),
         tripTitle: details.join(' | '),
         tripDate: itinerary[0]?.date || 'Flexible',
-        guestsBreakdown: `${adults} Adults, ${children} Children`,
+        guestsBreakdown: details.join(' | '),
         notes: `${daysCount} Days Itinerary`,
       });
     } catch (err: unknown) {
@@ -338,8 +396,8 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
 
             <div className="flex flex-wrap items-center gap-3">
               {[
-                { label: t.adults, val: adults, min: 1, set: setAdults },
-                { label: t.children, val: children, min: 0, set: setChildren },
+                { label: t.adults, val: defaultAdults, min: 1, set: updateGlobalAdults },
+                { label: t.children, val: defaultChildren, min: 0, set: updateGlobalChildren },
               ].map((g) => (
                 <div key={g.label} className="flex items-center gap-3 bg-black/70 px-4 py-2 rounded-2xl border border-white/10 text-xs">
                   <span className="text-zinc-400 font-medium">{g.label}:</span>
@@ -359,9 +417,8 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-8 space-y-5">
                 {itinerary.slice(0, daysCount).map((item, idx) => {
-                  const dayTrips = item.slugs.map((s) => trips.find((tr) => tr.slug === s) || trips[0]);
-                  const primary = dayTrips[0];
-                  const dayPrice = dayTrips.reduce((s, tr) => s + tr.price, 0);
+                  const primary = trips.find((tr) => tr.slug === item.activities[0]?.slug) || trips[0];
+                  const dayTotal = item.activities.reduce((s, act) => s + activityCost(act), 0);
 
                   return (
                     <div key={item.day} className="bg-black/50 border border-white/10 hover:border-cyan-500/45 rounded-2xl p-4 sm:p-5 transition-all duration-300">
@@ -370,33 +427,66 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                           <Image src={primary.img} alt={primary.title} fill sizes="(max-width: 768px) 100vw, 176px" className="object-cover group-hover:scale-105 transition-transform duration-500" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                           <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-black/75 border border-cyan-400/40 text-cyan-300 font-mono font-bold text-[11px]">{t.dayPrefix} 0{idx + 1}</span>
-                          <span className="absolute bottom-2.5 left-2.5 text-white font-black text-base">€{dayPrice} <span className="text-[10px] font-normal text-zinc-300">{t.perPerson}</span></span>
+                          <span className="absolute bottom-2.5 left-2.5 text-white font-black text-base">€{dayTotal}</span>
                         </Link>
 
                         <div className="flex-1 flex flex-col justify-between space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                            <div className="sm:col-span-8 space-y-2.5">
+                            <div className="sm:col-span-8 space-y-3">
                               <label className="block text-[11px] font-semibold text-zinc-400">{t.activityLabel}</label>
-                              {dayTrips.map((sel, tIdx) => (
-                                <div key={`${idx}-${tIdx}`} className="flex items-center gap-2">
-                                  <select value={sel.slug} onChange={(e) => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: slot.slugs.map((s, j) => (j === tIdx ? e.target.value : s)) } : slot)))} className={`${FIELD_STYLE} font-semibold`}>
-                                    {Object.entries(grouped).map(([cat, list]) => (
-                                      <optgroup key={cat} label={CATS[lang][cat] || cat.toUpperCase()}>
-                                        {list.map((tr) => <option key={tr.slug} value={tr.slug} className="bg-zinc-950 text-white">{tr.title} — €{tr.price}</option>)}
-                                      </optgroup>
-                                    ))}
-                                  </select>
-                                  {dayTrips.length > 1 && (
-                                    <button type="button" title={t.removeTrip} onClick={() => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: slot.slugs.filter((_, j) => j !== tIdx) } : slot)))} className="px-2.5 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-500/30 text-xs font-bold shrink-0 cursor-pointer">×</button>
-                                  )}
+                              {item.activities.map((act, aIdx) => (
+                                <div key={`${idx}-${aIdx}`} className="space-y-2 p-2.5 rounded-xl bg-white/[0.02] border border-white/10">
+                                  <div className="flex items-center gap-2">
+                                    <select value={act.slug} onChange={(e) => updateActivity(idx, aIdx, { slug: e.target.value })} className={`${FIELD_STYLE} font-semibold`}>
+                                      {Object.entries(grouped).map(([cat, list]) => (
+                                        <optgroup key={cat} label={CATS[lang][cat] || cat.toUpperCase()}>
+                                          {list.map((tr) => <option key={tr.slug} value={tr.slug} className="bg-zinc-950 text-white">{tr.title} — €{tr.price}</option>)}
+                                        </optgroup>
+                                      ))}
+                                    </select>
+                                    {item.activities.length > 1 && (
+                                      <button type="button" title={t.removeTrip} onClick={() => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, activities: slot.activities.filter((_, j) => j !== aIdx) } : slot)))} className="px-2.5 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-500/30 text-xs font-bold shrink-0 cursor-pointer">×</button>
+                                    )}
+                                  </div>
+
+                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-0.5">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      {[
+                                        { label: t.adults, val: act.adults, min: 1, key: 'adults' as const },
+                                        { label: t.children, val: act.children, min: 0, key: 'children' as const },
+                                      ].map((c) => (
+                                        <div key={c.key} className="flex items-center gap-1.5 bg-black/60 px-2.5 py-1 rounded-lg border border-white/10">
+                                          <span className="text-zinc-400">{c.label}:</span>
+                                          <button type="button" onClick={() => updateActivity(idx, aIdx, { [c.key]: Math.max(c.min, c.val - 1) })} className="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 text-cyan-400 font-bold cursor-pointer">-</button>
+                                          <span className="text-white font-bold w-3.5 text-center">{c.val}</span>
+                                          <button type="button" onClick={() => updateActivity(idx, aIdx, { [c.key]: c.val + 1 })} className="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 text-cyan-400 font-bold cursor-pointer">+</button>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    <span className="text-amber-400 font-bold font-mono">€{activityCost(act)}</span>
+                                  </div>
                                 </div>
                               ))}
-                              <button type="button" onClick={() => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: [...slot.slugs, pickSlug(slot.slugs.length + idx)] } : slot)))} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition cursor-pointer">
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setItinerary((p) =>
+                                    p.map((slot, i) =>
+                                      i === idx
+                                        ? { ...slot, activities: [...slot.activities, { slug: pickSlug(slot.activities.length + idx), adults: defaultAdults, children: defaultChildren }] }
+                                        : slot
+                                    )
+                                  )
+                                }
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition cursor-pointer"
+                              >
                                 {t.addSameDay}
                               </button>
                             </div>
+
                             <div className="sm:col-span-4">
-                              <label className="block text-[11px] font-semibold text-zinc-400 mb-2.5">{t.dateLabel}</label>
+                              <label className="block text-[11px] font-semibold text-zinc-400 mb-3">{t.dateLabel}</label>
                               <input type="date" value={item.date} onChange={(e) => setItinerary((p) => p.map((s, i) => (i === idx ? { ...s, date: e.target.value } : s)))} style={{ colorScheme: 'dark' }} className={FIELD_STYLE} />
                             </div>
                           </div>
@@ -422,7 +512,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                   </div>
                   <div className="bg-[#10162b] rounded-2xl p-4 border border-blue-500/25 space-y-2">
                     <div className="flex justify-between text-xs text-zinc-400"><span>{t.duration}:</span><span className="text-white font-semibold">{daysCount} {daysCount === 1 ? t.day : t.days}</span></div>
-                    <div className="flex justify-between text-xs text-zinc-400"><span>{t.guests}:</span><span className="text-white font-semibold">{adults} {t.adults}, {children} {t.children}</span></div>
+                    <div className="flex justify-between text-xs text-zinc-400"><span>{t.guests}:</span><span className="text-white font-semibold">{formatGuestsText()}</span></div>
                     <div className="border-t border-white/10 pt-3 flex items-baseline justify-between"><span className="text-sm font-bold text-zinc-200">{t.total}:</span><span className="text-3xl font-black text-amber-400">€{calcTotal()}</span></div>
                     <p className="text-[11px] text-zinc-400">{t.egpNote}</p>
                   </div>
