@@ -121,15 +121,9 @@ const CAT_LABELS: Record<SupportedLang, Record<string, string>> = {
   pl: { courses: 'Kursy Nurkowania PADI', diving: 'Nurkowanie Dzienne i Wraki', boat: 'Rejsy i Snorkeling', safari: 'Safari Pustynne i Morskie', other: 'Wycieczki i Usługi' },
 };
 
-const INPUT_CLASS = 'w-full bg-[#11182d] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400';
+const INPUT_CLS = 'w-full bg-[#11182d] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400';
 
-function QnbOfficialLogos() {
-  const logos = [
-    { src: '/qnb-logo.png', alt: 'QNB', wrap: 'bg-white', cls: 'h-5' },
-    { src: '/visa-logo.png', alt: 'Visa', wrap: 'bg-white', cls: 'h-4' },
-    { src: '/mastercard-logo.png', alt: 'MasterCard', wrap: 'bg-zinc-950 border border-white/15', cls: 'h-6' },
-    { src: '/meeza-logo.png', alt: 'Meeza', wrap: 'bg-white', cls: 'h-5' },
-  ];
+function QnbTrustBox() {
   return (
     <div className="rounded-2xl bg-gradient-to-br from-blue-950/60 via-[#10193d] to-[#0d1433] border border-blue-400/30 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -137,10 +131,10 @@ function QnbOfficialLogos() {
         <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">3D Secure Verified</span>
       </div>
       <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/10">
-        {logos.map((l) => (
-          <div key={l.alt} className={`h-9 px-3 rounded-xl flex items-center justify-center shadow-sm ${l.wrap}`}>
+        {(['qnb', 'visa', 'mastercard', 'meeza'] as const).map((brand) => (
+          <div key={brand} className={`h-9 px-3 rounded-xl flex items-center justify-center shadow-sm ${brand === 'mastercard' ? 'bg-zinc-950 border border-white/15' : 'bg-white'}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={l.src} alt={l.alt} className={`${l.cls} w-auto object-contain`} />
+            <img src={`/${brand}-logo.png`} alt={brand.toUpperCase()} className="h-5 w-auto object-contain" />
           </div>
         ))}
       </div>
@@ -148,53 +142,48 @@ function QnbOfficialLogos() {
   );
 }
 
-function ConsentBoxes({ lang, t, terms, privacy, setTerms, setPrivacy }: { lang: SupportedLang; t: Record<string, string>; terms: boolean; privacy: boolean; setTerms: (v: boolean) => void; setPrivacy: (v: boolean) => void }) {
+function ConsentRow({ lang, t, state, onChange }: { lang: SupportedLang; t: Record<string, string>; state: { terms: boolean; privacy: boolean }; onChange: (next: { terms: boolean; privacy: boolean }) => void }) {
   return (
     <div className="space-y-2.5 text-xs text-zinc-300">
-      <label className="flex items-start gap-2.5 cursor-pointer">
-        <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
-        <span>{t.agreeTerms} <Link href={`/${lang}/terms`} target="_blank" className="text-cyan-400 underline">{t.termsLink}</Link></span>
-      </label>
-      <label className="flex items-start gap-2.5 cursor-pointer">
-        <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} className="rounded accent-cyan-500 mt-0.5" />
-        <span>{t.agreePrivacy} <Link href={`/${lang}/privacy`} target="_blank" className="text-cyan-400 underline">{t.privacyLink}</Link></span>
-      </label>
+      {(['terms', 'privacy'] as const).map((k) => (
+        <label key={k} className="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" checked={state[k]} onChange={(e) => onChange({ ...state, [k]: e.target.checked })} className="rounded accent-cyan-500 mt-0.5" />
+          <span>{t[k === 'terms' ? 'agreeTerms' : 'agreePrivacy']} <Link href={`/${lang}/${k}`} target="_blank" className="text-cyan-400 underline">{t[k === 'terms' ? 'termsLink' : 'privacyLink']}</Link></span>
+        </label>
+      ))}
     </div>
   );
 }
 
-async function openQnbSession(amount: number, description: string, locale: string, meta: Record<string, string>, ticketNumber?: string) {
-  const parsed = JSON.parse(localStorage.getItem('lh_qnb_tokens') || '[]');
-  const tokens = Array.isArray(parsed) ? parsed.filter((tk): tk is string => typeof tk === 'string' && tk.trim().length > 0) : [];
-
+async function startGatewaySession(bodyPayload: Record<string, unknown>) {
+  const stored = JSON.parse(localStorage.getItem('lh_qnb_tokens') || '[]');
+  const tokens = Array.isArray(stored) ? stored.filter((tk): tk is string => typeof tk === 'string' && tk.length > 0) : [];
   const res = await fetch('/api/pay', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount, description: ticketNumber ? `${description} [${ticketNumber}]` : description, locale, tokens, ...meta }),
+    body: JSON.stringify({ ...bodyPayload, tokens }),
   });
+  const json = await res.json();
+  if (!res.ok || !json?.success) throw new Error(json?.error || 'Failed to initiate payment session.');
 
-  const data = await res.json();
-  if (!res.ok || !data?.success) throw new Error(data?.error || 'Failed to initiate payment session.');
-
-  if (data?.sessionId && data?.checkoutScriptUrl) {
-    const win = window as unknown as { Checkout?: { configure: (c: { session: { id: string } }) => void; showPaymentPage: () => void } };
-    if (!win.Checkout) {
-      await new Promise<void>((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = data.checkoutScriptUrl;
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error('Failed to load QNB Checkout script'));
-        document.head.appendChild(s);
+  if (json?.sessionId && json?.checkoutScriptUrl) {
+    const g = window as unknown as { Checkout?: { configure: (c: { session: { id: string } }) => void; showPaymentPage: () => void } };
+    if (!g.Checkout) {
+      await new Promise<void>((ok, fail) => {
+        const el = document.createElement('script');
+        el.src = json.checkoutScriptUrl;
+        el.onload = () => ok();
+        el.onerror = () => fail(new Error('Failed to load QNB Checkout script'));
+        document.head.appendChild(el);
       });
     }
-    if (!win.Checkout) throw new Error('QNB Checkout gateway failed to initialize.');
-    win.Checkout.configure({ session: { id: data.sessionId } });
-    win.Checkout.showPaymentPage();
+    if (!g.Checkout) throw new Error('QNB Checkout gateway failed to initialize.');
+    g.Checkout.configure({ session: { id: json.sessionId } });
+    g.Checkout.showPaymentPage();
     return;
   }
-
-  const targetUrl = data?.redirectUrl || data?.checkoutUrl || data?.url;
-  if (targetUrl) return window.location.assign(targetUrl);
+  const url = json?.redirectUrl || json?.checkoutUrl || json?.url;
+  if (url) return window.location.assign(url);
   throw new Error('QNB payment session created, but no checkout page was returned.');
 }
 
@@ -204,12 +193,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const defaultSlug = (i: number) => trips[i % Math.max(trips.length, 1)]?.slug || '';
 
   const [daysCount, setDaysCount] = useState(1);
-  const [itinerary, setItinerary] = useState([
-    { day: 1, date: '', slugs: [defaultSlug(0)] },
-    { day: 2, date: '', slugs: [defaultSlug(1)] },
-    { day: 3, date: '', slugs: [defaultSlug(2)] },
-    { day: 4, date: '', slugs: [defaultSlug(3)] },
-  ]);
+  const [itinerary, setItinerary] = useState([1, 2, 3, 4].map((d, i) => ({ day: d, date: '', slugs: [defaultSlug(i)] })));
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
 
@@ -266,7 +250,10 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
         return `Day ${idx + 1} (${item.date || 'Flexible'}): ${names.join(' + ')}`;
       });
       const firstTrip = trips.find((x) => x.slug === itinerary[0]?.slugs[0])?.title || 'Diving Package';
-      await openQnbSession(total, `${daysCount}D: ${firstTrip} (${adults}A/${children}C)`, lang, {
+      await startGatewaySession({
+        amount: total,
+        description: `${daysCount}D: ${firstTrip} (${adults}A/${children}C) [PKG-${Date.now().toString().slice(-4)}]`,
+        locale: lang,
         bookingType: 'Custom Package',
         customerName: pkgGuest.name.trim(),
         customerEmail: pkgGuest.email.trim(),
@@ -275,7 +262,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
         tripDate: itinerary[0]?.date || 'Flexible',
         guestsBreakdown: `${adults} Adults, ${children} Children`,
         notes: `${daysCount} Days Itinerary`,
-      }, `PKG-${Date.now().toString().slice(-4)}`);
+      });
     } catch (err: unknown) {
       setPkgError(err instanceof Error ? err.message : 'Could not connect to QNB payment gateway.');
       setPkgLoading(false);
@@ -291,7 +278,10 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
 
     setDepLoading(true);
     try {
-      await openQnbSession(amount, depData.purpose || 'Direct Dive Center Deposit', lang, {
+      await startGatewaySession({
+        amount,
+        description: `${depData.purpose || 'Direct Dive Center Deposit'} [${depData.ref || `DEP-${Date.now().toString().slice(-4)}`}]`,
+        locale: lang,
         bookingType: 'Quick Deposit',
         customerName: depData.name.trim(),
         customerEmail: depData.email.trim(),
@@ -300,12 +290,18 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
         tripDate: 'See Notes / Ref',
         guestsBreakdown: 'Deposit / Balance Payment',
         notes: depData.ref ? `Ticket/Ref: ${depData.ref}` : '-',
-      }, depData.ref || `DEP-${Date.now().toString().slice(-4)}`);
+      });
     } catch (err: unknown) {
       setDepError(err instanceof Error ? err.message : 'Payment gateway connection failed.');
       setDepLoading(false);
     }
   };
+
+  const guestInputs = [
+    { key: 'name' as const, type: 'text', pkgPh: t.namePh, depLabel: t.guestName, depPh: 'Michael Schmidt' },
+    { key: 'email' as const, type: 'email', pkgPh: t.emailPh, depLabel: t.guestEmail, depPh: 'diver@example.com' },
+    { key: 'phone' as const, type: 'tel', pkgPh: t.phonePh, depLabel: t.guestPhone, depPh: '+20 100 000 0000' },
+  ];
 
   return (
     <main className="relative w-full min-h-screen bg-[#040712] text-white pt-32 pb-28 px-4 sm:px-6 antialiased overflow-hidden">
@@ -385,7 +381,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                               <label className="block text-[11px] font-semibold text-zinc-400">{t.activityLabel}</label>
                               {dayTrips.map((sel, tIdx) => (
                                 <div key={`${idx}-${tIdx}`} className="flex items-center gap-2">
-                                  <select value={sel.slug} onChange={(e) => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: slot.slugs.map((s, j) => (j === tIdx ? e.target.value : s)) } : slot)))} className={`${INPUT_CLASS} font-semibold`}>
+                                  <select value={sel.slug} onChange={(e) => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: slot.slugs.map((s, j) => (j === tIdx ? e.target.value : s)) } : slot)))} className={`${INPUT_CLS} font-semibold`}>
                                     {Object.entries(groupedTrips).map(([cat, list]) => (
                                       <optgroup key={cat} label={CAT_LABELS[lang][cat] || cat.toUpperCase()}>
                                         {list.map((tr) => <option key={tr.slug} value={tr.slug} className="bg-zinc-950 text-white">{tr.title} — €{tr.price}</option>)}
@@ -403,7 +399,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                             </div>
                             <div className="sm:col-span-4">
                               <label className="block text-[11px] font-semibold text-zinc-400 mb-2.5">{t.dateLabel}</label>
-                              <input type="date" value={item.date} onChange={(e) => setItinerary((p) => p.map((s, i) => (i === idx ? { ...s, date: e.target.value } : s)))} style={{ colorScheme: 'dark' }} className={INPUT_CLASS} />
+                              <input type="date" value={item.date} onChange={(e) => setItinerary((p) => p.map((s, i) => (i === idx ? { ...s, date: e.target.value } : s)))} style={{ colorScheme: 'dark' }} className={INPUT_CLS} />
                             </div>
                           </div>
 
@@ -434,13 +430,13 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                   </div>
 
                   <div className="space-y-2">
-                    <input type="text" placeholder={t.namePh} value={pkgGuest.name} onChange={(e) => setPkgGuest({ ...pkgGuest, name: e.target.value })} className={INPUT_CLASS} />
-                    <input type="email" placeholder={t.emailPh} value={pkgGuest.email} onChange={(e) => setPkgGuest({ ...pkgGuest, email: e.target.value })} className={INPUT_CLASS} />
-                    <input type="tel" placeholder={t.phonePh} value={pkgGuest.phone} onChange={(e) => setPkgGuest({ ...pkgGuest, phone: e.target.value })} className={INPUT_CLASS} />
+                    {guestInputs.map((g) => (
+                      <input key={g.key} type={g.type} placeholder={g.pkgPh} value={pkgGuest[g.key]} onChange={(e) => setPkgGuest({ ...pkgGuest, [g.key]: e.target.value })} className={INPUT_CLS} />
+                    ))}
                   </div>
 
-                  <ConsentBoxes lang={lang} t={t} terms={pkgConsent.terms} privacy={pkgConsent.privacy} setTerms={(v) => setPkgConsent({ ...pkgConsent, terms: v })} setPrivacy={(v) => setPkgConsent({ ...pkgConsent, privacy: v })} />
-                  <QnbOfficialLogos />
+                  <ConsentRow lang={lang} t={t} state={pkgConsent} onChange={setPkgConsent} />
+                  <QnbTrustBox />
                 </div>
 
                 <div className="space-y-2.5">
@@ -464,21 +460,17 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
               </h2>
               <p className="text-xs text-zinc-400 mt-1">{t.sec2Sub}</p>
             </div>
-            <QnbOfficialLogos />
+            <QnbTrustBox />
           </div>
 
           {depError && <div className="mb-6 p-4 rounded-xl bg-red-950/80 border border-red-500/70 text-red-200 text-xs sm:text-sm font-semibold">{depError}</div>}
 
           <form onSubmit={(e) => { void onDepositSubmit(e); }} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {[
-                { key: 'name' as const, label: t.guestName, type: 'text', ph: 'Michael Schmidt' },
-                { key: 'email' as const, label: t.guestEmail, type: 'email', ph: 'diver@example.com' },
-                { key: 'phone' as const, label: t.guestPhone, type: 'tel', ph: '+20 100 000 0000' },
-              ].map((f) => (
+              {guestInputs.map((f) => (
                 <div key={f.key}>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">{f.label}</label>
-                  <input type={f.type} required placeholder={f.ph} value={depData[f.key]} onChange={(e) => setDepData({ ...depData, [f.key]: e.target.value })} className={INPUT_CLASS} />
+                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">{f.depLabel}</label>
+                  <input type={f.type} required placeholder={f.depPh} value={depData[f.key]} onChange={(e) => setDepData({ ...depData, [f.key]: e.target.value })} className={INPUT_CLS} />
                 </div>
               ))}
             </div>
@@ -486,16 +478,16 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">{t.ticketRef}</label>
-                <input type="text" placeholder="LHD-884" value={depData.ref} onChange={(e) => setDepData({ ...depData, ref: e.target.value })} className={INPUT_CLASS} />
+                <input type="text" placeholder="LHD-884" value={depData.ref} onChange={(e) => setDepData({ ...depData, ref: e.target.value })} className={INPUT_CLS} />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">{t.purpose}</label>
-                <input type="text" required placeholder={t.purposePh} value={depData.purpose} onChange={(e) => setDepData({ ...depData, purpose: e.target.value })} className={INPUT_CLASS} />
+                <input type="text" required placeholder={t.purposePh} value={depData.purpose} onChange={(e) => setDepData({ ...depData, purpose: e.target.value })} className={INPUT_CLS} />
               </div>
             </div>
 
             <div className="bg-black/40 border border-white/10 rounded-2xl p-4">
-              <ConsentBoxes lang={lang} t={t} terms={depConsent.terms} privacy={depConsent.privacy} setTerms={(v) => setDepConsent({ ...depConsent, terms: v })} setPrivacy={(v) => setDepConsent({ ...depConsent, privacy: v })} />
+              <ConsentRow lang={lang} t={t} state={depConsent} onChange={setDepConsent} />
             </div>
 
             <div className="bg-black/55 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -508,7 +500,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
               <div className="flex items-center gap-3 w-full md:w-auto">
                 <div className="relative flex-1 md:w-40">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-400 font-bold text-sm">€</span>
-                  <input type="number" required min="1" value={depData.amount} onChange={(e) => setDepData({ ...depData, amount: e.target.value })} className={`${INPUT_CLASS} pl-8 font-black text-lg`} />
+                  <input type="number" required min="1" value={depData.amount} onChange={(e) => setDepData({ ...depData, amount: e.target.value })} className={`${INPUT_CLS} pl-8 font-black text-lg`} />
                 </div>
                 <button type="submit" disabled={depLoading} className="px-7 py-3.5 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-black rounded-xl transition shadow-lg shadow-blue-600/30 disabled:opacity-50 whitespace-nowrap text-sm cursor-pointer">
                   {depLoading ? t.connecting : t.payDepositBtn}
