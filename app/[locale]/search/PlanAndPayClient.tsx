@@ -13,187 +13,158 @@ export interface SanityTrip {
   category: string;
 }
 
-type SupportedLang = 'en' | 'de' | 'fr' | 'pl';
+type Lang = 'en' | 'de' | 'fr' | 'pl';
 
-const UI_TEXT: Record<SupportedLang, Record<string, string>> = {
-  en: {
-    badge: 'The Light House Diving Center • Direct Booking & Pay',
-    titleStart: 'Plan',
-    titleHighlight: '& Pay',
-    subtitle: 'Build your custom Red Sea itinerary with live prices synced directly from our center, or pay a reservation deposit securely via QNB Network.',
-    sec1Title: 'Custom Diving & Sea Itinerary',
-    sec1Sub: 'Live trips, courses & prices — click any activity to view its full page.',
-    day: 'Day', days: 'Days', dayPrefix: 'Day', adults: 'Adults', children: 'Children',
-    dateLabel: 'Preferred Date', activityLabel: 'Select Trip / Course',
-    addSameDayTrip: '+ Add Another Activity on Same Day', removeTrip: 'Remove',
-    viewTrip: 'View Trip Details', perPerson: '/ person',
-    summaryTitle: 'Package Summary', summarySub: 'Live Calculation', duration: 'Duration', guests: 'Guests', total: 'Total',
-    egpNote: "Settled in EGP at the live exchange rate on QNB's gateway.",
-    namePh: 'Your Full Name *', emailPh: 'Your Email *', phonePh: 'Your WhatsApp / Phone *',
-    agreeTerms: 'I agree to the', termsLink: 'Terms & Conditions', agreePrivacy: 'I acknowledge the', privacyLink: 'Refund & Privacy Policy',
-    whatsappBtn: 'WhatsApp Detailed Inquiry', payPackageBtn: 'Pay Package Online', connecting: 'Connecting to QNB...',
-    errTerms: 'Please accept the Terms & Conditions and Privacy Policy first.', errAmount: 'Please enter a valid amount.',
-    errContact: 'Please enter your Name and WhatsApp or Email so we can confirm your booking.',
-    noTrips: 'No priced activities are currently available.',
-    sec2Title: 'Quick Deposit & Direct Card Payment', sec2Sub: 'Settle a reservation deposit, ticket balance, or private excursion directly.',
-    guestName: 'Guest Full Name', guestEmail: 'Email (For Receipt)', guestPhone: 'WhatsApp / Phone',
-    ticketRef: 'Ticket / Ref (Optional)', purpose: 'Payment Purpose / Notes', purposePh: 'e.g. Deposit for Open Water Course or Boat Trip',
-    quickPresets: 'Quick Amounts:', payDepositBtn: 'Pay Deposit Now',
-  },
-  de: {
-    badge: 'The Light House Tauchzentrum • Direktbuchung & Zahlung',
-    titleStart: 'Planen',
-    titleHighlight: '& Zahlen',
-    subtitle: 'Stellen Sie Ihr persönliches Rotes-Meer-Programm mit Live-Preisen zusammen oder zahlen Sie Ihre Anzahlung sicher über QNB.',
-    sec1Title: 'Individueller Tauch- & Ausflugsplan',
-    sec1Sub: 'Aktuelle Touren, Kurse & Preise — klicken Sie auf Details für die vollständige Seite.',
-    day: 'Tag', days: 'Tage', dayPrefix: 'Tag', adults: 'Erwachsene', children: 'Kinder',
-    dateLabel: 'Wunschdatum', activityLabel: 'Tour / Kurs auswählen',
-    addSameDayTrip: '+ Weitere Aktivität am selben Tag', removeTrip: 'Entfernen',
-    viewTrip: 'Tour-Details ansehen', perPerson: '/ Person',
-    summaryTitle: 'Paket-Übersicht', summarySub: 'Live-Preisberechnung', duration: 'Dauer', guests: 'Gäste', total: 'Gesamtbetrag',
-    egpNote: 'Abrechnung sicher in EGP zum aktuellen Wechselkurs über QNB.',
-    namePh: 'Ihr Name *', emailPh: 'Ihre E-Mail *', phonePh: 'Ihre WhatsApp-Nummer *',
-    agreeTerms: 'Ich akzeptiere die', termsLink: 'AGB & Stornierungsbedingungen', agreePrivacy: 'Ich akzeptiere die', privacyLink: 'Datenschutzerklärung',
-    whatsappBtn: 'Anfrage per WhatsApp', payPackageBtn: 'Paket online bezahlen', connecting: 'Verbindung zu QNB...',
-    errTerms: 'Bitte akzeptieren Sie zuerst die AGB und Datenschutzerklärung.', errAmount: 'Bitte geben Sie einen gültigen Betrag ein.',
-    errContact: 'Bitte geben Sie Ihren Namen und Ihre WhatsApp-Nummer oder E-Mail ein.',
-    noTrips: 'Derzeit sind keine buchbaren Touren verfügbar.',
-    sec2Title: 'Schnelle Anzahlung & Direktzahlung', sec2Sub: 'Begleichen Sie eine Buchungsanzahlung oder Restzahlung direkt per Karte.',
-    guestName: 'Vollständiger Name', guestEmail: 'E-Mail (für Quittung)', guestPhone: 'WhatsApp / Telefon',
-    ticketRef: 'Buchungs-Nr. (Optional)', purpose: 'Verwendungszweck / Notizen', purposePh: 'z.B. Anzahlung für Open Water Kurs',
-    quickPresets: 'Schnellauswahl:', payDepositBtn: 'Anzahlung jetzt zahlen',
-  },
-  fr: {
-    badge: 'The Light House Diving Center • Réservation & Paiement',
-    titleStart: 'Planifier',
-    titleHighlight: '& Payer',
-    subtitle: 'Composez votre programme sur mesure en Mer Rouge avec nos tarifs en direct, ou réglez un acompte via le réseau QNB.',
-    sec1Title: 'Programme Plongée & Excursions sur Mesure',
-    sec1Sub: 'Tarifs et activités en direct — cliquez sur Détails pour voir la fiche complète.',
-    day: 'Jour', days: 'Jours', dayPrefix: 'Jour', adults: 'Adultes', children: 'Enfants',
-    dateLabel: 'Date souhaitée', activityLabel: 'Choisir une activité / un cours',
-    addSameDayTrip: '+ Ajouter une activité le même jour', removeTrip: 'Supprimer',
-    viewTrip: 'Voir les détails', perPerson: '/ personne',
-    summaryTitle: 'Récapitulatif', summarySub: 'Calcul en direct', duration: 'Durée', guests: 'Participants', total: 'Total',
-    egpNote: 'Débité en EGP au taux de change en direct sur le portail QNB.',
-    namePh: 'Votre nom *', emailPh: 'Votre e-mail *', phonePh: 'Votre WhatsApp *',
-    agreeTerms: "J'accepte les", termsLink: 'Conditions générales', agreePrivacy: "J'accepte la", privacyLink: 'Politique de confidentialité',
-    whatsappBtn: 'Demande via WhatsApp', payPackageBtn: 'Payer en ligne', connecting: 'Connexion à QNB...',
-    errTerms: 'Veuillez accepter les conditions générales et la politique de confidentialité.', errAmount: 'Veuillez saisir un montant valide.',
-    errContact: 'Veuillez saisir votre nom ainsi que votre WhatsApp ou e-mail.',
-    noTrips: 'Aucune activité disponible pour le moment.',
-    sec2Title: 'Acompte Rapide & Paiement Direct', sec2Sub: 'Réglez un acompte de réservation ou un solde directement par carte.',
-    guestName: 'Nom complet', guestEmail: 'E-mail (pour le reçu)', guestPhone: 'WhatsApp / Téléphone',
-    ticketRef: 'Référence (Optionnel)', purpose: 'Objet du paiement / Notes', purposePh: 'ex. Acompte cours Open Water',
-    quickPresets: 'Montants rapides :', payDepositBtn: "Payer l'acompte",
-  },
-  pl: {
-    badge: 'The Light House Diving Center • Rezerwacja i Płatność',
-    titleStart: 'Zaplanuj',
-    titleHighlight: 'i Zapłać',
-    subtitle: 'Stwórz własny plan nurkowania nad Morzem Czerwonym z cenami na żywo lub opłać zaliczkę bezpiecznie przez QNB.',
-    sec1Title: 'Indywidualny Plan Nurkowania i Wycieczek',
-    sec1Sub: 'Aktualne wycieczki, kursy i ceny — kliknij Szczegóły, aby zobaczyć pełną ofertę.',
-    day: 'Dzień', days: 'Dni', dayPrefix: 'Dzień', adults: 'Dorośli', children: 'Dzieci',
-    dateLabel: 'Preferowana data', activityLabel: 'Wybierz wycieczkę / kurs',
-    addSameDayTrip: '+ Dodaj kolejną atrakcję tego dnia', removeTrip: 'Usuń',
-    viewTrip: 'Zobacz szczegóły', perPerson: '/ os.',
-    summaryTitle: 'Podsumowanie', summarySub: 'Kalkulacja na żywo', duration: 'Czas trwania', guests: 'Uczestnicy', total: 'Razem',
-    egpNote: 'Rozliczane w EGP po aktualnym kursie na bramce QNB.',
-    namePh: 'Imię i nazwisko *', emailPh: 'Adres e-mail *', phonePh: 'Numer WhatsApp *',
-    agreeTerms: 'Akceptuję', termsLink: 'Regulamin i warunki zwrotów', agreePrivacy: 'Akceptuję', privacyLink: 'Politykę prywatności',
-    whatsappBtn: 'Zapytaj przez WhatsApp', payPackageBtn: 'Zapłać online', connecting: 'Łączenie z QNB...',
-    errTerms: 'Najpierw zaakceptuj Regulamin oraz Politykę prywatności.', errAmount: 'Podaj prawidłową kwotę.',
-    errContact: 'Podaj imię i nazwisko oraz numer WhatsApp lub e-mail.',
-    noTrips: 'Brak dostępnych ofert w tej chwili.',
-    sec2Title: 'Szybka Zaliczka i Płatność Bezpośrednia', sec2Sub: 'Opłać zaliczkę za rezerwację lub dopłatę bezpośrednio kartą.',
-    guestName: 'Imię i nazwisko', guestEmail: 'E-mail (do potwierdzenia)', guestPhone: 'WhatsApp / Telefon',
-    ticketRef: 'Numer rezerwacji (Opcjonalnie)', purpose: 'Cel płatności / Uwagi', purposePh: 'np. Zaliczka za kurs Open Water',
-    quickPresets: 'Szybki wybór:', payDepositBtn: 'Zapłać zaliczkę',
-  },
+const KEYS = [
+  'badge', 'titleStart', 'titleHighlight', 'subtitle', 'sec1Title', 'sec1Sub',
+  'day', 'days', 'dayPrefix', 'adults', 'children', 'dateLabel', 'activityLabel',
+  'addSameDay', 'removeTrip', 'viewTrip', 'perPerson', 'summaryTitle', 'summarySub',
+  'duration', 'guests', 'total', 'egpNote', 'namePh', 'emailPh', 'phonePh',
+  'agreeTerms', 'termsLink', 'agreePrivacy', 'privacyLink', 'whatsappBtn',
+  'payPackageBtn', 'connecting', 'errTerms', 'errAmount', 'errContact', 'noTrips',
+  'sec2Title', 'sec2Sub', 'guestName', 'guestEmail', 'guestPhone', 'ticketRef',
+  'purpose', 'purposePh', 'quickPresets', 'payDepositBtn',
+] as const;
+
+const DICT: Record<Lang, readonly string[]> = {
+  en: [
+    'The Light House Diving Center • Direct Booking & Pay', 'Plan', '& Pay',
+    'Build your custom Red Sea itinerary with live prices synced directly from our center, or pay a reservation deposit securely via QNB Network.',
+    'Custom Diving & Sea Itinerary', 'Live trips, courses & prices — click any activity to view its full page.',
+    'Day', 'Days', 'Day', 'Adults', 'Children', 'Preferred Date', 'Select Trip / Course',
+    '+ Add Another Activity on Same Day', 'Remove', 'View Trip Details', '/ person',
+    'Package Summary', 'Live Calculation', 'Duration', 'Guests', 'Total',
+    "Settled in EGP at the live exchange rate on QNB's gateway.",
+    'Your Full Name *', 'Your Email *', 'Your WhatsApp / Phone *',
+    'I agree to the', 'Terms & Conditions', 'I acknowledge the', 'Refund & Privacy Policy',
+    'WhatsApp Detailed Inquiry', 'Pay Package Online', 'Connecting to QNB...',
+    'Please accept the Terms & Conditions and Privacy Policy first.',
+    'Please enter a valid amount.',
+    'Please enter your Name and WhatsApp or Email so we can confirm your booking.',
+    'No priced activities are currently available.',
+    'Quick Deposit & Direct Card Payment',
+    'Settle a reservation deposit, ticket balance, or private excursion directly.',
+    'Guest Full Name', 'Email (For Receipt)', 'WhatsApp / Phone', 'Ticket / Ref (Optional)',
+    'Payment Purpose / Notes', 'e.g. Deposit for Open Water Course or Boat Trip',
+    'Quick Amounts:', 'Pay Deposit Now',
+  ],
+  de: [
+    'The Light House Tauchzentrum • Direktbuchung & Zahlung', 'Planen', '& Zahlen',
+    'Stellen Sie Ihr persönliches Rotes-Meer-Programm mit Live-Preisen zusammen oder zahlen Sie Ihre Anzahlung sicher über QNB.',
+    'Individueller Tauch- & Ausflugsplan', 'Aktuelle Touren, Kurse & Preise — klicken Sie auf Details für die vollständige Seite.',
+    'Tag', 'Tage', 'Tag', 'Erwachsene', 'Kinder', 'Wunschdatum', 'Tour / Kurs auswählen',
+    '+ Weitere Aktivität am selben Tag', 'Entfernen', 'Tour-Details ansehen', '/ Person',
+    'Paket-Übersicht', 'Live-Preisberechnung', 'Dauer', 'Gäste', 'Gesamtbetrag',
+    'Abrechnung sicher in EGP zum aktuellen Wechselkurs über QNB.',
+    'Ihr Name *', 'Ihre E-Mail *', 'Ihre WhatsApp-Nummer *',
+    'Ich akzeptiere die', 'AGB & Stornierungsbedingungen', 'Ich akzeptiere die', 'Datenschutzerklärung',
+    'Anfrage per WhatsApp', 'Paket online bezahlen', 'Verbindung zu QNB...',
+    'Bitte akzeptieren Sie zuerst die AGB und Datenschutzerklärung.',
+    'Bitte geben Sie einen gültigen Betrag ein.',
+    'Bitte geben Sie Ihren Namen und Ihre WhatsApp-Nummer oder E-Mail ein.',
+    'Derzeit sind keine buchbaren Touren verfügbar.',
+    'Schnelle Anzahlung & Direktzahlung',
+    'Begleichen Sie eine Buchungsanzahlung oder Restzahlung direkt per Karte.',
+    'Vollständiger Name', 'E-Mail (für Quittung)', 'WhatsApp / Telefon', 'Buchungs-Nr. (Optional)',
+    'Verwendungszweck / Notizen', 'z.B. Anzahlung für Open Water Kurs',
+    'Schnellauswahl:', 'Anzahlung jetzt zahlen',
+  ],
+  fr: [
+    'The Light House Diving Center • Réservation & Paiement', 'Planifier', '& Payer',
+    'Composez votre programme sur mesure en Mer Rouge avec nos tarifs en direct, ou réglez un acompte via le réseau QNB.',
+    'Programme Plongée & Excursions sur Mesure', 'Tarifs et activités en direct — cliquez sur Détails pour voir la fiche complète.',
+    'Jour', 'Jours', 'Jour', 'Adultes', 'Enfants', 'Date souhaitée', 'Choisir une activité / un cours',
+    '+ Ajouter une activité le même jour', 'Supprimer', 'Voir les détails', '/ personne',
+    'Récapitulatif', 'Calcul en direct', 'Durée', 'Participants', 'Total',
+    'Débité en EGP au taux de change en direct sur le portail QNB.',
+    'Votre nom *', 'Votre e-mail *', 'Votre WhatsApp *',
+    "J'accepte les", 'Conditions générales', "J'accepte la", 'Politique de confidentialité',
+    'Demande via WhatsApp', 'Payer en ligne', 'Connexion à QNB...',
+    'Veuillez accepter les conditions générales et la politique de confidentialité.',
+    'Veuillez saisir un montant valide.',
+    'Veuillez saisir votre nom ainsi que votre WhatsApp ou e-mail.',
+    'Aucune activité disponible pour le moment.',
+    'Acompte Rapide & Paiement Direct',
+    'Réglez un acompte de réservation ou un solde directement par carte.',
+    'Nom complet', 'E-mail (pour le reçu)', 'WhatsApp / Téléphone', 'Référence (Optionnel)',
+    'Objet du paiement / Notes', 'ex. Acompte cours Open Water',
+    'Montants rapides :', "Payer l'acompte",
+  ],
+  pl: [
+    'The Light House Diving Center • Rezerwacja i Płatność', 'Zaplanuj', 'i Zapłać',
+    'Stwórz własny plan nurkowania nad Morzem Czerwonym z cenami na żywo lub opłać zaliczkę bezpiecznie przez QNB.',
+    'Indywidualny Plan Nurkowania i Wycieczek', 'Aktualne wycieczki, kursy i ceny — kliknij Szczegóły, aby zobaczyć pełną ofertę.',
+    'Dzień', 'Dni', 'Dzień', 'Dorośli', 'Dzieci', 'Preferowana data', 'Wybierz wycieczkę / kurs',
+    '+ Dodaj kolejną atrakcję tego dnia', 'Usuń', 'Zobacz szczegóły', '/ os.',
+    'Podsumowanie', 'Kalkulacja na żywo', 'Czas trwania', 'Uczestnicy', 'Razem',
+    'Rozliczane w EGP po aktualnym kursie na bramce QNB.',
+    'Imię i nazwisko *', 'Adres e-mail *', 'Numer WhatsApp *',
+    'Akceptuję', 'Regulamin i warunki zwrotów', 'Akceptuję', 'Politykę prywatności',
+    'Zapytaj przez WhatsApp', 'Zapłać online', 'Łączenie z QNB...',
+    'Najpierw zaakceptuj Regulamin oraz Politykę prywatności.',
+    'Podaj prawidłową kwotę.',
+    'Podaj imię i nazwisko oraz numer WhatsApp lub e-mail.',
+    'Brak dostępnych ofert w tej chwili.',
+    'Szybka Zaliczka i Płatność Bezpośrednia',
+    'Opłać zaliczkę za rezerwację lub dopłatę bezpośrednio kartą.',
+    'Imię i nazwisko', 'E-mail (do potwierdzenia)', 'WhatsApp / Telefon', 'Numer rezerwacji (Opcjonalnie)',
+    'Cel płatności / Uwagi', 'np. Zaliczka za kurs Open Water',
+    'Szybki wybór:', 'Zapłać zaliczkę',
+  ],
 };
 
-const CAT_LABELS: Record<SupportedLang, Record<string, string>> = {
+const CATS: Record<Lang, Record<string, string>> = {
   en: { courses: 'PADI Diving Courses', diving: 'Daily Diving & Wrecks', boat: 'Boat Trips & Snorkeling', safari: 'Desert & Sea Safari', other: 'Excursions & Services' },
   de: { courses: 'PADI Tauchkurse', diving: 'Tägliches Tauchen & Wracks', boat: 'Bootstouren & Schnorcheln', safari: 'Wüsten- & Meeressafari', other: 'Ausflüge & Services' },
   fr: { courses: 'Cours de Plongée PADI', diving: 'Plongée Quotidienne & Épaves', boat: 'Sorties Bateau & Snorkeling', safari: 'Safari Désert & Mer', other: 'Excursions & Services' },
   pl: { courses: 'Kursy Nurkowania PADI', diving: 'Nurkowanie Dzienne i Wraki', boat: 'Rejsy i Snorkeling', safari: 'Safari Pustynne i Morskie', other: 'Wycieczki i Usługi' },
 };
 
-const INPUT_CLS = 'w-full bg-[#11182d] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400';
-
-function QnbTrustBox() {
-  return (
-    <div className="rounded-2xl bg-gradient-to-br from-blue-950/60 via-[#10193d] to-[#0d1433] border border-blue-400/30 p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs sm:text-sm font-bold text-white">Pay with Visa, MasterCard, and Meeza through QNB Network.</p>
-        <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">3D Secure Verified</span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/10">
-        {(['qnb', 'visa', 'mastercard', 'meeza'] as const).map((brand) => (
-          <div key={brand} className={`h-9 px-3 rounded-xl flex items-center justify-center shadow-sm ${brand === 'mastercard' ? 'bg-zinc-950 border border-white/15' : 'bg-white'}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/${brand}-logo.png`} alt={brand.toUpperCase()} className="h-5 w-auto object-contain" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+function getCopy(lang: Lang) {
+  const arr = DICT[lang];
+  return Object.fromEntries(KEYS.map((k, idx) => [k, arr[idx]])) as Record<(typeof KEYS)[number], string>;
 }
 
-function ConsentRow({ lang, t, state, onChange }: { lang: SupportedLang; t: Record<string, string>; state: { terms: boolean; privacy: boolean }; onChange: (next: { terms: boolean; privacy: boolean }) => void }) {
-  return (
-    <div className="space-y-2.5 text-xs text-zinc-300">
-      {(['terms', 'privacy'] as const).map((k) => (
-        <label key={k} className="flex items-start gap-2.5 cursor-pointer">
-          <input type="checkbox" checked={state[k]} onChange={(e) => onChange({ ...state, [k]: e.target.checked })} className="rounded accent-cyan-500 mt-0.5" />
-          <span>{t[k === 'terms' ? 'agreeTerms' : 'agreePrivacy']} <Link href={`/${lang}/${k}`} target="_blank" className="text-cyan-400 underline">{t[k === 'terms' ? 'termsLink' : 'privacyLink']}</Link></span>
-        </label>
-      ))}
-    </div>
-  );
-}
+const FIELD_STYLE = 'w-full bg-[#11182d] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400';
 
-async function startGatewaySession(bodyPayload: Record<string, unknown>) {
-  const stored = JSON.parse(localStorage.getItem('lh_qnb_tokens') || '[]');
-  const tokens = Array.isArray(stored) ? stored.filter((tk): tk is string => typeof tk === 'string' && tk.length > 0) : [];
+async function launchGateway(payload: Record<string, unknown>) {
+  const raw = localStorage.getItem('lh_qnb_tokens') || '[]';
+  const parsed = JSON.parse(raw);
+  const tokens = Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string' && v.length > 0) : [];
   const res = await fetch('/api/pay', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...bodyPayload, tokens }),
+    body: JSON.stringify({ ...payload, tokens }),
   });
-  const json = await res.json();
-  if (!res.ok || !json?.success) throw new Error(json?.error || 'Failed to initiate payment session.');
-
-  if (json?.sessionId && json?.checkoutScriptUrl) {
-    const g = window as unknown as { Checkout?: { configure: (c: { session: { id: string } }) => void; showPaymentPage: () => void } };
-    if (!g.Checkout) {
-      await new Promise<void>((ok, fail) => {
-        const el = document.createElement('script');
-        el.src = json.checkoutScriptUrl;
-        el.onload = () => ok();
-        el.onerror = () => fail(new Error('Failed to load QNB Checkout script'));
-        document.head.appendChild(el);
+  const data = await res.json();
+  if (!res.ok || !data?.success) throw new Error(data?.error || 'Payment session error.');
+  if (data?.sessionId && data?.checkoutScriptUrl) {
+    const w = window as unknown as { Checkout?: { configure: (o: { session: { id: string } }) => void; showPaymentPage: () => void } };
+    if (!w.Checkout) {
+      await new Promise<void>((resolve, reject) => {
+        const tag = document.createElement('script');
+        tag.src = data.checkoutScriptUrl;
+        tag.onload = () => resolve();
+        tag.onerror = () => reject(new Error('Gateway script failed'));
+        document.head.appendChild(tag);
       });
     }
-    if (!g.Checkout) throw new Error('QNB Checkout gateway failed to initialize.');
-    g.Checkout.configure({ session: { id: json.sessionId } });
-    g.Checkout.showPaymentPage();
+    w.Checkout?.configure({ session: { id: data.sessionId } });
+    w.Checkout?.showPaymentPage();
     return;
   }
-  const url = json?.redirectUrl || json?.checkoutUrl || json?.url;
-  if (url) return window.location.assign(url);
-  throw new Error('QNB payment session created, but no checkout page was returned.');
+  const dest = data?.redirectUrl || data?.checkoutUrl || data?.url;
+  if (dest) window.location.assign(dest);
+  else throw new Error('No checkout URL returned.');
 }
 
 export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[]; locale: string }) {
-  const lang: SupportedLang = (['en', 'de', 'fr', 'pl'].includes(locale) ? locale : 'en') as SupportedLang;
-  const t = UI_TEXT[lang];
-  const defaultSlug = (i: number) => trips[i % Math.max(trips.length, 1)]?.slug || '';
+  const lang: Lang = (['en', 'de', 'fr', 'pl'].includes(locale) ? locale : 'en') as Lang;
+  const t = getCopy(lang);
+  const pickSlug = (i: number) => trips[i % Math.max(trips.length, 1)]?.slug || '';
 
   const [daysCount, setDaysCount] = useState(1);
-  const [itinerary, setItinerary] = useState([1, 2, 3, 4].map((d, i) => ({ day: d, date: '', slugs: [defaultSlug(i)] })));
+  const [itinerary, setItinerary] = useState([1, 2, 3, 4].map((d, i) => ({ day: d, date: '', slugs: [pickSlug(i)] })));
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
 
@@ -207,36 +178,35 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const [depError, setDepError] = useState<string | null>(null);
   const [depLoading, setDepLoading] = useState(false);
 
-  const groupedTrips = trips.reduce<Record<string, SanityTrip[]>>((acc, tr) => {
-    const key = tr.category || 'other';
-    (acc[key] = acc[key] || []).push(tr);
+  const grouped = trips.reduce<Record<string, SanityTrip[]>>((acc, tr) => {
+    (acc[tr.category || 'other'] ||= []).push(tr);
     return acc;
   }, {});
 
   const calcTotal = () => {
     let sum = 0;
     for (let i = 0; i < daysCount; i += 1) {
-      for (const slug of itinerary[i]?.slugs || []) {
-        const tr = trips.find((x) => x.slug === slug);
+      for (const s of itinerary[i]?.slugs || []) {
+        const tr = trips.find((x) => x.slug === s);
         if (tr) sum += tr.price * adults + tr.price * 0.5 * children;
       }
     }
     return Math.round(sum * 100) / 100;
   };
 
-  const handleWhatsApp = () => {
+  const openWhatsApp = () => {
     const lines = itinerary.slice(0, daysCount).map((item, i) => {
-      const titles = item.slugs.map((s) => {
+      const names = item.slugs.map((s) => {
         const tr = trips.find((x) => x.slug === s);
         return `${tr?.title || 'Trip'} (€${tr ? tr.price * adults + tr.price * 0.5 * children : 0})`;
       });
-      return `*Day 0${i + 1}* [${item.date || 'Flexible'}]: ${titles.join(' + ')}`;
+      return `*Day 0${i + 1}* [${item.date || 'Flexible'}]: ${names.join(' + ')}`;
     });
-    const msg = `*New Booking Request - The Light House*%0APlan: ${daysCount} ${t.days} | ${adults}A, ${children}C%0A${lines.join('%0A')}%0A*Total:* €${calcTotal()}`;
-    window.open(`https://wa.me/201036930803?text=${msg}`, '_blank', 'noopener,noreferrer');
+    const text = `*New Booking Request - The Light House*%0APlan: ${daysCount} ${t.days} | ${adults}A, ${children}C%0A${lines.join('%0A')}%0A*Total:* €${calcTotal()}`;
+    window.open(`https://wa.me/201036930803?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
-  const onPackagePay = async () => {
+  const payPackage = async () => {
     setPkgError(null);
     if (!pkgConsent.terms || !pkgConsent.privacy) return setPkgError(t.errTerms);
     if (!pkgGuest.name.trim() || (!pkgGuest.phone.trim() && !pkgGuest.email.trim())) return setPkgError(t.errContact);
@@ -245,20 +215,20 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
 
     setPkgLoading(true);
     try {
-      const selectedDays = itinerary.slice(0, daysCount).map((item, idx) => {
+      const details = itinerary.slice(0, daysCount).map((item, idx) => {
         const names = item.slugs.map((s) => trips.find((x) => x.slug === s)?.title || s);
         return `Day ${idx + 1} (${item.date || 'Flexible'}): ${names.join(' + ')}`;
       });
-      const firstTrip = trips.find((x) => x.slug === itinerary[0]?.slugs[0])?.title || 'Diving Package';
-      await startGatewaySession({
+      const first = trips.find((x) => x.slug === itinerary[0]?.slugs[0])?.title || 'Diving Package';
+      await launchGateway({
         amount: total,
-        description: `${daysCount}D: ${firstTrip} (${adults}A/${children}C) [PKG-${Date.now().toString().slice(-4)}]`,
+        description: `${daysCount}D: ${first} (${adults}A/${children}C) [PKG-${Date.now().toString().slice(-4)}]`,
         locale: lang,
         bookingType: 'Custom Package',
         customerName: pkgGuest.name.trim(),
         customerEmail: pkgGuest.email.trim(),
         customerWhatsapp: pkgGuest.phone.trim(),
-        tripTitle: selectedDays.join(' | '),
+        tripTitle: details.join(' | '),
         tripDate: itinerary[0]?.date || 'Flexible',
         guestsBreakdown: `${adults} Adults, ${children} Children`,
         notes: `${daysCount} Days Itinerary`,
@@ -269,7 +239,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     }
   };
 
-  const onDepositSubmit = async (e: React.FormEvent) => {
+  const payDeposit = async (e: React.FormEvent) => {
     e.preventDefault();
     setDepError(null);
     if (!depConsent.terms || !depConsent.privacy) return setDepError(t.errTerms);
@@ -278,7 +248,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
 
     setDepLoading(true);
     try {
-      await startGatewaySession({
+      await launchGateway({
         amount,
         description: `${depData.purpose || 'Direct Dive Center Deposit'} [${depData.ref || `DEP-${Date.now().toString().slice(-4)}`}]`,
         locale: lang,
@@ -297,7 +267,35 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     }
   };
 
-  const guestInputs = [
+  const renderTrustBanner = () => (
+    <div className="rounded-2xl bg-gradient-to-br from-blue-950/60 via-[#10193d] to-[#0d1433] border border-blue-400/30 p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs sm:text-sm font-bold text-white">Pay with Visa, MasterCard, and Meeza through QNB Network.</p>
+        <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">3D Secure Verified</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-white/10">
+        {(['qnb', 'visa', 'mastercard', 'meeza'] as const).map((b) => (
+          <div key={b} className={`h-9 px-3 rounded-xl flex items-center justify-center shadow-sm ${b === 'mastercard' ? 'bg-zinc-950 border border-white/15' : 'bg-white'}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/${b}-logo.png`} alt={b.toUpperCase()} className="h-5 w-auto object-contain" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderConsents = (st: { terms: boolean; privacy: boolean }, setSt: (v: { terms: boolean; privacy: boolean }) => void) => (
+    <div className="space-y-2.5 text-xs text-zinc-300">
+      {(['terms', 'privacy'] as const).map((k) => (
+        <label key={k} className="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" checked={st[k]} onChange={(e) => setSt({ ...st, [k]: e.target.checked })} className="rounded accent-cyan-500 mt-0.5" />
+          <span>{t[k === 'terms' ? 'agreeTerms' : 'agreePrivacy']} <Link href={`/${lang}/${k}`} target="_blank" className="text-cyan-400 underline">{t[k === 'terms' ? 'termsLink' : 'privacyLink']}</Link></span>
+        </label>
+      ))}
+    </div>
+  );
+
+  const guestFields = [
     { key: 'name' as const, type: 'text', pkgPh: t.namePh, depLabel: t.guestName, depPh: 'Michael Schmidt' },
     { key: 'email' as const, type: 'email', pkgPh: t.emailPh, depLabel: t.guestEmail, depPh: 'diver@example.com' },
     { key: 'phone' as const, type: 'tel', pkgPh: t.phonePh, depLabel: t.guestPhone, depPh: '+20 100 000 0000' },
@@ -381,9 +379,9 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                               <label className="block text-[11px] font-semibold text-zinc-400">{t.activityLabel}</label>
                               {dayTrips.map((sel, tIdx) => (
                                 <div key={`${idx}-${tIdx}`} className="flex items-center gap-2">
-                                  <select value={sel.slug} onChange={(e) => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: slot.slugs.map((s, j) => (j === tIdx ? e.target.value : s)) } : slot)))} className={`${INPUT_CLS} font-semibold`}>
-                                    {Object.entries(groupedTrips).map(([cat, list]) => (
-                                      <optgroup key={cat} label={CAT_LABELS[lang][cat] || cat.toUpperCase()}>
+                                  <select value={sel.slug} onChange={(e) => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: slot.slugs.map((s, j) => (j === tIdx ? e.target.value : s)) } : slot)))} className={`${FIELD_STYLE} font-semibold`}>
+                                    {Object.entries(grouped).map(([cat, list]) => (
+                                      <optgroup key={cat} label={CATS[lang][cat] || cat.toUpperCase()}>
                                         {list.map((tr) => <option key={tr.slug} value={tr.slug} className="bg-zinc-950 text-white">{tr.title} — €{tr.price}</option>)}
                                       </optgroup>
                                     ))}
@@ -393,13 +391,13 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                                   )}
                                 </div>
                               ))}
-                              <button type="button" onClick={() => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: [...slot.slugs, defaultSlug(slot.slugs.length + idx)] } : slot)))} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition cursor-pointer">
-                                {t.addSameDayTrip}
+                              <button type="button" onClick={() => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, slugs: [...slot.slugs, pickSlug(slot.slugs.length + idx)] } : slot)))} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition cursor-pointer">
+                                {t.addSameDay}
                               </button>
                             </div>
                             <div className="sm:col-span-4">
                               <label className="block text-[11px] font-semibold text-zinc-400 mb-2.5">{t.dateLabel}</label>
-                              <input type="date" value={item.date} onChange={(e) => setItinerary((p) => p.map((s, i) => (i === idx ? { ...s, date: e.target.value } : s)))} style={{ colorScheme: 'dark' }} className={INPUT_CLS} />
+                              <input type="date" value={item.date} onChange={(e) => setItinerary((p) => p.map((s, i) => (i === idx ? { ...s, date: e.target.value } : s)))} style={{ colorScheme: 'dark' }} className={FIELD_STYLE} />
                             </div>
                           </div>
 
@@ -430,18 +428,18 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                   </div>
 
                   <div className="space-y-2">
-                    {guestInputs.map((g) => (
-                      <input key={g.key} type={g.type} placeholder={g.pkgPh} value={pkgGuest[g.key]} onChange={(e) => setPkgGuest({ ...pkgGuest, [g.key]: e.target.value })} className={INPUT_CLS} />
+                    {guestFields.map((g) => (
+                      <input key={g.key} type={g.type} placeholder={g.pkgPh} value={pkgGuest[g.key]} onChange={(e) => setPkgGuest({ ...pkgGuest, [g.key]: e.target.value })} className={FIELD_STYLE} />
                     ))}
                   </div>
 
-                  <ConsentRow lang={lang} t={t} state={pkgConsent} onChange={setPkgConsent} />
-                  <QnbTrustBox />
+                  {renderConsents(pkgConsent, setPkgConsent)}
+                  {renderTrustBanner()}
                 </div>
 
                 <div className="space-y-2.5">
-                  <button type="button" onClick={handleWhatsApp} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition text-xs sm:text-sm cursor-pointer">💬 {t.whatsappBtn}</button>
-                  <button type="button" disabled={pkgLoading} onClick={() => { void onPackagePay(); }} className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-black py-4 rounded-xl transition text-xs sm:text-sm shadow-lg shadow-blue-600/30 disabled:opacity-50 cursor-pointer">
+                  <button type="button" onClick={openWhatsApp} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition text-xs sm:text-sm cursor-pointer">💬 {t.whatsappBtn}</button>
+                  <button type="button" disabled={pkgLoading} onClick={() => { void payPackage(); }} className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-black py-4 rounded-xl transition text-xs sm:text-sm shadow-lg shadow-blue-600/30 disabled:opacity-50 cursor-pointer">
                     {pkgLoading ? t.connecting : `${t.payPackageBtn} (€${calcTotal()})`}
                   </button>
                 </div>
@@ -460,17 +458,17 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
               </h2>
               <p className="text-xs text-zinc-400 mt-1">{t.sec2Sub}</p>
             </div>
-            <QnbTrustBox />
+            {renderTrustBanner()}
           </div>
 
           {depError && <div className="mb-6 p-4 rounded-xl bg-red-950/80 border border-red-500/70 text-red-200 text-xs sm:text-sm font-semibold">{depError}</div>}
 
-          <form onSubmit={(e) => { void onDepositSubmit(e); }} className="space-y-6">
+          <form onSubmit={(e) => { void payDeposit(e); }} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {guestInputs.map((f) => (
+              {guestFields.map((f) => (
                 <div key={f.key}>
                   <label className="block text-xs font-semibold text-zinc-300 mb-1.5">{f.depLabel}</label>
-                  <input type={f.type} required placeholder={f.depPh} value={depData[f.key]} onChange={(e) => setDepData({ ...depData, [f.key]: e.target.value })} className={INPUT_CLS} />
+                  <input type={f.type} required placeholder={f.depPh} value={depData[f.key]} onChange={(e) => setDepData({ ...depData, [f.key]: e.target.value })} className={FIELD_STYLE} />
                 </div>
               ))}
             </div>
@@ -478,16 +476,16 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">{t.ticketRef}</label>
-                <input type="text" placeholder="LHD-884" value={depData.ref} onChange={(e) => setDepData({ ...depData, ref: e.target.value })} className={INPUT_CLS} />
+                <input type="text" placeholder="LHD-884" value={depData.ref} onChange={(e) => setDepData({ ...depData, ref: e.target.value })} className={FIELD_STYLE} />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">{t.purpose}</label>
-                <input type="text" required placeholder={t.purposePh} value={depData.purpose} onChange={(e) => setDepData({ ...depData, purpose: e.target.value })} className={INPUT_CLS} />
+                <input type="text" required placeholder={t.purposePh} value={depData.purpose} onChange={(e) => setDepData({ ...depData, purpose: e.target.value })} className={FIELD_STYLE} />
               </div>
             </div>
 
             <div className="bg-black/40 border border-white/10 rounded-2xl p-4">
-              <ConsentRow lang={lang} t={t} state={depConsent} onChange={setDepConsent} />
+              {renderConsents(depConsent, setDepConsent)}
             </div>
 
             <div className="bg-black/55 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -500,7 +498,7 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
               <div className="flex items-center gap-3 w-full md:w-auto">
                 <div className="relative flex-1 md:w-40">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-400 font-bold text-sm">€</span>
-                  <input type="number" required min="1" value={depData.amount} onChange={(e) => setDepData({ ...depData, amount: e.target.value })} className={`${INPUT_CLS} pl-8 font-black text-lg`} />
+                  <input type="number" required min="1" value={depData.amount} onChange={(e) => setDepData({ ...depData, amount: e.target.value })} className={`${FIELD_STYLE} pl-8 font-black text-lg`} />
                 </div>
                 <button type="submit" disabled={depLoading} className="px-7 py-3.5 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-black rounded-xl transition shadow-lg shadow-blue-600/30 disabled:opacity-50 whitespace-nowrap text-sm cursor-pointer">
                   {depLoading ? t.connecting : t.payDepositBtn}
