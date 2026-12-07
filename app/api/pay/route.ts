@@ -33,6 +33,14 @@ export async function POST(req: Request) {
       description = 'The Light House Diving & Safari Booking',
       locale = 'en',
       tokens: bodyTokens = [],
+      bookingType = 'Booking',
+      customerName = '',
+      customerEmail = '',
+      customerWhatsapp = '',
+      tripTitle = '',
+      tripDate = '',
+      guestsBreakdown = '',
+      notes = '',
     } = body;
 
     const host = process.env.QNB_MPGS_HOST || 'qnbalahli.test.gateway.mastercard.com';
@@ -79,6 +87,20 @@ export async function POST(req: Request) {
     const egpAmount = (eurAmount * rate).toFixed(2);
     const safeLocale = typeof locale === 'string' && /^[a-z]{2}$/i.test(locale) ? locale : 'en';
 
+    // تشفير تفاصيل الحجز داخل رابط العودة عشان توصل كاملة في الإيميل تلقائياً
+    const metaPayload = {
+      bt: String(bookingType || '').slice(0, 40),
+      cn: String(customerName || '').slice(0, 80),
+      ce: String(customerEmail || '').slice(0, 80),
+      cw: String(customerWhatsapp || '').slice(0, 50),
+      tt: String(tripTitle || description || '').slice(0, 220),
+      td: String(tripDate || '').slice(0, 40),
+      gb: String(guestsBreakdown || '').slice(0, 60),
+      nt: String(notes || '').slice(0, 120),
+      eu: eurAmount,
+    };
+    const encodedMeta = Buffer.from(JSON.stringify(metaPayload), 'utf8').toString('base64url');
+
     const endpoint = `https://${host}/api/rest/version/${version}/merchant/${merchantId}/session`;
 
     const interaction: Record<string, unknown> = {
@@ -87,7 +109,7 @@ export async function POST(req: Request) {
         name: 'The Light House Diving Center',
         url: 'https://www.thelighthousee.com',
       },
-      returnUrl: `https://www.thelighthousee.com/${safeLocale}/payment/callback?orderId=${orderId}`,
+      returnUrl: `https://www.thelighthousee.com/${safeLocale}/payment/callback?orderId=${orderId}&m=${encodedMeta}`,
     };
 
     if (enableTokenization) {
