@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -21,16 +21,22 @@ interface DayActivity {
   children: number;
 }
 
+interface DaySlot {
+  day: number;
+  date: string;
+  activities: DayActivity[];
+}
+
 const KEYS = [
   'badge', 'titleStart', 'titleHighlight', 'subtitle', 'sec1Title', 'sec1Sub',
-  'day', 'days', 'dayPrefix', 'adults', 'children', 'dateLabel', 'activityLabel',
-  'changeTrip', 'closeGrid', 'addSameDay', 'removeTrip', 'viewTrip', 'perPerson',
+  'day', 'days', 'dayPrefix', 'adults', 'children', 'dateLabel', 'changeTrip',
+  'closeGrid', 'addSameDay', 'removeTrip', 'viewTrip', 'perPerson',
   'summaryTitle', 'summarySub', 'duration', 'guests', 'total', 'egpNote',
   'namePh', 'emailPh', 'phonePh', 'agreeTerms', 'termsLink', 'agreePrivacy',
-  'privacyLink', 'whatsappBtn', 'payPackageBtn', 'connecting', 'errTerms',
-  'errAmount', 'errContact', 'noTrips', 'sec2Title', 'sec2Sub', 'guestName',
-  'guestEmail', 'guestPhone', 'ticketRef', 'purpose', 'purposePh', 'quickPresets',
-  'payDepositBtn',
+  'privacyLink', 'whatsappBtn', 'copyLinkBtn', 'linkCopied', 'payPackageBtn',
+  'connecting', 'errTerms', 'errAmount', 'errContact', 'noTrips',
+  'sec2Title', 'sec2Sub', 'guestName', 'guestEmail', 'guestPhone', 'ticketRef',
+  'purpose', 'purposePh', 'quickPresets', 'payDepositBtn',
 ] as const;
 
 const DICT: Record<Lang, readonly string[]> = {
@@ -38,15 +44,16 @@ const DICT: Record<Lang, readonly string[]> = {
     'The Light House Diving Center • Direct Booking & Pay', 'Plan', '& Pay',
     'Build your custom Red Sea itinerary with live prices synced directly from our center, or pay a reservation deposit securely via QNB Network.',
     'Custom Diving & Sea Itinerary', 'Live trips, courses & prices — click any activity to view its full page.',
-    'Day', 'Days', 'Day', 'Adults', 'Children', 'Preferred Date', 'Select Trip / Course',
-    'Change Trip', 'Close', '+ Add Another Activity on Same Day', 'Remove', 'View Trip Details', '/ person',
+    'Day', 'Days', 'Day', 'Adults', 'Children', 'Preferred Date', 'Change Trip',
+    'Close', '+ Add Another Activity on Same Day', 'Remove', 'View Trip Details', '/ person',
     'Package Summary', 'Live Calculation', 'Duration', 'Guests', 'Total',
     "Settled in EGP at the live exchange rate on QNB's gateway.",
     'Your Full Name *', 'Your Email *', 'Your WhatsApp / Phone *',
     'I agree to the', 'Terms & Conditions', 'I acknowledge the', 'Refund & Privacy Policy',
-    'WhatsApp Detailed Inquiry', 'Pay Package Online', 'Connecting to QNB...',
+    'WhatsApp Detailed Inquiry', 'Copy Direct Payment Link', '✓ Payment Link Copied!',
+    'Pay Package Online', 'Connecting to QNB...',
     'Please accept the Terms & Conditions and Privacy Policy first.',
-    'Please enter a valid amount.',
+    'Please select at least one trip or enter a valid amount.',
     'Please enter your Name and WhatsApp or Email so we can confirm your booking.',
     'No priced activities are currently available.',
     'Quick Deposit & Direct Card Payment',
@@ -59,15 +66,16 @@ const DICT: Record<Lang, readonly string[]> = {
     'The Light House Tauchzentrum • Direktbuchung & Zahlung', 'Planen', '& Zahlen',
     'Stellen Sie Ihr persönliches Rotes-Meer-Programm mit Live-Preisen zusammen oder zahlen Sie Ihre Anzahlung sicher über QNB.',
     'Individueller Tauch- & Ausflugsplan', 'Aktuelle Touren, Kurse & Preise — klicken Sie auf Details für die vollständige Seite.',
-    'Tag', 'Tage', 'Tag', 'Erwachsene', 'Kinder', 'Wunschdatum', 'Tour / Kurs auswählen',
-    'Tour ändern', 'Schließen', '+ Weitere Aktivität am selben Tag', 'Entfernen', 'Tour-Details ansehen', '/ Person',
+    'Tag', 'Tage', 'Tag', 'Erwachsene', 'Kinder', 'Wunschdatum', 'Tour ändern',
+    'Schließen', '+ Weitere Aktivität am selben Tag', 'Entfernen', 'Tour-Details ansehen', '/ Person',
     'Paket-Übersicht', 'Live-Preisberechnung', 'Dauer', 'Gäste', 'Gesamtbetrag',
     'Abrechnung sicher in EGP zum aktuellen Wechselkurs über QNB.',
     'Ihr Name *', 'Ihre E-Mail *', 'Ihre WhatsApp-Nummer *',
     'Ich akzeptiere die', 'AGB & Stornierungsbedingungen', 'Ich akzeptiere die', 'Datenschutzerklärung',
-    'Anfrage per WhatsApp', 'Paket online bezahlen', 'Verbindung zu QNB...',
+    'Anfrage per WhatsApp', 'Zahlungslink kopieren', '✓ Zahlungslink kopiert!',
+    'Paket online bezahlen', 'Verbindung zu QNB...',
     'Bitte akzeptieren Sie zuerst die AGB und Datenschutzerklärung.',
-    'Bitte geben Sie einen gültigen Betrag ein.',
+    'Bitte wählen Sie mindestens eine Tour aus.',
     'Bitte geben Sie Ihren Namen und Ihre WhatsApp-Nummer oder E-Mail ein.',
     'Derzeit sind keine buchbaren Touren verfügbar.',
     'Schnelle Anzahlung & Direktzahlung',
@@ -80,15 +88,16 @@ const DICT: Record<Lang, readonly string[]> = {
     'The Light House Diving Center • Réservation & Paiement', 'Planifier', '& Payer',
     'Composez votre programme sur mesure en Mer Rouge avec nos tarifs en direct, ou réglez un acompte via le réseau QNB.',
     'Programme Plongée & Excursions sur Mesure', 'Tarifs et activités en direct — cliquez sur Détails pour voir la fiche complète.',
-    'Jour', 'Jours', 'Jour', 'Adultes', 'Enfants', 'Date souhaitée', 'Choisir une activité / un cours',
-    'Changer', 'Fermer', '+ Ajouter une activité le même jour', 'Supprimer', 'Voir les détails', '/ personne',
+    'Jour', 'Jours', 'Jour', 'Adultes', 'Enfants', 'Date souhaitée', 'Changer',
+    'Fermer', '+ Ajouter une activité le même jour', 'Supprimer', 'Voir les détails', '/ personne',
     'Récapitulatif', 'Calcul en direct', 'Durée', 'Participants', 'Total',
     'Débité en EGP au taux de change en direct sur le portail QNB.',
     'Votre nom *', 'Votre e-mail *', 'Votre WhatsApp *',
     "J'accepte les", 'Conditions générales', "J'accepte la", 'Politique de confidentialité',
-    'Demande via WhatsApp', 'Payer en ligne', 'Connexion à QNB...',
+    'Demande via WhatsApp', 'Copier le lien de paiement', '✓ Lien copié !',
+    'Payer en ligne', 'Connexion à QNB...',
     'Veuillez accepter les conditions générales et la politique de confidentialité.',
-    'Veuillez saisir un montant valide.',
+    'Veuillez sélectionner au moins une activité.',
     'Veuillez saisir votre nom ainsi que votre WhatsApp ou e-mail.',
     'Aucune activité disponible pour le moment.',
     'Acompte Rapide & Paiement Direct',
@@ -101,15 +110,16 @@ const DICT: Record<Lang, readonly string[]> = {
     'The Light House Diving Center • Rezerwacja i Płatność', 'Zaplanuj', 'i Zapłać',
     'Stwórz własny plan nurkowania nad Morzem Czerwonym z cenami na żywo lub opłać zaliczkę bezpiecznie przez QNB.',
     'Indywidualny Plan Nurkowania i Wycieczek', 'Aktualne wycieczki, kursy i ceny — kliknij Szczegóły, aby zobaczyć pełną ofertę.',
-    'Dzień', 'Dni', 'Dzień', 'Dorośli', 'Dzieci', 'Preferowana data', 'Wybierz wycieczkę / kurs',
-    'Zmień', 'Zamknij', '+ Dodaj kolejną atrakcję tego dnia', 'Usuń', 'Zobacz szczegóły', '/ os.',
+    'Dzień', 'Dni', 'Dzień', 'Dorośli', 'Dzieci', 'Preferowana data', 'Zmień',
+    'Zamknij', '+ Dodaj kolejną atrakcję tego dnia', 'Usuń', 'Zobacz szczegóły', '/ os.',
     'Podsumowanie', 'Kalkulacja na żywo', 'Czas trwania', 'Uczestnicy', 'Razem',
     'Rozliczane w EGP po aktualnym kursie na bramce QNB.',
     'Imię i nazwisko *', 'Adres e-mail *', 'Numer WhatsApp *',
     'Akceptuję', 'Regulamin i warunki zwrotów', 'Akceptuję', 'Politykę prywatności',
-    'Zapytaj przez WhatsApp', 'Zapłać online', 'Łączenie z QNB...',
+    'Zapytaj przez WhatsApp', 'Kopiuj link do płatności', '✓ Skopiowano link!',
+    'Zapłać online', 'Łączenie z QNB...',
     'Najpierw zaakceptuj Regulamin oraz Politykę prywatności.',
-    'Podaj prawidłową kwotę.',
+    'Wybierz co najmniej jedną wycieczkę.',
     'Podaj imię i nazwisko oraz numer WhatsApp lub e-mail.',
     'Brak dostępnych ofert w tej chwili.',
     'Szybka Zaliczka i Płatność Bezpośrednia',
@@ -133,6 +143,23 @@ function getCopy(lang: Lang) {
 }
 
 const FIELD_STYLE = 'w-full bg-[#11182d] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400';
+
+function encodePlan(data: unknown): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  let bin = '';
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodePlan(encoded: string): Record<string, unknown> | null {
+  try {
+    const bin = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
 
 async function launchGateway(payload: Record<string, unknown>) {
   const raw = localStorage.getItem('lh_qnb_tokens') || '[]';
@@ -174,11 +201,12 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const [defaultAdults, setDefaultAdults] = useState(1);
   const [defaultChildren, setDefaultChildren] = useState(0);
   const [openPickerKey, setOpenPickerKey] = useState<string | null>(null);
-  const [itinerary, setItinerary] = useState(
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [itinerary, setItinerary] = useState<DaySlot[]>(
     [1, 2, 3, 4].map((d, i) => ({
       day: d,
       date: '',
-      activities: [{ slug: pickSlug(i), adults: 1, children: 0 }] as DayActivity[],
+      activities: [{ slug: pickSlug(i), adults: 1, children: 0 }],
     }))
   );
 
@@ -191,6 +219,34 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const [depConsent, setDepConsent] = useState({ terms: false, privacy: false });
   const [depError, setDepError] = useState<string | null>(null);
   const [depLoading, setDepLoading] = useState(false);
+
+  // تحميل البرنامج تلقائياً لو الرابط مبعوت لعميل (?plan=...)
+  useEffect(() => {
+    const planParam = new URLSearchParams(window.location.search).get('plan');
+    if (!planParam) return;
+    const saved = decodePlan(planParam);
+    if (!saved) return;
+
+    if (typeof saved.dc === 'number' && saved.dc >= 1 && saved.dc <= 4) setDaysCount(saved.dc);
+    if (Array.isArray(saved.it)) {
+      setItinerary((prev) =>
+        prev.map((slot, idx) => {
+          const item = saved.it?.[idx] as { d?: string; a?: { s: string; ad: number; ch: number }[] } | undefined;
+          if (!item) return slot;
+          const acts = Array.isArray(item.a)
+            ? item.a
+                .filter((x) => trips.some((tr) => tr.slug === x.s))
+                .map((x) => ({ slug: x.s, adults: Math.max(1, Number(x.ad) || 1), children: Math.max(0, Number(x.ch) || 0) }))
+            : slot.activities;
+          return { ...slot, date: typeof item.d === 'string' ? item.d : '', activities: acts.length ? acts : slot.activities };
+        })
+      );
+    }
+    if (saved.g && typeof saved.g === 'object') {
+      const g = saved.g as { n?: string; e?: string; p?: string };
+      setPkgGuest({ name: g.n || '', email: g.e || '', phone: g.p || '' });
+    }
+  }, [trips]);
 
   const grouped = trips.reduce<Record<string, SanityTrip[]>>((acc, tr) => {
     (acc[tr.category || 'other'] ||= []).push(tr);
@@ -215,6 +271,22 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     );
   };
 
+  const selectTripFromGrid = (dayIdx: number, actIdx: number, slug: string) => {
+    setItinerary((prev) =>
+      prev.map((slot, i) => {
+        if (i !== dayIdx) return slot;
+        if (actIdx === -1) {
+          return { ...slot, activities: [...slot.activities, { slug, adults: defaultAdults, children: defaultChildren }] };
+        }
+        return {
+          ...slot,
+          activities: slot.activities.map((a, j) => (j === actIdx ? { ...a, slug } : a)),
+        };
+      })
+    );
+    setOpenPickerKey(null);
+  };
+
   const activityCost = (act: DayActivity) => {
     const tr = trips.find((x) => x.slug === act.slug);
     return tr ? tr.price * act.adults + tr.price * 0.5 * act.children : 0;
@@ -235,7 +307,26 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
       const c = active[0]?.children ?? defaultChildren;
       return `${a} ${t.adults}, ${c} ${t.children}`;
     }
-    return `${active.length} Activities (Per-Trip)`;
+    return `${active.length} Activities`;
+  };
+
+  const handleCopyShareLink = async () => {
+    const payload = {
+      dc: daysCount,
+      it: itinerary.slice(0, daysCount).map((d) => ({
+        d: d.date,
+        a: d.activities.map((x) => ({ s: x.slug, ad: x.adults, ch: x.children })),
+      })),
+      g: { n: pkgGuest.name.trim(), e: pkgGuest.email.trim(), p: pkgGuest.phone.trim() },
+    };
+    const shareUrl = `${window.location.origin}/${lang}/search?plan=${encodePlan(payload)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 3000);
+    } catch {
+      window.prompt('Copy this direct payment link:', shareUrl);
+    }
   };
 
   const openWhatsApp = () => {
@@ -253,20 +344,24 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const payPackage = async () => {
     setPkgError(null);
     if (!pkgConsent.terms || !pkgConsent.privacy) return setPkgError(t.errTerms);
-    if (!pkgGuest.name.trim() || (!pkgGuest.phone.trim() && !pkgGuest.email.trim())) return setPkgError(t.errContact);
     const total = calcTotal();
     if (!total || total <= 0) return setPkgError(t.errAmount);
+    if (!pkgGuest.name.trim() || (!pkgGuest.phone.trim() && !pkgGuest.email.trim())) return setPkgError(t.errContact);
 
     setPkgLoading(true);
     try {
-      const details = itinerary.slice(0, daysCount).map((item, idx) => {
-        const names = item.activities.map((act) => {
-          const title = trips.find((x) => x.slug === act.slug)?.title || act.slug;
-          return `${title} (${act.adults} Adults, ${act.children} Children)`;
+      const details = itinerary
+        .slice(0, daysCount)
+        .filter((d) => d.activities.length > 0)
+        .map((item, idx) => {
+          const names = item.activities.map((act) => {
+            const title = trips.find((x) => x.slug === act.slug)?.title || act.slug;
+            return `${title} (${act.adults} Adults, ${act.children} Children)`;
+          });
+          return `Day ${idx + 1} (${item.date || 'Flexible'}): ${names.join(' + ')}`;
         });
-        return `Day ${idx + 1} (${item.date || 'Flexible'}): ${names.join(' + ')}`;
-      });
-      const firstTitle = trips.find((x) => x.slug === itinerary[0]?.activities[0]?.slug)?.title || 'Diving Package';
+      const firstAct = itinerary.slice(0, daysCount).flatMap((d) => d.activities)[0];
+      const firstTitle = trips.find((x) => x.slug === firstAct?.slug)?.title || 'Diving Package';
       await launchGateway({
         amount: total,
         description: `${daysCount}D: ${firstTitle} [PKG-${Date.now().toString().slice(-4)}]`,
@@ -313,6 +408,47 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
       setDepLoading(false);
     }
   };
+
+  const renderTripGrid = (dayIdx: number, actIdx: number, currentSlug?: string) => (
+    <div className="pt-3 border-t border-white/10 space-y-4 max-h-96 overflow-y-auto pr-1">
+      {Object.entries(grouped).map(([cat, list]) => (
+        <div key={cat} className="space-y-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+            {CATS[lang][cat] || cat}
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {list.map((tr) => {
+              const selected = currentSlug === tr.slug;
+              return (
+                <button
+                  key={tr.slug}
+                  type="button"
+                  onClick={() => selectTripFromGrid(dayIdx, actIdx, tr.slug)}
+                  className={`group text-left rounded-xl overflow-hidden border transition-all cursor-pointer ${
+                    selected
+                      ? 'border-cyan-400 ring-2 ring-cyan-400/40 bg-cyan-950/30'
+                      : 'border-white/10 hover:border-cyan-500/50 bg-black/60'
+                  }`}
+                >
+                  <div className="relative w-full h-24 bg-zinc-900">
+                    <Image src={tr.img} alt={tr.title} fill sizes="180px" className="object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                    <span className="absolute bottom-1.5 left-2 text-amber-400 font-black text-xs">€{tr.price}</span>
+                    {selected && (
+                      <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-cyan-500 text-black font-black text-[10px]">✓</span>
+                    )}
+                  </div>
+                  <div className="p-2">
+                    <p className="text-[11px] font-bold text-white line-clamp-2 leading-snug">{tr.title}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
   const renderTrustBanner = () => (
     <div className="rounded-2xl bg-gradient-to-br from-blue-950/60 via-[#10193d] to-[#0d1433] border border-blue-400/30 p-4 space-y-3">
@@ -407,10 +543,11 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
               <div className="lg:col-span-8 space-y-5">
                 {itinerary.slice(0, daysCount).map((item, idx) => {
                   const dayTotal = item.activities.reduce((s, act) => s + activityCost(act), 0);
+                  const addKey = `${idx}-add`;
+                  const isAddOpen = openPickerKey === addKey;
 
                   return (
                     <div key={item.day} className="bg-black/50 border border-white/10 hover:border-cyan-500/45 rounded-2xl p-4 sm:p-5 transition-all duration-300 space-y-4">
-                      {/* رأس اليوم: رقم اليوم + إجمالي اليوم + التاريخ */}
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
                         <div className="flex items-center gap-3">
                           <span className="px-3 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-mono font-bold text-xs">
@@ -430,7 +567,6 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                         </div>
                       </div>
 
-                      {/* كروت الرحلات المختارة في هذا اليوم */}
                       <div className="space-y-4">
                         {item.activities.map((act, aIdx) => {
                           const trip = trips.find((tr) => tr.slug === act.slug) || trips[0];
@@ -440,7 +576,6 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                           return (
                             <div key={pickerId} className="rounded-2xl bg-[#0d1326] border border-white/10 p-3.5 sm:p-4 space-y-3">
                               <div className="flex flex-col sm:flex-row gap-4">
-                                {/* صورة الرحلة مع السعر */}
                                 <Link href={`/${lang}/services/${trip.slug}`} target="_blank" rel="noopener noreferrer" className="relative w-full sm:w-40 h-32 rounded-xl overflow-hidden bg-zinc-900 shrink-0 border border-white/10 group">
                                   <Image src={trip.img} alt={trip.title} fill sizes="(max-width: 640px) 100vw, 160px" className="object-cover group-hover:scale-105 transition-transform duration-500" />
                                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
@@ -449,7 +584,6 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                                   </span>
                                 </Link>
 
-                                {/* تفاصيل الرحلة وأزرار التغيير والمعاينة والعدد */}
                                 <div className="flex-1 flex flex-col justify-between space-y-2.5">
                                   <div className="flex items-start justify-between gap-2">
                                     <div>
@@ -457,13 +591,17 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                                       <p className="text-xs text-zinc-400 line-clamp-2 mt-1">{trip.desc || trip.title}</p>
                                     </div>
                                     {item.activities.length > 1 && (
-                                      <button type="button" title={t.removeTrip} onClick={() => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, activities: slot.activities.filter((_, j) => j !== aIdx) } : slot)))} className="px-2.5 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-500/30 text-xs font-bold shrink-0 cursor-pointer">
+                                      <button
+                                        type="button"
+                                        title={t.removeTrip}
+                                        onClick={() => setItinerary((p) => p.map((slot, i) => (i === idx ? { ...slot, activities: slot.activities.filter((_, j) => j !== aIdx) } : slot)))}
+                                        className="px-2.5 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-500/30 text-xs font-bold shrink-0 cursor-pointer"
+                                      >
                                         ×
                                       </button>
                                     )}
                                   </div>
 
-                                  {/* عداد الأفراد المستقل لهذه الرحلة + إجماليها */}
                                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                                     <div className="flex flex-wrap items-center gap-2 text-[11px]">
                                       {[
@@ -481,7 +619,6 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                                     <span className="text-amber-400 font-black text-sm font-mono">€{activityCost(act)}</span>
                                   </div>
 
-                                  {/* أزرار: اختيار رحلة من الشبكة + معاينة تفاصيل هذه الرحلة */}
                                   <div className="flex flex-wrap items-center gap-2 pt-1">
                                     <button
                                       type="button"
@@ -502,79 +639,22 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                                 </div>
                               </div>
 
-                              {/* الشبكة المصوّرة لاختيار الرحلة بالصورة والسعر */}
-                              {isOpen && (
-                                <div className="pt-3 border-t border-white/10 space-y-4 max-h-96 overflow-y-auto pr-1">
-                                  {Object.entries(grouped).map(([cat, list]) => (
-                                    <div key={cat} className="space-y-2">
-                                      <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
-                                        {CATS[lang][cat] || cat}
-                                      </p>
-                                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                                        {list.map((tr) => {
-                                          const selected = tr.slug === act.slug;
-                                          return (
-                                            <button
-                                              key={tr.slug}
-                                              type="button"
-                                              onClick={() => {
-                                                updateActivity(idx, aIdx, { slug: tr.slug });
-                                                setOpenPickerKey(null);
-                                              }}
-                                              className={`group text-left rounded-xl overflow-hidden border transition-all cursor-pointer ${
-                                                selected
-                                                  ? 'border-cyan-400 ring-2 ring-cyan-400/40 bg-cyan-950/30'
-                                                  : 'border-white/10 hover:border-cyan-500/50 bg-black/60'
-                                              }`}
-                                            >
-                                              <div className="relative w-full h-24 bg-zinc-900">
-                                                <Image src={tr.img} alt={tr.title} fill sizes="180px" className="object-cover group-hover:scale-105 transition-transform duration-300" />
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                                                <span className="absolute bottom-1.5 left-2 text-amber-400 font-black text-xs">
-                                                  €{tr.price}
-                                                </span>
-                                                {selected && (
-                                                  <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-cyan-500 text-black font-black text-[10px]">
-                                                    ✓
-                                                  </span>
-                                                )}
-                                              </div>
-                                              <div className="p-2">
-                                                <p className="text-[11px] font-bold text-white line-clamp-2 leading-snug">
-                                                  {tr.title}
-                                                </p>
-                                              </div>
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
+                              {isOpen && renderTripGrid(idx, aIdx, act.slug)}
                             </div>
                           );
                         })}
                       </div>
 
-                      {/* زر إضافة رحلة إضافية في نفس اليوم ويفتح الشبكة المصوّرة مباشرة */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nextIndex = item.activities.length;
-                          setItinerary((p) =>
-                            p.map((slot, i) =>
-                              i === idx
-                                ? { ...slot, activities: [...slot.activities, { slug: pickSlug(nextIndex + idx), adults: defaultAdults, children: defaultChildren }] }
-                                : slot
-                            )
-                          );
-                          setOpenPickerKey(`${idx}-${nextIndex}`);
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 text-xs font-bold transition cursor-pointer"
-                      >
-                        {t.addSameDay}
-                      </button>
+                      <div className="space-y-3">
+                        <button
+                          type="button"
+                          onClick={() => setOpenPickerKey(isAddOpen ? null : addKey)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/35 text-xs font-bold transition cursor-pointer"
+                        >
+                          <span>{isAddOpen ? t.closeGrid : t.addSameDay}</span>
+                        </button>
+                        {isAddOpen && renderTripGrid(idx, -1)}
+                      </div>
                     </div>
                   );
                 })}
@@ -605,6 +685,9 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
 
                 <div className="space-y-2.5">
                   <button type="button" onClick={openWhatsApp} className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl transition text-xs sm:text-sm cursor-pointer">💬 {t.whatsappBtn}</button>
+                  <button type="button" onClick={() => { void handleCopyShareLink(); }} className="w-full bg-zinc-900 hover:bg-zinc-800 text-cyan-300 border border-cyan-500/40 font-bold py-3 rounded-xl transition text-xs sm:text-sm cursor-pointer">
+                    🔗 {copiedLink ? t.linkCopied : t.copyLinkBtn}
+                  </button>
                   <button type="button" disabled={pkgLoading} onClick={() => { void payPackage(); }} className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-black py-4 rounded-xl transition text-xs sm:text-sm shadow-lg shadow-blue-600/30 disabled:opacity-50 cursor-pointer">
                     {pkgLoading ? t.connecting : `${t.payPackageBtn} (€${calcTotal()})`}
                   </button>
