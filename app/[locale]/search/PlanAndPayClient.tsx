@@ -29,6 +29,8 @@ interface LocaleCopy {
   children: string;
   dateLabel: string;
   activityLabel: string;
+  addSameDayTrip: string;
+  removeTrip: string;
   viewTrip: string;
   perPerson: string;
   summaryTitle: string;
@@ -73,7 +75,9 @@ const UI_TEXT: Record<SupportedLang, LocaleCopy> = {
     sec1Title: 'Custom Diving & Sea Itinerary',
     sec1Sub: 'Live trips, courses & prices — click any activity to view its full page.',
     day: 'Day', days: 'Days', dayPrefix: 'Day', adults: 'Adults', children: 'Children',
-    dateLabel: 'Preferred Date', activityLabel: 'Select Trip / Course', viewTrip: 'View Trip Details', perPerson: '/ person',
+    dateLabel: 'Preferred Date', activityLabel: 'Select Trip / Course',
+    addSameDayTrip: '+ Add Another Activity on Same Day', removeTrip: 'Remove',
+    viewTrip: 'View Trip Details', perPerson: '/ person',
     summaryTitle: 'Package Summary', summarySub: 'Live Calculation', duration: 'Duration', guests: 'Guests', total: 'Total',
     egpNote: "Settled in EGP at the live exchange rate on QNB's gateway.",
     namePh: 'Your Full Name *', emailPh: 'Your Email *', phonePh: 'Your WhatsApp / Phone *',
@@ -96,7 +100,9 @@ const UI_TEXT: Record<SupportedLang, LocaleCopy> = {
     sec1Title: 'Individueller Tauch- & Ausflugsplan',
     sec1Sub: 'Aktuelle Touren, Kurse & Preise — klicken Sie auf Details für die vollständige Seite.',
     day: 'Tag', days: 'Tage', dayPrefix: 'Tag', adults: 'Erwachsene', children: 'Kinder',
-    dateLabel: 'Wunschdatum', activityLabel: 'Tour / Kurs auswählen', viewTrip: 'Tour-Details ansehen', perPerson: '/ Person',
+    dateLabel: 'Wunschdatum', activityLabel: 'Tour / Kurs auswählen',
+    addSameDayTrip: '+ Weitere Aktivität am selben Tag', removeTrip: 'Entfernen',
+    viewTrip: 'Tour-Details ansehen', perPerson: '/ Person',
     summaryTitle: 'Paket-Übersicht', summarySub: 'Live-Preisberechnung', duration: 'Dauer', guests: 'Gäste', total: 'Gesamtbetrag',
     egpNote: 'Abrechnung sicher in EGP zum aktuellen Wechselkurs über QNB.',
     namePh: 'Ihr Name *', emailPh: 'Ihre E-Mail *', phonePh: 'Ihre WhatsApp-Nummer *',
@@ -119,7 +125,9 @@ const UI_TEXT: Record<SupportedLang, LocaleCopy> = {
     sec1Title: 'Programme Plongée & Excursions sur Mesure',
     sec1Sub: 'Tarifs et activités en direct — cliquez sur Détails pour voir la fiche complète.',
     day: 'Jour', days: 'Jours', dayPrefix: 'Jour', adults: 'Adultes', children: 'Enfants',
-    dateLabel: 'Date souhaitée', activityLabel: 'Choisir une activité / un cours', viewTrip: 'Voir les détails', perPerson: '/ personne',
+    dateLabel: 'Date souhaitée', activityLabel: 'Choisir une activité / un cours',
+    addSameDayTrip: '+ Ajouter une activité le même jour', removeTrip: 'Supprimer',
+    viewTrip: 'Voir les détails', perPerson: '/ personne',
     summaryTitle: 'Récapitulatif', summarySub: 'Calcul en direct', duration: 'Durée', guests: 'Participants', total: 'Total',
     egpNote: 'Débité en EGP au taux de change en direct sur le portail QNB.',
     namePh: 'Votre nom *', emailPh: 'Votre e-mail *', phonePh: 'Votre WhatsApp *',
@@ -142,7 +150,9 @@ const UI_TEXT: Record<SupportedLang, LocaleCopy> = {
     sec1Title: 'Indywidualny Plan Nurkowania i Wycieczek',
     sec1Sub: 'Aktualne wycieczki, kursy i ceny — kliknij Szczegóły, aby zobaczyć pełną ofertę.',
     day: 'Dzień', days: 'Dni', dayPrefix: 'Dzień', adults: 'Dorośli', children: 'Dzieci',
-    dateLabel: 'Preferowana data', activityLabel: 'Wybierz wycieczkę / kurs', viewTrip: 'Zobacz szczegóły', perPerson: '/ os.',
+    dateLabel: 'Preferowana data', activityLabel: 'Wybierz wycieczkę / kurs',
+    addSameDayTrip: '+ Dodaj kolejną atrakcję tego dnia', removeTrip: 'Usuń',
+    viewTrip: 'Zobacz szczegóły', perPerson: '/ os.',
     summaryTitle: 'Podsumowanie', summarySub: 'Kalkulacja na żywo', duration: 'Czas trwania', guests: 'Uczestnicy', total: 'Razem',
     egpNote: 'Rozliczane w EGP po aktualnym kursie na bramce QNB.',
     namePh: 'Imię i nazwisko *', emailPh: 'Adres e-mail *', phonePh: 'Numer WhatsApp *',
@@ -268,6 +278,12 @@ interface BookingMetaPayload {
   notes: string;
 }
 
+interface DayPlan {
+  day: number;
+  date: string;
+  slugs: string[];
+}
+
 async function openQnbSession(
   amount: number,
   description: string,
@@ -325,11 +341,11 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
   const defaultSlug = (i: number) => trips[i % Math.max(trips.length, 1)]?.slug || '';
 
   const [selectedDaysCount, setSelectedDaysCount] = useState(1);
-  const [itinerary, setItinerary] = useState([
-    { day: 1, date: '', slug: defaultSlug(0) },
-    { day: 2, date: '', slug: defaultSlug(1) },
-    { day: 3, date: '', slug: defaultSlug(2) },
-    { day: 4, date: '', slug: defaultSlug(3) },
+  const [itinerary, setItinerary] = useState<DayPlan[]>([
+    { day: 1, date: '', slugs: [defaultSlug(0)] },
+    { day: 2, date: '', slugs: [defaultSlug(1)] },
+    { day: 3, date: '', slugs: [defaultSlug(2)] },
+    { day: 4, date: '', slugs: [defaultSlug(3)] },
   ]);
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
@@ -355,20 +371,57 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     return acc;
   }, {});
 
+  const handleAddTripToDay = (dayIndex: number) => {
+    setItinerary((prev) =>
+      prev.map((slot, i) => {
+        if (i !== dayIndex) return slot;
+        const nextDefault = defaultSlug(slot.slugs.length + dayIndex);
+        return { ...slot, slugs: [...slot.slugs, nextDefault] };
+      })
+    );
+  };
+
+  const handleRemoveTripFromDay = (dayIndex: number, tripIndex: number) => {
+    setItinerary((prev) =>
+      prev.map((slot, i) => {
+        if (i !== dayIndex || slot.slugs.length <= 1) return slot;
+        return { ...slot, slugs: slot.slugs.filter((_, idx) => idx !== tripIndex) };
+      })
+    );
+  };
+
+  const handleChangeTripInDay = (dayIndex: number, tripIndex: number, newSlug: string) => {
+    setItinerary((prev) =>
+      prev.map((slot, i) => {
+        if (i !== dayIndex) return slot;
+        return {
+          ...slot,
+          slugs: slot.slugs.map((s, idx) => (idx === tripIndex ? newSlug : s)),
+        };
+      })
+    );
+  };
+
   const calculateTotal = (): number => {
     let total = 0;
     for (let i = 0; i < selectedDaysCount; i += 1) {
-      const trip = trips.find((tr) => tr.slug === itinerary[i]?.slug);
-      if (trip) total += trip.price * adults + trip.price * 0.5 * children;
+      const daySlugs = itinerary[i]?.slugs || [];
+      for (const slug of daySlugs) {
+        const trip = trips.find((tr) => tr.slug === slug);
+        if (trip) total += trip.price * adults + trip.price * 0.5 * children;
+      }
     }
     return Math.round(total * 100) / 100;
   };
 
   const handleWhatsAppInquiry = (): void => {
     const lines = itinerary.slice(0, selectedDaysCount).map((item, i) => {
-      const trip = trips.find((tr) => tr.slug === item.slug);
-      const dayCost = trip ? trip.price * adults + trip.price * 0.5 * children : 0;
-      return `*Day 0${i + 1}* [${item.date || 'Flexible'}]: ${trip?.title || 'Trip'} (€${dayCost})`;
+      const dayTitles = item.slugs.map((slug) => {
+        const trip = trips.find((tr) => tr.slug === slug);
+        const cost = trip ? trip.price * adults + trip.price * 0.5 * children : 0;
+        return `${trip?.title || 'Trip'} (€${cost})`;
+      });
+      return `*Day 0${i + 1}* [${item.date || 'Flexible'}]: ${dayTitles.join(' + ')}`;
     });
     const msg = `*New Booking Request - The Light House*%0APlan: ${selectedDaysCount} ${t.days} | ${adults}A, ${children}C%0A${lines.join('%0A')}%0A*Total:* €${calculateTotal()}`;
     window.open(`https://wa.me/201036930803?text=${msg}`, '_blank', 'noopener,noreferrer');
@@ -385,10 +438,10 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     setPackageLoading(true);
     try {
       const selectedDays = itinerary.slice(0, selectedDaysCount).map((item, idx) => {
-        const trip = trips.find((tr) => tr.slug === item.slug);
-        return `Day ${idx + 1} (${item.date || 'Flexible'}): ${trip?.title || item.slug}`;
+        const names = item.slugs.map((slug) => trips.find((tr) => tr.slug === slug)?.title || slug);
+        return `Day ${idx + 1} (${item.date || 'Flexible'}): ${names.join(' + ')}`;
       });
-      const firstTrip = trips.find((tr) => tr.slug === itinerary[0]?.slug)?.title || 'Diving Package';
+      const firstTrip = trips.find((tr) => tr.slug === itinerary[0]?.slugs[0])?.title || 'Diving Package';
       const firstDate = itinerary[0]?.date || 'Flexible';
 
       await openQnbSession(
@@ -505,40 +558,66 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-8 space-y-5">
                 {itinerary.slice(0, selectedDaysCount).map((item, idx) => {
-                  const currentTrip = trips.find((tr) => tr.slug === item.slug) || trips[0];
+                  const dayTrips = item.slugs.map((slug) => trips.find((tr) => tr.slug === slug) || trips[0]);
+                  const primaryTrip = dayTrips[0];
+                  const dayTotalPerPerson = dayTrips.reduce((sum, tr) => sum + tr.price, 0);
+
                   return (
-                    <div key={`day-slot-${item.day}`} className="bg-black/50 border border-white/10 hover:border-cyan-500/45 rounded-2xl p-4 sm:p-5 transition-all duration-300">
+                    <div key={`day-slot-${item.day}`} className="bg-black/50 border border-white/10 hover:border-cyan-500/45 rounded-2xl p-4 sm:p-5 transition-all duration-300 space-y-4">
                       <div className="flex flex-col md:flex-row gap-5">
-                        <Link href={`/${lang}/services/${currentTrip.slug}`} target="_blank" rel="noopener noreferrer" className="relative w-full md:w-44 h-36 rounded-2xl overflow-hidden bg-zinc-900 shrink-0 border border-white/10 group">
-                          <Image src={currentTrip.img} alt={currentTrip.title} fill sizes="(max-width: 768px) 100vw, 176px" className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                        <Link href={`/${lang}/services/${primaryTrip.slug}`} target="_blank" rel="noopener noreferrer" className="relative w-full md:w-44 h-36 rounded-2xl overflow-hidden bg-zinc-900 shrink-0 border border-white/10 group">
+                          <Image src={primaryTrip.img} alt={primaryTrip.title} fill sizes="(max-width: 768px) 100vw, 176px" className="object-cover group-hover:scale-105 transition-transform duration-500" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                           <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-black/75 border border-cyan-400/40 text-cyan-300 font-mono font-bold text-[11px]">{t.dayPrefix} 0{idx + 1}</span>
                           <span className="absolute bottom-2.5 left-2.5 text-white font-black text-base">
-                            €{currentTrip.price} <span className="text-[10px] font-normal text-zinc-300">{t.perPerson}</span>
+                            €{dayTotalPerPerson} <span className="text-[10px] font-normal text-zinc-300">{t.perPerson}</span>
                           </span>
                         </Link>
 
                         <div className="flex-1 flex flex-col justify-between space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                            <div className="sm:col-span-8">
-                              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">{t.activityLabel}</label>
-                              <select
-                                value={currentTrip.slug}
-                                aria-label={`${t.activityLabel} ${idx + 1}`}
-                                onChange={(e) => setItinerary((prev) => prev.map((s, i) => (i === idx ? { ...s, slug: e.target.value } : s)))}
-                                className="w-full bg-[#11182d] border border-zinc-700 hover:border-cyan-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white font-semibold focus:outline-none focus:border-cyan-400"
-                              >
-                                {Object.entries(groupedTrips).map(([catKey, catTrips]) => (
-                                  <optgroup key={catKey} label={t.catLabels[catKey] || catKey.toUpperCase()}>
-                                    {catTrips.map((tr) => (
-                                      <option key={tr.slug} value={tr.slug} className="bg-zinc-950 text-white">{tr.title} — €{tr.price}</option>
+                            <div className="sm:col-span-8 space-y-2.5">
+                              <label className="block text-[11px] font-semibold text-zinc-400">{t.activityLabel}</label>
+                              {dayTrips.map((selectedTr, tIdx) => (
+                                <div key={`day-${idx}-trip-${tIdx}`} className="flex items-center gap-2">
+                                  <select
+                                    value={selectedTr.slug}
+                                    aria-label={`${t.activityLabel} ${idx + 1} - ${tIdx + 1}`}
+                                    onChange={(e) => handleChangeTripInDay(idx, tIdx, e.target.value)}
+                                    className="w-full bg-[#11182d] border border-zinc-700 hover:border-cyan-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white font-semibold focus:outline-none focus:border-cyan-400"
+                                  >
+                                    {Object.entries(groupedTrips).map(([catKey, catTrips]) => (
+                                      <optgroup key={catKey} label={t.catLabels[catKey] || catKey.toUpperCase()}>
+                                        {catTrips.map((tr) => (
+                                          <option key={tr.slug} value={tr.slug} className="bg-zinc-950 text-white">{tr.title} — €{tr.price}</option>
+                                        ))}
+                                      </optgroup>
                                     ))}
-                                  </optgroup>
-                                ))}
-                              </select>
+                                  </select>
+                                  {dayTrips.length > 1 && (
+                                    <button
+                                      type="button"
+                                      title={t.removeTrip}
+                                      onClick={() => handleRemoveTripFromDay(idx, tIdx)}
+                                      className="px-2.5 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-300 border border-red-500/30 text-xs font-bold shrink-0 cursor-pointer"
+                                    >
+                                      ×
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+
+                              <button
+                                type="button"
+                                onClick={() => handleAddTripToDay(idx)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition cursor-pointer"
+                              >
+                                {t.addSameDayTrip}
+                              </button>
                             </div>
+
                             <div className="sm:col-span-4">
-                              <label className="block text-[11px] font-semibold text-zinc-400 mb-1">{t.dateLabel}</label>
+                              <label className="block text-[11px] font-semibold text-zinc-400 mb-2.5">{t.dateLabel}</label>
                               <input
                                 type="date"
                                 value={item.date}
@@ -551,8 +630,8 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
                           </div>
 
                           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1">
-                            <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">{currentTrip.desc || currentTrip.title}</p>
-                            <Link href={`/${lang}/services/${currentTrip.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-cyan-300 border border-cyan-500/35 text-xs font-bold shrink-0 transition">
+                            <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">{primaryTrip.desc || primaryTrip.title}</p>
+                            <Link href={`/${lang}/services/${primaryTrip.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-cyan-300 border border-cyan-500/35 text-xs font-bold shrink-0 transition">
                               <span>{t.viewTrip}</span><span>↗</span>
                             </Link>
                           </div>
