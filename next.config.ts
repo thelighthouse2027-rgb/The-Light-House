@@ -4,14 +4,87 @@ import type { NextConfig } from 'next';
 const withNextIntl = createNextIntlPlugin('./i18n.ts');
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  compress: true,
+  trailingSlash: false,
   images: {
+    formats: ['image/avif', 'image/webp'],
     qualities: [25, 50, 75, 80, 90, 100],
+    minimumCacheTTL: 2678400, // 31 days
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'cdn.sanity.io',
       },
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(self)',
+          },
+        ],
+      },
+      {
+        source: '/:locale(en|de|fr|pl)/:path*',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+          },
+        ],
+      },
+      {
+        source: '/:all*(svg|jpg|jpeg|png|webp|avif|gif|ico|woff2)',
+        locale: false,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/llms.txt',
+        locale: false,
+        headers: [
+          {
+            key: 'Content-Type',
+            value: 'text/plain; charset=utf-8',
+          },
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=3600',
+          },
+          {
+            key: 'X-Robots-Tag',
+            value: 'index, follow',
+          },
+        ],
+      },
+      {
+        source: '/(sitemap.xml|robots.txt)',
+        locale: false,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=3600, stale-while-revalidate=600',
+          },
+        ],
+      },
+    ];
   },
   async redirects() {
     return [
@@ -36,7 +109,8 @@ const nextConfig: NextConfig = {
 
       // 3. تحويل روابط الخدمات المحذوفة التي تمسك بها جوجل لصفحة الخدمات
       {
-        source: '/:locale(en|de|fr|pl)/:slug(coral-reefs|underwater-photography|night-diving|diving-experience|wreck-diving|snorkeling|hurghada-giftun-islands|vip-dolphin|5-days-diving-10-dives|padi-open-water-referral|underwater-navigator-specialty|peak-performance-buoyancy-specialty)',
+        source:
+          '/:locale(en|de|fr|pl)/:slug(coral-reefs|underwater-photography|night-diving|diving-experience|wreck-diving|snorkeling|hurghada-giftun-islands|vip-dolphin|5-days-diving-10-dives|padi-open-water-referral|underwater-navigator-specialty|peak-performance-buoyancy-specialty)',
         destination: '/:locale/services',
         permanent: true,
       },
