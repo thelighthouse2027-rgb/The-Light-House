@@ -2,12 +2,25 @@ import '@/app/globals.css';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import Header from '@/app/components/Header';
-import Footer from '@/app/components/Footer'; 
+import Footer from '@/app/components/Footer';
 import AIChatWidget from '@/app/components/AIChatWidget';
 import Script from 'next/script';
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+
+const DOMAIN = 'https://www.thelighthousee.com';
+
+const OFFICIAL_SAME_AS = [
+  'https://maps.app.goo.gl/gzKJCPirGvcorPrT7',
+  'https://g.page/r/Ce5BwiKcBEpPEBM/review',
+  'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
+  'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
+  'https://www.tripadvisor.com/Attraction_Review-g27118717-d34863356-Reviews-The_Light_House_Diving_Center-Hurghada_1_Hurghada_Red_Sea_and_Sinai.html',
+  'https://www.facebook.com/profile.php?id=61594850792813',
+  'https://www.instagram.com/thelighthouse_hurghada/',
+  'https://www.tiktok.com/@thelighthouse_hurghada',
+];
 
 export async function generateMetadata({
   params,
@@ -15,39 +28,61 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const domain = 'https://www.thelighthousee.com';
 
   return {
-    title: 'The Light House | Diving & Safari Center',
-    description: 'Explore and book your diving, snorkeling, and safari adventures with The Light House at Long Beach Resort, Hurghada.',
+    metadataBase: new URL(DOMAIN),
+    title: {
+      default: 'The Light House Hurghada | Diving & Safari Center Red Sea',
+      template: '%s | The Light House Diving Center Hurghada',
+    },
+    description:
+      'Official PADI & CDWS (#7181) certified diving center at Long Beach Resort, Sahl Hasheesh Road, Hurghada. Book scuba diving courses, daily boat dives, snorkeling, and Red Sea safaris.',
+    keywords: [
+      'The Light House Diving Center',
+      'The Light House Hurghada',
+      'The Lighthouse Diving Center Hurghada',
+      'Diving Center Hurghada',
+      'PADI Diving Hurghada',
+      'Long Beach Resort Hurghada Diving',
+      'Sahl Hasheesh Diving Center',
+      'Red Sea Diving & Safari Hurghada',
+    ],
     verification: {
       google: 'uTh7j9DgOVKNqb3Iv--B4MSk3gY9u_G5XlSTZ-ArhhU',
     },
     alternates: {
-      canonical: `${domain}/${locale}`,
+      canonical: `${DOMAIN}/${locale}`,
       languages: {
-        'en': `${domain}/en`,
-        'de': `${domain}/de`,
-        'fr': `${domain}/fr`,
-        'pl': `${domain}/pl`,
-        'x-default': `${domain}/en`,
+        en: `${DOMAIN}/en`,
+        de: `${DOMAIN}/de`,
+        fr: `${DOMAIN}/fr`,
+        pl: `${DOMAIN}/pl`,
+        'x-default': `${DOMAIN}/en`,
       },
     },
     openGraph: {
-      title: 'The Light House | Diving & Safari Center Hurghada',
-      description: 'Explore and book your diving, snorkeling, and safari adventures with The Light House at Long Beach Resort, Hurghada.',
-      url: `${domain}/${locale}`,
-      siteName: 'The Light House Diving Center',
+      title: 'The Light House Hurghada | Diving & Safari Center Red Sea',
+      description:
+        'Explore and book your PADI diving courses, daily boat dives, snorkeling, and safari adventures with The Light House Diving Center at Long Beach Resort, Hurghada.',
+      url: `${DOMAIN}/${locale}`,
+      siteName: 'The Light House Diving Center Hurghada',
       images: [
         {
-          url: `${domain}/images/hero-bg.jpg`,
+          url: `${DOMAIN}/images/hero-bg.jpg`,
           width: 1200,
           height: 630,
-          alt: 'The Light House Diving Center',
+          alt: 'The Light House Diving Center Hurghada - Long Beach Resort',
         },
       ],
       locale: locale,
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'The Light House Hurghada | Diving & Safari Center',
+      description:
+        'PADI & CDWS (#7181) certified diving center at Long Beach Resort, Sahl Hasheesh Road, Hurghada.',
+      images: [`${DOMAIN}/images/hero-bg.jpg`],
     },
   };
 }
@@ -65,50 +100,92 @@ export default async function LocaleLayout({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': ['SportsActivityLocation', 'LocalBusiness'],
-    'name': 'The Light House Diving Center',
-    'alternateName': 'مركز ذا لايت هاوس للغوص',
-    'description': 'Premier diving and safari center in Hurghada offering PADI & CMAS courses, daily boat diving, snorkeling, and wreck excursions.',
-    'image': 'https://www.thelighthousee.com/images/hero-bg.jpg',
-    '@id': 'https://www.thelighthousee.com',
-    'url': 'https://www.thelighthousee.com',
-    'telephone': '+201036930803',
-    'priceRange': '€€',
-    'currenciesAccepted': 'EUR, EGP, USD',
-    'hasMap': 'https://maps.app.goo.gl/Tga72jbAFuDDgFJW7',
-    'address': {
+    '@id': `${DOMAIN}/#organization`,
+    name: 'The Light House Diving Center',
+    alternateName: [
+      'The Light House Hurghada',
+      'The Lighthouse Diving Center Hurghada',
+      'The Light House Diving & Safari Center',
+      'مركز ذا لايت هاوس للغوص الغردقة',
+    ],
+    description:
+      'Official PADI & CDWS (#7181) certified diving and safari center in Hurghada at Long Beach Resort, Sahl Hasheesh Road, offering PADI courses, daily boat diving, snorkeling, and Red Sea wreck excursions.',
+    logo: `${DOMAIN}/logo.png`,
+    image: `${DOMAIN}/images/hero-bg.jpg`,
+    url: DOMAIN,
+    telephone: '+201289562737',
+    priceRange: '€€',
+    paymentAccepted: 'Cash, Credit Card, Debit Card, NFC Mobile Payment',
+    currenciesAccepted: 'EUR, EGP, USD',
+    hasMap: 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7',
+    address: {
       '@type': 'PostalAddress',
-      'streetAddress': 'Sahl Hasheesh Road, Long Beach Resort',
-      'addressLocality': 'Hurghada',
-      'addressRegion': 'Red Sea Governorate',
-      'postalCode': '84511',
-      'addressCountry': 'EG',
+      streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
+      addressLocality: 'Hurghada',
+      addressRegion: 'Red Sea Governorate',
+      postalCode: '84511',
+      addressCountry: 'EG',
     },
-    'geo': {
+    geo: {
       '@type': 'GeoCoordinates',
-      'latitude': 27.0858,
-      'longitude': 33.8647,
+      latitude: 27.0831464,
+      longitude: 33.8600943,
     },
-    'openingHoursSpecification': [
+    openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
-        'dayOfWeek': [
+        dayOfWeek: [
           'Monday',
           'Tuesday',
           'Wednesday',
           'Thursday',
           'Friday',
           'Saturday',
-          'Sunday'
+          'Sunday',
         ],
-        'opens': '08:30',
-        'closes': '17:00'
-      }
+        opens: '08:00',
+        closes: '17:00',
+      },
     ],
-    'sameAs': [
-      'https://maps.app.goo.gl/Tga72jbAFuDDgFJW7',
-      'https://www.facebook.com/thelighthousee',
-      'https://www.instagram.com/thelighthousee'
-    ]
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: '4.9',
+      reviewCount: '182',
+      bestRating: '5',
+    },
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        telephone: '+201289562737',
+        contactType: 'customer service',
+        availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'],
+      },
+      {
+        '@type': 'ContactPoint',
+        telephone: '+201036930803',
+        contactType: 'reservations',
+        url: 'https://api.whatsapp.com/send/?phone=201036930803&text&type=phone_number&app_absent=0',
+        availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'],
+      },
+    ],
+    memberOf: [
+      {
+        '@type': 'Organization',
+        name: 'PADI (Professional Association of Diving Instructors)',
+        url: 'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
+      },
+      {
+        '@type': 'Organization',
+        name: 'CDWS (Chamber of Diving and Watersports) - Member #7181',
+        url: 'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
+      },
+    ],
+    areaServed: [
+      { '@type': 'Place', name: 'Hurghada, Red Sea, Egypt' },
+      { '@type': 'Place', name: 'Sahl Hasheesh, Hurghada, Egypt' },
+      { '@type': 'Place', name: 'Makadi Bay, Hurghada, Egypt' },
+    ],
+    sameAs: OFFICIAL_SAME_AS,
   };
 
   return (
@@ -120,7 +197,6 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="bg-black text-white antialiased min-h-screen relative selection:bg-red-600 selection:text-white overflow-x-hidden">
-        
         {/* تحميل GTM بخاصية lazyOnload بعد رسم الشاشة وتفادي إبطاء المعالج */}
         <Script
           id="google-tag-manager"
