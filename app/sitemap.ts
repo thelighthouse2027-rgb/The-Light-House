@@ -1,74 +1,105 @@
-import { MetadataRoute } from 'next'
-import { client } from '@/sanity/lib/client'
+import type { MetadataRoute } from 'next';
+import { client } from '@/sanity/lib/client';
 
-const languages = ['en', 'de', 'fr', 'pl']
-const baseUrl = 'https://www.thelighthousee.com'
+const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'pl'] as const;
+type LocaleCode = (typeof SUPPORTED_LOCALES)[number];
+
+const BASE_URL = 'https://www.thelighthousee.com';
+
+export const revalidate = 3600;
+
+interface SanityServicePage {
+  slug: string;
+  _updatedAt?: string;
+}
+
+function buildLanguageAlternates(routePath: string): Record<string, string> {
+  const entries: Record<string, string> = {
+    'x-default': `${BASE_URL}/en${routePath}`,
+  };
+
+  for (const lang of SUPPORTED_LOCALES) {
+    entries[lang] = `${BASE_URL}/${lang}${routePath}`;
+  }
+
+  return entries;
+}
+
+function sanitizeSlug(rawSlug?: string): string | null {
+  if (!rawSlug) return null;
+  const trimmed = rawSlug.trim();
+  if (!trimmed || trimmed === '/' || trimmed === '$') return null;
+
+  const cleaned = trimmed.replace(/^\/+/, '').replace(/^\$+/, '').trim();
+  if (!cleaned || cleaned.includes('$')) return null;
+
+  return cleaned;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const sitemapEntries: MetadataRoute.Sitemap = []
+  const sitemapEntries: MetadataRoute.Sitemap = [];
+  const now = new Date();
 
-  // 1. الصفحات الأساسية الثابتة فقط (الشغالة بنسبة 100% بدون أي روابط محذوفة)
-  const staticRoutes = [
-    { path: '', changeFreq: 'daily' as const, priority: 1.0 },
-    { path: '/services', changeFreq: 'daily' as const, priority: 0.9 },
-    { path: '/about', changeFreq: 'weekly' as const, priority: 0.8 },
-    { path: '/contact', changeFreq: 'weekly' as const, priority: 0.8 },
-    { path: '/media', changeFreq: 'weekly' as const, priority: 0.7 },
-    { path: '/privacy', changeFreq: 'monthly' as const, priority: 0.5 },
-    { path: '/terms', changeFreq: 'monthly' as const, priority: 0.5 },
-  ]
+  const staticRoutes: Array<{
+    path: string;
+    changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
+    priority: number;
+  }> = [
+    { path: '', changeFrequency: 'daily', priority: 1.0 },
+    { path: '/services', changeFrequency: 'daily', priority: 0.9 },
+    { path: '/about', changeFrequency: 'weekly', priority: 0.8 },
+    { path: '/contact', changeFrequency: 'weekly', priority: 0.8 },
+    { path: '/media', changeFrequency: 'weekly', priority: 0.75 },
+    { path: '/privacy', changeFrequency: 'monthly', priority: 0.4 },
+    { path: '/terms', changeFrequency: 'monthly', priority: 0.4 },
+  ];
 
-  // بناء روابط اللغات للصفحات الثابتة
-  staticRoutes.forEach((route) => {
-    languages.forEach((lang) => {
+  for (const route of staticRoutes) {
+    const alternates = { languages: buildLanguageAlternates(route.path) };
+
+    for (const lang of SUPPORTED_LOCALES) {
       sitemapEntries.push({
-        url: `${baseUrl}/${lang}${route.path}`,
-        lastModified: new Date(),
-        changeFrequency: route.changeFreq,
+        url: `${BASE_URL}/${lang}${route.path}`,
+        lastModified: now,
+        changeFrequency: route.changeFrequency,
         priority: route.priority,
-        alternates: {
-          languages: Object.fromEntries(
-            languages.map((l) => [l, `${baseUrl}/${l}${route.path}`])
-          ),
-        },
-      })
-    })
-  })
+        alternates,
+      });
+    }
+  }
 
-  // 2. جلب صفحات الخدمات والرحلات النشطة فقط من Sanity
   try {
-    const sanityPages = await client.fetch(`
+    const sanityPages = await client.fetch<SanityServicePage[]>(`
       *[_type == "flexiblePage" && defined(slug.current) && isActive != false] {
         "slug": slug.current,
         _updatedAt
       }
-    `)
+    `);
 
-    sanityPages.forEach((page: { slug: string; _updatedAt: string }) => {
-      const rawSlug = page.slug?.trim()
-      // حماية صارمة: منع الروابط الفارغة أو التي تبدأ برموز خطأ مثل $ أو /
-      if (!rawSlug || rawSlug === '/' || rawSlug === '$') return
+    const seenSlugs = new Set<string>();
 
-      const cleanSlug = rawSlug.replace(/^\/+/, '').replace(/^\$+/, '')
-      const servicePath = `/services/${cleanSlug}`
+    for (const page of sanityPages) {
+      const cleanSlug = sanitizeSlug(page.slug);
+      if (!cleanSlug || seenSlugs.has(cleanSlug)) continue;
+      seenSlugs.add(cleanSlug);
 
-      languages.forEach((lang) => {
+      const servicePath = `/services/${cleanSlug}`;
+      const alternates = { languages: buildLanguageAlternates(servicePath) };
+      const lastModified = page._updatedAt ? new Date(page._updatedAt) : now;
+
+      for (const lang of SUPPORTED_LOCALES) {
         sitemapEntries.push({
-          url: `${baseUrl}/${lang}${servicePath}`,
-          lastModified: page._updatedAt ? new Date(page._updatedAt) : new Date(),
+          url: `${BASE_URL}/${lang}${servicePath}`,
+          lastModified,
           changeFrequency: 'weekly',
           priority: 0.85,
-          alternates: {
-            languages: Object.fromEntries(
-              languages.map((l) => [l, `${baseUrl}/${l}${servicePath}`])
-            ),
-          },
-        })
-      })
-    })
+          alternates,
+        });
+      }
+    }
   } catch (error) {
-    console.error('Error fetching Sanity pages for sitemap:', error)
+    console.error('Error fetching Sanity pages for sitemap:', error);
   }
 
-  return sitemapEntries
+  return sitemapEntries;
 }
