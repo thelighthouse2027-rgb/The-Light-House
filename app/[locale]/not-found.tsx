@@ -8,9 +8,34 @@ import { FaHome, FaCompass, FaEnvelope, FaWhatsapp } from 'react-icons/fa';
 const WHATSAPP_URL =
   'https://api.whatsapp.com/send/?phone=201036930803&text&type=phone_number&app_absent=0';
 
+const SECONDARY_BTN_CLASS =
+  'flex items-center gap-2 px-6 py-3.5 bg-zinc-900/80 border border-blue-600/30 hover:border-blue-500 text-zinc-200 hover:text-white font-semibold rounded-xl shadow-[0_0_15px_rgba(37,99,235,0.1)] transition-all duration-300 text-sm';
+
 export default function NotFound() {
   const locale = useLocale();
   const isRtl = locale === 'ar';
+
+  const navActions = [
+    {
+      href: `/${locale}`,
+      label: isRtl ? 'الرئيسية' : 'Home Page',
+      icon: <FaHome className="text-base" />,
+      className:
+        'flex items-center gap-2 px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_30px_rgba(37,99,235,0.6)] transition-all duration-300 text-sm',
+    },
+    {
+      href: `/${locale}/services`,
+      label: isRtl ? 'استكشف الخدمات' : 'Explore Services',
+      icon: <FaCompass className="text-blue-400 text-base" />,
+      className: SECONDARY_BTN_CLASS,
+    },
+    {
+      href: `/${locale}/contact`,
+      label: isRtl ? 'اتصل بنا' : 'Contact Us',
+      icon: <FaEnvelope className="text-blue-400 text-base" />,
+      className: SECONDARY_BTN_CLASS,
+    },
+  ];
 
   return (
     <main
@@ -49,29 +74,12 @@ export default function NotFound() {
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-          <Link
-            href={`/${locale}`}
-            className="flex items-center gap-2 px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_30px_rgba(37,99,235,0.6)] transition-all duration-300 text-sm"
-          >
-            <FaHome className="text-base" />
-            <span>{isRtl ? 'الرئيسية' : 'Home Page'}</span>
-          </Link>
-
-          <Link
-            href={`/${locale}/services`}
-            className="flex items-center gap-2 px-6 py-3.5 bg-zinc-900/80 border border-blue-600/30 hover:border-blue-500 text-zinc-200 hover:text-white font-semibold rounded-xl shadow-[0_0_15px_rgba(37,99,235,0.1)] transition-all duration-300 text-sm"
-          >
-            <FaCompass className="text-blue-400 text-base" />
-            <span>{isRtl ? 'استكشف الخدمات' : 'Explore Services'}</span>
-          </Link>
-
-          <Link
-            href={`/${locale}/contact`}
-            className="flex items-center gap-2 px-6 py-3.5 bg-zinc-900/80 border border-blue-600/30 hover:border-blue-500 text-zinc-200 hover:text-white font-semibold rounded-xl shadow-[0_0_15px_rgba(37,99,235,0.1)] transition-all duration-300 text-sm"
-          >
-            <FaEnvelope className="text-blue-400 text-base" />
-            <span>{isRtl ? 'اتصل بنا' : 'Contact Us'}</span>
-          </Link>
+          {navActions.map((item) => (
+            <Link key={item.href} href={item.href} className={item.className}>
+              {item.icon}
+              <span>{item.label}</span>
+            </Link>
+          ))}
         </div>
 
         <div className="pt-6 border-t border-blue-600/20 flex items-center justify-center gap-2 text-xs text-zinc-400">
