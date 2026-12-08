@@ -95,7 +95,24 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
 
-      // 2. تحويل أي رابط قديم يخص features لصفحة الخدمات الرئيسية
+      // 2. معالجة المسارات المكسورة التي تبدأ بـ privacy أو terms بدون لغة
+      {
+        source: '/privacy/services/:slug*',
+        destination: '/en/services',
+        permanent: true,
+      },
+      {
+        source: '/privacy/search',
+        destination: '/en/services',
+        permanent: true,
+      },
+      {
+        source: '/:locale(en|de|fr|pl)/privacy/services/:slug*',
+        destination: '/:locale/services',
+        permanent: true,
+      },
+
+      // 3. تحويل أي رابط قديم يخص features لصفحة الخدمات الرئيسية
       {
         source: '/:locale(en|de|fr|pl)/features/:slug*',
         destination: '/:locale/services',
@@ -107,22 +124,28 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
 
-      // 3. تحويل روابط الخدمات المحذوفة التي تمسك بها جوجل لصفحة الخدمات
+      // 4. تحويل روابط الخدمات المحذوفة أو غير المتاحة (مثل quad-or-buggy-tour) لصفحة الخدمات
       {
         source:
-          '/:locale(en|de|fr|pl)/:slug(coral-reefs|underwater-photography|night-diving|diving-experience|wreck-diving|snorkeling|hurghada-giftun-islands|vip-dolphin|5-days-diving-10-dives|padi-open-water-referral|underwater-navigator-specialty|peak-performance-buoyancy-specialty)',
+          '/:locale(en|de|fr|pl)/:slug(coral-reefs|underwater-photography|night-diving|diving-experience|wreck-diving|snorkeling|hurghada-giftun-islands|vip-dolphin|5-days-diving-10-dives|padi-open-water-referral|underwater-navigator-specialty|peak-performance-buoyancy-specialty|quad-or-buggy-tour)',
+        destination: '/:locale/services',
+        permanent: true,
+      },
+      {
+        source:
+          '/:locale(en|de|fr|pl)/services/:slug(quad-or-buggy-tour)',
         destination: '/:locale/services',
         permanent: true,
       },
 
-      // 4. تصحيح الصفحات الثابتة لو طُلبت خطأ تحت services
+      // 5. تصحيح الصفحات الثابتة لو طُلبت خطأ تحت services
       {
         source: '/:locale(en|de|fr|pl)/services/:page(about|contact|media|search|privacy|terms|faq)',
         destination: '/:locale/:page',
         permanent: false,
       },
 
-      // 5. تحويل أي رابط خدمة مباشر قديم إلى مساره الحالي تحت services
+      // 6. تحويل أي رابط خدمة مباشر قديم إلى مساره الحالي تحت services
       {
         source:
           '/:locale(en|de|fr|pl)/:slug((?!services$|about$|contact$|media$|search$|privacy$|terms$|faq$|studio$|api$|_next$|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$)[^/]+)',
@@ -130,7 +153,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
 
-      // 6. تحويل أي مسار services بدون لغة إلى مسار اللغة الإنجليزية
+      // 7. تحويل أي مسار services بدون لغة إلى مسار اللغة الإنجليزية
       {
         source: '/services/:path*',
         destination: '/en/services/:path*',
