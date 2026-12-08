@@ -1,8 +1,19 @@
 import { getTranslations, getLocale } from 'next-intl/server';
 import { client } from '@/sanity/lib/client';
 
+interface ReviewItem {
+  _id?: string;
+  authorName?: string | Record<string, string>;
+  reviewText?: string | Record<string, string>;
+  timeAgo?: string | Record<string, string>;
+  rating?: number;
+  googleLink?: string;
+  avatarUrl?: string;
+}
+
 const REVIEWS_QUERY = `
   *[_type == "review"] | order(_createdAt desc){
+    _id,
     authorName,
     reviewText,
     timeAgo,
@@ -12,148 +23,266 @@ const REVIEWS_QUERY = `
   }
 `;
 
-// إجبار الكومبوننت على عدم تخزين نسخة ميتة من البيانات
-export const revalidate = 0; 
+const GOOGLE_REVIEWS_FALLBACK_URL = 'https://g.page/r/Ce5BwiKcBEpPEBM/review';
+const RATING_VALUE = 4.9;
+const REVIEW_COUNT = 182;
+
+export const revalidate = 0;
+
+function resolveLocalizedField(
+  field: string | Record<string, string> | undefined,
+  locale: string,
+  fallback: string
+): string {
+  if (!field) return fallback;
+  if (typeof field === 'string') return field;
+  return field[locale] || field.en || field.ar || Object.values(field)[0] || fallback;
+}
+
+function renderStars(count?: number): string {
+  const safeCount = Math.min(5, Math.max(1, Math.round(count ?? 5)));
+  return '★'.repeat(safeCount);
+}
 
 export default async function GoogleReviews() {
-  // استخدام دوال السيرفر بدلاً من (useTranslations و useLocale)
   const t = await getTranslations('GoogleReviews');
   const locale = await getLocale();
-  const lang = locale === 'ar' ? 'ar' : 'en';
+  const isRtl = locale === 'ar';
 
-  // جلب البيانات مباشرة من السيرفر
-  let reviews: any[] = [];
+  let reviews: ReviewItem[] = [];
   try {
-    reviews = await client.fetch(REVIEWS_QUERY);
+    reviews = await client.fetch<ReviewItem[]>(REVIEWS_QUERY);
   } catch (err) {
     console.error('Error fetching reviews from Sanity:', err);
   }
 
-  // تكرار التقييمات لصنع شريط متحرك مستمر
-  const duplicatedReviews = reviews?.length > 0 
-    ? [...reviews, ...reviews, ...reviews, ...reviews, ...reviews] 
-    : [];
+  const tickerItems =
+    reviews.length > 0
+      ? [...reviews, ...reviews, ...reviews, ...reviews]
+      : [];
+
+  const structuredReviews = reviews.slice(0, 10).map((item) => {
+    const author = resolveLocalizedField(
+      item.authorName,
+      locale,
+      isRtl ? 'زائر موثق' : 'Verified Guest'
+    );
+    const body = resolveLocalizedField(item.reviewText, locale, '');
+    const score = Math.min(5, Math.max(1, Math.round(item.rating ?? 5)));
+
+    return {
+      '@type': 'Review',
+      author: {
+        '@type': 'Person',
+        name: author,
+      },
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: score,
+        bestRating: 5,
+        worstRating: 1,
+      },
+      ...(body ? { reviewBody: body } : {}),
+    };
+  });
+
+  const aggregateSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SportsActivityLocation',
+    name: 'The Light House Diving Center',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
+      addressLocality: 'Hurghada',
+      addressRegion: 'Red Sea Governorate',
+      addressCountry: 'EG',
+    },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: RATING_VALUE,
+      reviewCount: REVIEW_COUNT,
+      bestRating: 5,
+      worstRating: 1,
+    },
+    ...(structuredReviews.length > 0 ? { review: structuredReviews } : {}),
+  };
 
   return (
-    <section className="py-20 w-full overflow-hidden bg-black" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      
-      <div className="text-center mb-16 px-6 max-w-7xl mx-auto">
-        <span className="inline-block px-4 py-1.5 mb-4 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-400 text-xs font-bold tracking-wider">
+    <section
+      aria-labelledby="google-reviews-heading"
+      className="py-24 w-full overflow-hidden bg-black relative border-t border-white/10"
+      dir={isRtl ? 'rtl' : 'ltr'}
+    >
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] bg-blue-600/10 blur-[150px] rounded-full pointer-events-none" />
+
+      <div className="text-center mb-16 px-6 max-w-7xl mx-auto relative z-10">
+        <span className="inline-block px-4 py-1.5 mb-4 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-400 text-xs font-bold tracking-wider uppercase">
           {t('tag')}
         </span>
-        <h2 className="text-3xl md:text-5xl font-extrabold text-white mb-6 tracking-tight">
+
+        <h2
+          id="google-reviews-heading"
+          className="text-3xl md:text-5xl font-extrabold text-white mb-4 tracking-tight"
+        >
           {t('title')}
         </h2>
-        
-        <div className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-xl">
-          <span className="text-2xl font-black text-white">4.9</span>
-          <div className="text-yellow-500 tracking-wider">★★★★★</div>
-          <span className="text-gray-400 text-sm">
-            {t('reviewsCount')}
+
+        <p className="text-zinc-300 text-sm md:text-base max-w-2xl mx-auto mb-8">
+          {isRtl
+            ? 'آراء وتجارب الغواصين والزوار في مركز ذا لايت هاوس للغوص داخل لونج بيتش ريزورت، الغردقة.'
+            : 'Verified diver and guest experiences with The Light House Diving Center at Long Beach Resort, Hurghada.'}
+        </p>
+
+        <a
+          href={GOOGLE_REVIEWS_FALLBACK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={
+            isRtl
+              ? 'تقييمات جوجل لمركز ذا لايت هاوس للغوص بالغردقة'
+              : 'Google Reviews for The Light House Diving Center Hurghada'
+          }
+          className="inline-flex flex-wrap items-center justify-center gap-3 px-6 py-3.5 rounded-2xl bg-zinc-900/90 border border-blue-500/30 hover:border-blue-400 shadow-xl transition-all duration-300"
+        >
+          <span className="text-2xl font-black text-white">{RATING_VALUE}</span>
+          <span className="text-amber-400 tracking-wider text-base" aria-hidden="true">
+            ★★★★★
           </span>
-        </div>
+          <span className="text-zinc-200 text-sm font-medium">{t('reviewsCount')}</span>
+          <span className="text-blue-400 text-xs font-semibold">↗</span>
+        </a>
       </div>
 
-      <div className="relative w-full overflow-hidden flex whitespace-nowrap py-4">
-        {duplicatedReviews.length > 0 ? (
-          <div 
-            className={`flex gap-8 items-center shrink-0 review-ticker-${lang}`}
+      <div className="relative w-full overflow-hidden flex py-4 z-10">
+        {tickerItems.length > 0 ? (
+          <div
+            className={`flex gap-7 items-stretch shrink-0 ${
+              isRtl ? 'review-ticker-ar' : 'review-ticker-ltr'
+            }`}
             style={{
-              display: 'flex',
               width: 'max-content',
-              animation: lang === 'ar' ? 'tickerAr 40s linear infinite' : 'tickerEn 40s linear infinite'
+              animation: isRtl
+                ? 'tickerAr 45s linear infinite'
+                : 'tickerLtr 45s linear infinite',
             }}
           >
-            {duplicatedReviews.map((review: any, idx: number) => {
-              const authorName = review?.authorName 
-                ? (typeof review.authorName === 'object' 
-                    ? (review.authorName[lang] || review.authorName.ar || review.authorName.en || 'مستخدم') 
-                    : review.authorName)
-                : 'مستخدم';
-
-              const reviewText = review?.reviewText 
-                ? (typeof review.reviewText === 'object' 
-                    ? (review.reviewText[lang] || review.reviewText.ar || review.reviewText.en || '') 
-                    : review.reviewText)
-                : '';
-
-              const timeAgo = review?.timeAgo 
-                ? (typeof review.timeAgo === 'object' 
-                    ? (review.timeAgo[lang] || review.timeAgo.ar || review.timeAgo.en || '') 
-                    : review.timeAgo)
-                : '';
+            {tickerItems.map((review, idx) => {
+              const authorName = resolveLocalizedField(
+                review.authorName,
+                locale,
+                isRtl ? 'زائر' : 'Guest'
+              );
+              const reviewText = resolveLocalizedField(review.reviewText, locale, '');
+              const timeAgo = resolveLocalizedField(review.timeAgo, locale, '');
+              const starsDisplay = renderStars(review.rating);
+              const cardLink = review.googleLink || GOOGLE_REVIEWS_FALLBACK_URL;
+              const uniqueKey = `${review._id || authorName}-${idx}`;
 
               return (
-                <div 
-                  key={idx} 
-                  className="bg-[#0b0f19]/90 border border-neutral-800/80 p-8 rounded-[2rem] shadow-2xl flex flex-col justify-between relative group hover:border-blue-500/50 transition duration-300 w-[380px] md:w-[420px] whitespace-normal shrink-0"
+                <article
+                  key={uniqueKey}
+                  className="bg-zinc-950/90 backdrop-blur-xl border border-white/10 hover:border-blue-500/50 p-7 md:p-8 rounded-3xl shadow-2xl flex flex-col justify-between relative group transition-all duration-300 w-[340px] sm:w-[390px] md:w-[420px] shrink-0"
                 >
-                  <div className="absolute top-6 end-6 text-indigo-950/80 group-hover:text-blue-900/40 transition duration-300 pointer-events-none">
-                    <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
+                  <div
+                    className="absolute top-6 end-6 text-blue-950/80 group-hover:text-blue-900/50 transition-colors duration-300 pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z" />
                     </svg>
                   </div>
 
                   <div>
-                    <div className="flex items-center gap-4 mb-6 relative z-10">
-                      {review?.avatarUrl ? (
-                        <img src={review.avatarUrl} alt={authorName} className="w-12 h-12 rounded-full object-cover border border-neutral-700" />
+                    <div className="flex items-center gap-4 mb-5 relative z-10">
+                      {review.avatarUrl ? (
+                        <img
+                          src={review.avatarUrl}
+                          alt={`${authorName} — The Light House Diving Center Hurghada`}
+                          className="w-12 h-12 rounded-full object-cover border border-white/15 shrink-0"
+                        />
                       ) : (
-                        <div className="w-12 h-12 rounded-full bg-indigo-950 border border-indigo-800 flex items-center justify-center text-indigo-300 font-bold text-lg">
-                          {authorName.charAt(0)}
+                        <div
+                          className="w-12 h-12 rounded-full bg-blue-950/80 border border-blue-500/30 flex items-center justify-center text-blue-300 font-bold text-lg shrink-0"
+                          aria-hidden="true"
+                        >
+                          {authorName.charAt(0).toUpperCase()}
                         </div>
                       )}
-                      <div>
-                        <p className="font-bold text-white text-base text-start">{authorName}</p>
-                        <span className="text-xs text-gray-100 text-start block">{timeAgo}</span>
+
+                      <div className="min-w-0">
+                        <p className="font-bold text-white text-base text-start truncate">
+                          {authorName}
+                        </p>
+                        {timeAgo && (
+                          <span className="text-xs text-zinc-300 text-start block mt-0.5">
+                            {timeAgo}
+                          </span>
+                        )}
                       </div>
                     </div>
 
-                    <div className="text-yellow-500 mb-4 text-sm tracking-widest text-start">★★★★★</div>
+                    <div
+                      className="text-amber-400 mb-4 text-sm tracking-widest text-start"
+                      aria-label={`${starsDisplay.length} out of 5 stars`}
+                    >
+                      {starsDisplay}
+                    </div>
 
-                    <p className="text-gray-100 text-sm leading-relaxed mb-6 font-light text-start line-clamp-4">
-                      "{reviewText}"
-                    </p>
+                    {reviewText && (
+                      <p className="text-zinc-200 text-sm leading-relaxed mb-6 font-normal text-start line-clamp-4">
+                        &ldquo;{reviewText}&rdquo;
+                      </p>
+                    )}
                   </div>
 
-                  {review?.googleLink && (
-                    <div className="pt-4 border-t border-neutral-800/80 text-start">
-                      <a 
-                        href={review.googleLink} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="text-xs text-blue-400 hover:text-blue-300 transition inline-flex items-center gap-1 font-medium"
-                      >
-                        <span>{t('googleBtn')}</span>
-                        <span>↗</span>
-                      </a>
-                    </div>
-                  )}
-                </div>
-              )
+                  <div className="pt-4 border-t border-white/10 flex items-center justify-between text-start">
+                    <a
+                      href={cardLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-blue-400 hover:text-blue-300 transition-colors inline-flex items-center gap-1.5 font-semibold"
+                    >
+                      <span>{t('googleBtn')}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <span className="text-[11px] text-zinc-400">Hurghada</span>
+                  </div>
+                </article>
+              );
             })}
           </div>
         ) : (
-          <div className="w-full text-center text-gray-500 py-10">
-            {lang === 'ar' ? 'لا توجد مراجعات مضافة حالياً في لوحة التحكم.' : 'No reviews added in the studio yet.'}
+          <div className="w-full text-center text-zinc-400 py-10 px-6">
+            {isRtl
+              ? 'لا توجد مراجعات مضافة حالياً في لوحة التحكم.'
+              : 'No reviews added in the studio yet.'}
           </div>
         )}
 
-        <style dangerouslySetInnerHTML={{ __html: `
-          @keyframes tickerAr {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(50%); }
-          }
-          @keyframes tickerEn {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-          }
-          .review-ticker-ar:hover, .review-ticker-en:hover {
-            animation-play-state: paused;
-          }
-        `}} />
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+              @keyframes tickerAr {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(50%); }
+              }
+              @keyframes tickerLtr {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+              }
+              .review-ticker-ar:hover,
+              .review-ticker-ltr:hover {
+                animation-play-state: paused;
+              }
+            `,
+          }}
+        />
       </div>
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aggregateSchema) }}
+      />
     </section>
   );
 }
