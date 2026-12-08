@@ -20,9 +20,15 @@ export default function Services({ locale }: { locale: string }) {
   const t = useTranslations('ServicesSection');
 
   return (
-    <section className="py-24 px-6 max-w-7xl mx-auto bg-black">
+    <section
+      aria-labelledby="services-section-heading"
+      className="py-24 px-6 max-w-7xl mx-auto bg-black"
+    >
       <header className="text-center mb-16">
-        <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">
+        <h2
+          id="services-section-heading"
+          className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight"
+        >
           {t('title')}
         </h2>
         <p className="text-zinc-100 text-lg max-w-xl mx-auto">
@@ -34,20 +40,21 @@ export default function Services({ locale }: { locale: string }) {
         {SERVICES_LIST.map((item) => {
           const itemTitle = t(`items.${item.key}.title`);
           const itemDesc = t(`items.${item.key}.desc`);
+          const seoLabel = `${itemTitle} - The Light House Diving Center Hurghada`;
 
           return (
             <Link
               key={item.slug}
               href={`/${locale}/services/${item.slug}`}
-              title={itemTitle}
-              aria-label={itemTitle}
-              className="group relative h-[440px] rounded-3xl overflow-hidden border border-white/10 shadow-2xl transition duration-500 hover:-translate-y-3 hover:shadow-[0_0_35px_rgba(37,99,235,0.35)] block"
+              title={seoLabel}
+              aria-label={seoLabel}
+              className="group relative h-[440px] rounded-3xl overflow-hidden border border-white/10 bg-zinc-950 shadow-2xl transition duration-500 hover:-translate-y-3 hover:shadow-[0_0_35px_rgba(37,99,235,0.35)] block"
             >
               <div className="absolute inset-0">
-                <Image 
-                  src={item.img} 
-                  alt={itemTitle} 
-                  title={itemTitle}
+                <Image
+                  src={item.img}
+                  alt={seoLabel}
+                  title={seoLabel}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="object-cover transition duration-700 group-hover:scale-110"
@@ -65,7 +72,9 @@ export default function Services({ locale }: { locale: string }) {
 
                 <div className="inline-flex items-center gap-2 text-blue-400 font-semibold text-sm group-hover:gap-3 transition-all">
                   <span>{t('learnMore')}</span>
-                  <span className="rtl:rotate-180 transition-transform">→</span>
+                  <span className="rtl:rotate-180 transition-transform" aria-hidden="true">
+                    →
+                  </span>
                 </div>
               </div>
             </Link>
