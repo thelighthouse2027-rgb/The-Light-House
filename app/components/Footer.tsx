@@ -68,6 +68,7 @@ const LEGAL_LABELS: Record<string, { privacy: string; terms: string }> = {
   de: { privacy: 'Datenschutzerklärung', terms: 'AGB & Rückerstattung' },
   fr: { privacy: 'Politique de Confidentialité', terms: 'Conditions & Remboursement' },
   pl: { privacy: 'Polityka Prywatności', terms: 'Regulamin i Zwroty' },
+  ar: { privacy: 'سياسة الخصوصية', terms: 'الشروط وسياسة الاسترجاع' },
 };
 
 export default function Footer() {
@@ -120,8 +121,8 @@ export default function Footer() {
               <p className="text-zinc-200 text-sm mt-2 max-w-sm leading-relaxed">
                 {t('description')}
               </p>
-              <p className="text-blue-300/90 text-xs mt-1.5 font-medium">
-                Long Beach Resort, Sahl Hasheesh Road, Hurghada
+              <p className="text-zinc-200 text-xs mt-1.5 font-medium">
+                Long Beach Resort, Sahl Hasheesh Road, Hurghada • PADI &amp; CDWS #7181 • 4.9★ (182)
               </p>
             </div>
           </div>
