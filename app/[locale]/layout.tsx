@@ -11,17 +11,6 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const DOMAIN = 'https://www.thelighthousee.com';
 
-const OFFICIAL_SAME_AS = [
-  'https://maps.app.goo.gl/gzKJCPirGvcorPrT7',
-  'https://g.page/r/Ce5BwiKcBEpPEBM/review',
-  'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
-  'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
-  'https://www.tripadvisor.com/Attraction_Review-g27118717-d34863356-Reviews-The_Light_House_Diving_Center-Hurghada_1_Hurghada_Red_Sea_and_Sinai.html',
-  'https://www.facebook.com/profile.php?id=61594850792813',
-  'https://www.instagram.com/thelighthouse_hurghada/',
-  'https://www.tiktok.com/@thelighthouse_hurghada',
-];
-
 export async function generateMetadata({
   params,
 }: {
@@ -74,7 +63,7 @@ export async function generateMetadata({
           alt: 'The Light House Diving Center Hurghada - Long Beach Resort',
         },
       ],
-      locale: locale,
+      locale,
       type: 'website',
     },
     twitter: {
@@ -97,107 +86,9 @@ export default async function LocaleLayout({
   const { locale } = await params;
   const messages = await getMessages();
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': ['SportsActivityLocation', 'LocalBusiness'],
-    '@id': `${DOMAIN}/#organization`,
-    name: 'The Light House Diving Center',
-    alternateName: [
-      'The Light House Hurghada',
-      'The Lighthouse Diving Center Hurghada',
-      'The Light House Diving & Safari Center',
-      'مركز ذا لايت هاوس للغوص الغردقة',
-    ],
-    description:
-      'Official PADI & CDWS (#7181) certified diving and safari center in Hurghada at Long Beach Resort, Sahl Hasheesh Road, offering PADI courses, daily boat diving, snorkeling, and Red Sea wreck excursions.',
-    logo: `${DOMAIN}/logo.png`,
-    image: `${DOMAIN}/images/hero-bg.jpg`,
-    url: DOMAIN,
-    telephone: '+201289562737',
-    priceRange: '€€',
-    paymentAccepted: 'Cash, Credit Card, Debit Card, NFC Mobile Payment',
-    currenciesAccepted: 'EUR, EGP, USD',
-    hasMap: 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
-      addressLocality: 'Hurghada',
-      addressRegion: 'Red Sea Governorate',
-      postalCode: '84511',
-      addressCountry: 'EG',
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: 27.0831464,
-      longitude: 33.8600943,
-    },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: [
-          'Monday',
-          'Tuesday',
-          'Wednesday',
-          'Thursday',
-          'Friday',
-          'Saturday',
-          'Sunday',
-        ],
-        opens: '08:00',
-        closes: '17:00',
-      },
-    ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '182',
-      bestRating: '5',
-    },
-    contactPoint: [
-      {
-        '@type': 'ContactPoint',
-        telephone: '+201289562737',
-        contactType: 'customer service',
-        availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'],
-      },
-      {
-        '@type': 'ContactPoint',
-        telephone: '+201036930803',
-        contactType: 'reservations',
-        url: 'https://api.whatsapp.com/send/?phone=201036930803&text&type=phone_number&app_absent=0',
-        availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'],
-      },
-    ],
-    memberOf: [
-      {
-        '@type': 'Organization',
-        name: 'PADI (Professional Association of Diving Instructors)',
-        url: 'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
-      },
-      {
-        '@type': 'Organization',
-        name: 'CDWS (Chamber of Diving and Watersports) - Member #7181',
-        url: 'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
-      },
-    ],
-    areaServed: [
-      { '@type': 'Place', name: 'Hurghada, Red Sea, Egypt' },
-      { '@type': 'Place', name: 'Sahl Hasheesh, Hurghada, Egypt' },
-      { '@type': 'Place', name: 'Makadi Bay, Hurghada, Egypt' },
-    ],
-    sameAs: OFFICIAL_SAME_AS,
-  };
-
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </head>
       <body className="bg-black text-white antialiased min-h-screen relative selection:bg-red-600 selection:text-white overflow-x-hidden">
-        {/* تحميل GTM بخاصية lazyOnload بعد رسم الشاشة وتفادي إبطاء المعالج */}
         <Script
           id="google-tag-manager"
           strategy="lazyOnload"
@@ -223,15 +114,13 @@ export default async function LocaleLayout({
 
         <NextIntlClientProvider messages={messages} locale={locale}>
           <div className="fixed top-0 left-0 w-full h-full z-[-1] overflow-hidden pointer-events-none bg-black">
-            <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-red-950/20 rounded-full blur-[120px]"></div>
-            <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] bg-zinc-900/30 rounded-full blur-[120px]"></div>
+            <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-red-950/20 rounded-full blur-[120px]" />
+            <div className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] bg-zinc-900/30 rounded-full blur-[120px]" />
           </div>
 
           <Header locale={locale} />
 
-          <div className="relative z-10 w-full pt-20 min-h-screen">
-            {children}
-          </div>
+          <div className="relative z-10 w-full pt-20 min-h-screen">{children}</div>
 
           <Footer />
 
