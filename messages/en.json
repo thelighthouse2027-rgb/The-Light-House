@@ -1,92 +1,92 @@
 {
   "HomePage": {
-    "title": "The Light House Diving Center | PADI & CDWS Diving in Hurghada",
-    "subtitle": "Certified Scuba Diving, House Reef Shore Dives, Red Sea Boat Trips & Snorkeling at Long Beach Resort, Hurghada",
-    "badge": "PADI #7181 & CDWS #101289 Accredited Center",
-    "exploreBtn": "Explore Diving & Trips",
-    "contactBtn": "Book on WhatsApp"
+    "title": "The Light House",
+    "subtitle": "Red Sea Diving, Boat Trips & Snorkeling in Hurghada",
+    "badge": "Long Beach Resort • Hurghada",
+    "exploreBtn": "Plan & Pay",
+    "contactBtn": "Contact Us"
   },
   "Features": {
-    "heading": "Dive into",
-    "headingHighlight": "Hurghada & the Red Sea",
-    "subtitle": "Direct beach and house reef access at Long Beach Resort, Sahl Hasheesh Road, Hurghada — guided by certified PADI instructors.",
+    "heading": "Explore",
+    "headingHighlight": "The Light House",
+    "subtitle": "Direct beach and house reef access at Long Beach Resort, Sahl Hasheesh Road, Hurghada.",
     "featured": "Featured",
     "exploreMore": "Explore More",
     "items": {
       "diving": {
         "title": "Scuba Diving & Discover Scuba",
-        "desc": "Safe introductory Discover Scuba Diving for first-timers and guided dives for certified divers across Hurghada."
+        "desc": "Introductory Discover Scuba Diving and guided Red Sea dives at Long Beach Resort, Hurghada."
       },
       "coral": {
-        "title": "Long Beach House Reef & Coral",
-        "desc": "Step straight from the beach onto our vibrant Hurghada house reef teeming with corals and reef fish."
+        "title": "Long Beach House Reef",
+        "desc": "Direct shore entry from the beach to vibrant coral gardens and Red Sea marine life."
       },
       "boat": {
         "title": "Daily Red Sea Boat Dives",
-        "desc": "Daily boat excursions from Hurghada and Sahl Hasheesh to prime Red Sea reefs, islands, and marine sites."
+        "desc": "Daily boat excursions from Hurghada and Sahl Hasheesh to prime Red Sea reefs and islands."
       },
       "night": {
         "title": "Red Sea Night Dives",
-        "desc": "Experience dramatic nocturnal marine life on guided night dives in Hurghada with full safety briefings."
+        "desc": "Guided night dives in Hurghada with safety briefings and experienced instructors."
       },
       "snorkeling": {
-        "title": "Guided Red Sea Snorkeling",
-        "desc": "Family-friendly snorkeling trips and boat excursions in crystal-clear Hurghada waters with attentive guides."
+        "title": "Guided Snorkeling Trips",
+        "desc": "Family-friendly snorkeling excursions in clear Hurghada and Red Sea waters."
       },
       "wreck": {
-        "title": "Red Sea Wreck Expeditions",
-        "desc": "Explore iconic Red Sea wrecks including SS Thistlegorm, Salem Express, and Abu Nuhas with experienced guides."
+        "title": "Red Sea Wreck Dives",
+        "desc": "Guided wreck dives including SS Thistlegorm, Salem Express, and Abu Nuhas."
       },
       "photo": {
         "title": "Underwater Photo & Video",
-        "desc": "Preserve your Red Sea dives, house reef swims, and boat trip moments with dedicated underwater media."
+        "desc": "Capture your dives, house reef swims, and Red Sea boat trips."
       }
     }
   },
   "ServicesSection": {
     "title": "Diving, Boat & Snorkeling Services",
-    "subtitle": "PADI certifications, daily diving packages, boat trips, and Red Sea sea safaris in Hurghada",
+    "subtitle": "Diving courses, daily diving packages, boat trips, and Red Sea boat safaris in Hurghada.",
     "learnMore": "Discover More",
     "items": {
       "diving-courses": {
-        "title": "PADI Diving Courses",
-        "desc": "Train from Discover Scuba Diving and Open Water Diver up to Advanced, Rescue, specialties, and Divemaster."
+        "title": "Diving Courses",
+        "desc": "Discover Scuba Diving, Open Water Diver, Advanced, Rescue, specialties, and Divemaster."
       },
       "boat-trips": {
         "title": "Red Sea Boat & Snorkeling Trips",
-        "desc": "Full-day boat trips and snorkeling adventures departing from Long Beach Resort and Sahl Hasheesh, Hurghada."
+        "desc": "Full-day boat excursions and snorkeling trips from Long Beach Resort and Sahl Hasheesh, Hurghada."
       },
       "diving-trips": {
         "title": "Daily Diving Packages",
-        "desc": "Flexible 1-day to 10-day diving packages combining boat dives and house reef shore dives in Hurghada."
+        "desc": "Flexible 1-day to 10-day diving packages with boat dives and house reef shore dives."
       },
       "safari": {
         "title": "Red Sea Boat Safari & Water Sports",
-        "desc": "Full-day sea safari boat excursions featuring Red Sea coral stops, snorkeling, and water sports."
+        "desc": "Full-day boat safari excursions with Red Sea coral stops, snorkeling, and water sports."
       }
     }
   },
   "SafariSection": {
     "badge": "Red Sea Boat Safari",
     "title": "Red Sea Boat Safari & Water Sports",
-    "subtitle": "Full-day boat safari excursions from Hurghada and Sahl Hasheesh combining Red Sea reefs, snorkeling, and water sports.",
+    "subtitle": "Full-day boat safari excursions from Hurghada and Sahl Hasheesh with coral stops, snorkeling, and water sports.",
     "exploreBtn": "Explore Safari Details"
   },
   "AboutSection": {
-    "badge": "PADI #7181 & CDWS #101289",
-    "title": "About The Light House Diving Center",
-    "subtitle": "Independent PADI & CDWS Diving Center at Long Beach Resort, Hurghada",
-    "description": "The Light House Diving Center is an officially certified PADI (#7181) and CDWS (#101289) diving center inside Long Beach Resort on Sahl Hasheesh Road, Hurghada, Red Sea, Egypt. Guests enjoy direct beach access to our house reef, daily boat dives, PADI courses, snorkeling, and sea safaris led by multilingual instructors.",
+    "badge": "Long Beach Resort • Hurghada",
+    "title": "About The Light House",
+    "subtitle": "Independent Diving Center at Long Beach Resort, Sahl Hasheesh Road, Hurghada",
+    "description": "The Light House is an independent diving center accredited by PADI (#7181) and CDWS (#101289) inside Long Beach Resort on Sahl Hasheesh Road, Hurghada, Red Sea, Egypt, offering direct house reef access, daily boat dives, courses, snorkeling, and boat safaris.",
     "stats": {
       "experience": "PADI #7181 & CDWS #101289",
-      "team": "Multilingual PADI Instructors",
+      "team": "Multilingual Instructors",
       "equipment": "Direct House Reef & Boat Access"
     },
     "exploreBtn": "Read Our Full Story"
   },
   "Contact": {
     "title": "Book or Message The Light House",
-    "subtitle": "Reach The Light House Diving Center at Long Beach Resort, Hurghada on WhatsApp (+20 12 89562737) or via the form below.",
+    "subtitle": "Contact The Light House at Long Beach Resort, Hurghada on WhatsApp (+20 12 89562737) or via the form below.",
     "name": "Full Name *",
     "namePlaceholder": "Enter your name",
     "email": "Email Address *",
@@ -99,50 +99,50 @@
     "selectService": "Select a diving course, trip, or safari",
     "safari": "Red Sea Boat Safari",
     "boat": "Daily Diving / Boat Trip",
-    "city": "PADI Diving Course",
+    "city": "Diving Course",
     "other": "Snorkeling / Private Trip",
     "message": "Your Message / Hotel & Room Number",
     "messagePlaceholder": "Include your dates, hotel/room number, or certification level...",
     "submitBtn": "Send Message",
     "sending": "Sending...",
-    "successMessage": "Success! Your message has been sent to The Light House Diving Center.",
+    "successMessage": "Success! Your message has been sent to The Light House.",
     "errorMessage": "Something went wrong. Please try again or message us on WhatsApp."
   },
   "AboutPage": {
-    "badge": "PADI #7181 & CDWS #101289",
+    "badge": "Long Beach Resort • Hurghada",
     "titlePart1": "About",
-    "titleHighlight": "The Light House Diving Center",
-    "subtitle": "Located inside Long Beach Resort on Sahl Hasheesh Road in Hurghada, The Light House Diving Center provides safe, well-organized scuba diving, snorkeling, and boat excursions in the Red Sea.",
-    "heading1": "Certified Standards, Local Expertise & Personal Care",
-    "p1": "Registered with PADI (#7181) and the Egyptian Chamber of Diving and Watersports (CDWS #101289), The Light House Diving Center operates with strict safety procedures, reliable equipment, and clear briefings for every guest.",
-    "p2": "Our multilingual instructors and dive guides know Hurghada, Sahl Hasheesh, Makadi Bay, and Red Sea dive and wreck sites inside out — supporting complete beginners on their first breath underwater as well as certified divers on multi-day trips.",
+    "titleHighlight": "The Light House",
+    "subtitle": "Located inside Long Beach Resort on Sahl Hasheesh Road in Hurghada, The Light House offers scuba diving, snorkeling, and Red Sea boat trips.",
+    "heading1": "Accredited Standards & Local Red Sea Expertise",
+    "p1": "Accredited with PADI (#7181) and CDWS (#101289), The Light House operates as an independent diving center with structured safety briefings, maintained equipment, and clear guidance in Hurghada.",
+    "p2": "Our multilingual instructors know Hurghada, Sahl Hasheesh, Makadi Bay, and Red Sea dive and wreck sites for beginners and certified divers alike.",
     "card1Title": "Direct House Reef & Daily Boats",
-    "card1Desc": "Positioned right on the beach at Long Beach Resort, Hurghada, with immediate house reef access and daily boat departures.",
-    "card2Title": "Multilingual PADI Team",
-    "card2Desc": "Instruction and guidance in English, German, French, Polish, and Arabic with small-group care and clear safety standards.",
-    "safetyTitle": "CDWS & PADI Safety First",
-    "safetyDesc": "Every dive and excursion follows PADI and CDWS safety rules with maintained gear and calm, structured briefings.",
-    "discoverTitle": "Hurghada & Red Sea Dive Sites",
-    "discoverDesc": "Explore colorful coral gardens, marine life, house reef spots, and famous Red Sea wrecks off Hurghada and Sahl Hasheesh.",
+    "card1Desc": "Direct beach access at Long Beach Resort, Hurghada, with house reef diving and daily boat departures.",
+    "card2Title": "Multilingual Diving Team",
+    "card2Desc": "Instruction in English, German, French, Polish, and Arabic with small-group care.",
+    "safetyTitle": "CDWS & PADI Safety Standards",
+    "safetyDesc": "Every dive and excursion follows PADI and CDWS safety standards with well-maintained gear.",
+    "discoverTitle": "Hurghada & Red Sea Sites",
+    "discoverDesc": "Coral gardens, house reef spots, and Red Sea wrecks off Hurghada and Sahl Hasheesh.",
     "levelTitle": "Beginners to Certified Divers",
-    "levelDesc": "From introductory Discover Scuba Diving and family snorkeling to PADI specialties, wreck dives, and Divemaster progression.",
+    "levelDesc": "From Discover Scuba Diving and snorkeling to specialties, wreck dives, and Divemaster.",
     "passionTitle": "Dedicated Red Sea Hospitality",
-    "passionDesc": "Every trip at The Light House Diving Center is run with genuine care for the ocean and a smooth guest experience from arrival to dive.",
+    "passionDesc": "Organized trips and personal support from arrival to dive at Long Beach Resort, Hurghada.",
     "ctaBtn": "Start Your Adventure With Us"
   },
   "Location": {
     "titlePart1": "Our",
     "titlePart2": "Location & Map",
-    "subtitle": "Find The Light House Diving Center inside Long Beach Resort, Sahl Hasheesh Road, Hurghada, or message us directly on +20 12 89562737.",
-    "centerName": "The Light House Diving Center — Long Beach Resort, Hurghada",
+    "subtitle": "Find The Light House inside Long Beach Resort, Sahl Hasheesh Road, Hurghada, or message us on +20 12 89562737.",
+    "centerName": "The Light House — Long Beach Resort, Hurghada",
     "officialAddress": "Official Address",
-    "addressText": "The Light House Diving Center, Long Beach Resort, Sahl Hasheesh Rd, Hurghada, Red Sea Governorate, Egypt",
+    "addressText": "The Light House, Long Beach Resort, Sahl Hasheesh Rd, Hurghada, Red Sea Governorate, Egypt",
     "phoneTitle": "Phone & WhatsApp",
     "connect": "Connect With Us",
     "directions": "Get Directions"
   },
   "Footer": {
-    "description": "The Light House Diving Center — PADI (#7181) & CDWS (#101289) accredited diving center inside Long Beach Resort, Sahl Hasheesh Rd, Hurghada. Contact: +20 12 89562737 | www.thelighthousee.com.",
+    "description": "The Light House — Independent diving center accredited by PADI (#7181) & CDWS (#101289) inside Long Beach Resort, Sahl Hasheesh Rd, Hurghada. +20 12 89562737 | www.thelighthousee.com.",
     "quickLinksTitle": "Quick Links",
     "servicesTitle": "Our Services",
     "about": "About Us",
@@ -153,7 +153,7 @@
     "safari": "Red Sea Boat Safari",
     "divingTrips": "Daily Diving Trips",
     "boatTrips": "Boat & Snorkeling Tours",
-    "divingCourses": "PADI Diving Courses",
+    "divingCourses": "Diving Courses",
     "rights": "All rights reserved."
   },
   "Header": {
@@ -166,7 +166,7 @@
   },
   "AIChat": {
     "buttonText": "Ask Guide",
-    "headerTitle": "Ask Light House Guide",
+    "headerTitle": "Ask The Light House Guide",
     "online": "Online",
     "placeholder": "Ask about diving, courses, or boat trips...",
     "selectApp": "Select an app to open",
@@ -175,7 +175,7 @@
   },
   "GoogleReviews": {
     "tag": "Verified Reviews on Google Maps",
-    "title": "Visitor Reviews for The Light House Diving Center",
+    "title": "Visitor Reviews for The Light House",
     "badge": "4.9★ on Google Maps",
     "titlePrefix": "Visitor Reviews for",
     "basedOn": "Based on",
@@ -199,8 +199,8 @@
     "sidemount": "PADI Sidemount Diver Course in Hurghada",
     "night": "PADI Night Diver Specialty Course in Hurghada",
     "buoyancy": "PADI Peak Performance Buoyancy Specialty Course in Hurghada",
-    "sectionTitle": "PADI Diving Courses in Hurghada",
-    "sectionSubtitle": "Internationally recognized PADI training at The Light House Diving Center, Long Beach Resort, Hurghada.",
+    "sectionTitle": "Diving Courses in Hurghada",
+    "sectionSubtitle": "Internationally recognized PADI training at The Light House, Long Beach Resort, Hurghada.",
     "badge": "PADI #7181 Courses"
   }
 }
