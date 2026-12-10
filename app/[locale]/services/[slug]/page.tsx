@@ -364,6 +364,14 @@ export default async function ServiceDetailPage({
       { '@type': 'Place', name: 'Sahl Hasheesh' },
       { '@type': 'Place', name: 'Red Sea' },
     ],
+    knowsAbout: [
+      'Scuba Diving in Hurghada',
+      'Red Sea Boat Trips',
+      'Dolphin House Snorkeling',
+      'House Reef Shore Dives',
+      'Red Sea Wreck Dives',
+      'Sahl Hasheesh Marine Excursions',
+    ],
     sameAs: [GOOGLE_MAPS_URL],
   };
 
@@ -410,26 +418,35 @@ export default async function ServiceDetailPage({
         card.linkedSlug || card.serviceSlug || ''
       );
       const cardImg = card.cardImageUrl || mainImage;
+      const fullCardUrl = `${SITE_URL}${cardUrl}`;
+      const cardDescText =
+        typeof card.cardDesc === 'string'
+          ? card.cardDesc
+          : `${cardTitle} with ${BRAND_NAME} in Hurghada, Red Sea.`;
 
       return {
         '@type': 'ListItem',
         position: idx + 1,
+        url: fullCardUrl,
         item: {
           '@type': ['TouristTrip', 'Product'],
           name: cardTitle,
-          description:
-            typeof card.cardDesc === 'string'
-              ? card.cardDesc
-              : `${cardTitle} with ${BRAND_NAME} in Hurghada, Red Sea.`,
+          description: cardDescText,
           image: [cardImg],
-          url: `${SITE_URL}${cardUrl}`,
+          url: fullCardUrl,
+          inLanguage: currentLang,
           offers: {
             '@type': 'Offer',
             price: parsedCardPrice,
             priceCurrency: 'EUR',
             priceValidUntil,
             availability: 'https://schema.org/InStock',
-            url: `${SITE_URL}${cardUrl}`,
+            url: fullCardUrl,
+            itemOffered: {
+              '@type': 'TouristTrip',
+              name: cardTitle,
+              description: cardDescText,
+            },
             seller: { '@id': PROVIDER_ID },
             hasMerchantReturnPolicy: merchantReturnPolicy,
             shippingDetails: offerShippingDetails,
@@ -446,6 +463,7 @@ export default async function ServiceDetailPage({
     description: plainShortDescription,
     image: [mainImage],
     url: canonicalPageUrl,
+    inLanguage: currentLang,
     offers: {
       '@type': 'Offer',
       price: numericPrice,
@@ -453,6 +471,11 @@ export default async function ServiceDetailPage({
       priceValidUntil,
       availability: remainingSeats > 0 ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
       url: canonicalPageUrl,
+      itemOffered: {
+        '@type': 'TouristTrip',
+        name: pageName,
+        description: plainShortDescription,
+      },
       seller: { '@id': PROVIDER_ID },
       hasMerchantReturnPolicy: merchantReturnPolicy,
       shippingDetails: offerShippingDetails,
@@ -484,6 +507,7 @@ export default async function ServiceDetailPage({
       '@type': 'ItemList',
       '@id': `${canonicalPageUrl}#packages`,
       name: `${pageName} Packages`,
+      numberOfItems: schemaItems.length,
       itemListElement: schemaItems,
     });
   }
@@ -517,7 +541,7 @@ export default async function ServiceDetailPage({
       </h1>
 
       {shortDescContent && (
-        <div className="max-w-3xl mx-auto text-center text-zinc-200 text-sm md:text-base mb-10 leading-relaxed font-normal">
+        <div className="max-w-3xl mx-auto text-center text-zinc-200 text-[14px] sm:text-base mb-10 leading-relaxed font-normal">
           {Array.isArray(shortDescContent) ? (
             <PortableText value={shortDescContent} components={portableTextComponents} />
           ) : (
@@ -613,7 +637,7 @@ export default async function ServiceDetailPage({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={whatsappText}
-                className="w-full py-3.5 px-5 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-950 font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm cursor-pointer"
+                className="w-full py-3.5 px-5 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-950 font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 text-[14px] cursor-pointer"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
@@ -785,8 +809,8 @@ function renderPricingBreakdown(
                     key={idx}
                     className="flex items-start gap-3 p-3 rounded-2xl bg-[#0f1d30]/80 border border-emerald-500/15 hover:border-emerald-500/35 transition-colors"
                   >
-                    <span className="text-emerald-400 mt-0.5 text-sm shrink-0">●</span>
-                    <span className="text-zinc-100 text-sm leading-snug">{item}</span>
+                    <span className="text-emerald-400 mt-0.5 text-[14px] shrink-0">●</span>
+                    <span className="text-zinc-100 text-[14px] leading-snug">{item}</span>
                   </div>
                 ))}
               </div>
@@ -811,8 +835,8 @@ function renderPricingBreakdown(
                     key={idx}
                     className="flex items-start gap-3 p-3 rounded-2xl bg-[#080d1a]/85 border border-zinc-800/80 hover:border-zinc-700 transition-colors"
                   >
-                    <span className="text-zinc-400 mt-0.5 text-sm shrink-0">○</span>
-                    <span className="text-zinc-200 text-sm leading-snug">{item}</span>
+                    <span className="text-zinc-400 mt-0.5 text-[14px] shrink-0">○</span>
+                    <span className="text-zinc-200 text-[14px] leading-snug">{item}</span>
                   </div>
                 ))}
               </div>
@@ -827,7 +851,7 @@ function renderPricingBreakdown(
             <span>ℹ️</span>
             <span>{detailsTitle}</span>
           </h3>
-          <div className="text-zinc-200 text-sm leading-relaxed">
+          <div className="text-zinc-200 text-[14px] leading-relaxed">
             {Array.isArray(pricingDetailsContent) ? (
               <PortableText value={pricingDetailsContent} components={portableTextComponents} />
             ) : (
@@ -903,14 +927,14 @@ function renderSingleSection(
           <h2 className="text-2xl md:text-4xl font-extrabold mb-4 text-white">
             {section.title?.[currentLang] || section.title?.en}
           </h2>
-          <div className="max-w-none text-zinc-200 text-sm md:text-base leading-relaxed text-start w-full">
+          <div className="max-w-none text-zinc-200 text-[14px] sm:text-base leading-relaxed text-start w-full">
             {descContent && <PortableText value={descContent} components={portableTextComponents} />}
           </div>
           <Link
             href={buttonUrl}
             title={buttonText}
             aria-label={buttonText}
-            className="mt-6 px-6 py-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-3 text-sm cursor-pointer w-max"
+            className="mt-6 px-6 py-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-3 text-[14px] cursor-pointer w-max"
           >
             <span>{buttonText}</span>
           </Link>
@@ -944,7 +968,7 @@ function renderSingleSection(
         <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-4">
           {section.title?.[currentLang] || section.title?.en}
         </h2>
-        <div className="text-zinc-200 max-w-none mb-8 text-start text-sm md:text-base leading-relaxed w-full">
+        <div className="text-zinc-200 max-w-none mb-8 text-start text-[14px] sm:text-base leading-relaxed w-full">
           {subtitleContent && <PortableText value={subtitleContent} components={portableTextComponents} />}
         </div>
         {heroBtnText && (
@@ -952,7 +976,7 @@ function renderSingleSection(
             href={heroBtnUrl}
             title={heroBtnText}
             aria-label={heroBtnText}
-            className="mb-8 px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-3 cursor-pointer text-sm sm:text-base"
+            className="mb-8 px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-3 cursor-pointer text-[14px] sm:text-base"
           >
             <span>{heroBtnText}</span>
           </Link>
@@ -1005,7 +1029,7 @@ function renderSingleSection(
                 )}
                 {captionText && (
                   <div className="p-4 flex items-center justify-between">
-                    <span className="font-semibold text-white text-sm">{captionText}</span>
+                    <span className="font-semibold text-white text-[14px]">{captionText}</span>
                     {slideHref && (
                       <Link
                         href={formatUrl(slideHref, '#')}
@@ -1046,7 +1070,7 @@ function renderSingleSection(
               card.linkedTitle?.en ||
               card.cardTitle?.[currentLang] ||
               card.cardTitle?.en ||
-              pageName;
+              `Dolphin House Hurghada | ${BRAND_NAME}`;
             const cardBtnText = card.cardCtaText?.[currentLang] || card.cardCtaText?.en || 'View Packages';
             const cardBtnUrl = formatUrl(
               card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en,
@@ -1128,7 +1152,7 @@ function renderSingleSection(
                     </div>
                   )}
 
-                  <h2 className="text-lg sm:text-xl font-bold text-white mb-1.5 line-clamp-2 min-h-[3rem] leading-snug">
+                  <h2 className="text-lg sm:text-xl font-bold text-white mb-1.5 leading-snug">
                     {resolvedTitle}
                   </h2>
 
@@ -1149,11 +1173,11 @@ function renderSingleSection(
                   </div>
 
                   {cardDescContent && (
-                    <div className="text-zinc-300 text-xs mb-3 line-clamp-2 leading-relaxed h-[2.5rem] overflow-hidden">
+                    <div className="text-zinc-300 text-[14px] mb-3 leading-relaxed">
                       {Array.isArray(cardDescContent) ? (
                         <PortableText value={cardDescContent} components={portableTextComponents} />
                       ) : (
-                        <p>{String(cardDescContent)}</p>
+                        <p className="m-0">{String(cardDescContent)}</p>
                       )}
                     </div>
                   )}
@@ -1185,7 +1209,7 @@ function renderSingleSection(
                             href={cardBtnUrl}
                             title={cardBtnText}
                             aria-label={cardBtnText}
-                            className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-xl transition-all text-center shadow text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                            className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-xl transition-all text-center shadow text-[14px] flex items-center justify-center gap-1.5"
                           >
                             <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path
@@ -1212,7 +1236,7 @@ function renderSingleSection(
                         <label
                           htmlFor={modalId}
                           title={whatsappText}
-                          className="w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-900 font-bold rounded-xl transition-all text-center shadow text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-900 font-bold rounded-xl transition-all text-center shadow text-[14px] flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
@@ -1230,7 +1254,7 @@ function renderSingleSection(
                               href={cardBtnUrl}
                               title={cardBtnText}
                               aria-label={cardBtnText}
-                              className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-xl transition-all text-center shadow text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                              className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-xl transition-all text-center shadow text-[14px] flex items-center justify-center gap-1.5"
                             >
                               <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path
@@ -1257,7 +1281,7 @@ function renderSingleSection(
                           <label
                             htmlFor={modalId}
                             title={whatsappText}
-                            className="w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-900 font-bold rounded-xl transition-all text-center shadow text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-900 font-bold rounded-xl transition-all text-center shadow text-[14px] flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                               <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
@@ -1311,7 +1335,7 @@ function renderSingleSection(
                         href={cardBtnUrl}
                         title={cardBtnText}
                         aria-label={cardBtnText}
-                        className="w-full py-2.5 px-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-xl transition-all text-center shadow text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 px-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-xl transition-all text-center shadow text-[14px] flex items-center justify-center gap-1.5"
                       >
                         <span>{cardBtnText}</span>
                       </Link>
@@ -1444,7 +1468,7 @@ function renderSingleSection(
                     {pageTitle}
                   </h3>
                 </div>
-                <div className="mt-4 flex items-center gap-2 text-[#06b6d4] font-semibold text-sm group-hover:translate-x-1 transition-transform">
+                <div className="mt-4 flex items-center gap-2 text-[#06b6d4] font-semibold text-[14px] group-hover:translate-x-1 transition-transform">
                   <span>Explore More</span>
                   <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
