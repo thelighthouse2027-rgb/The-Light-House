@@ -16,157 +16,202 @@ const WEBSITE_ID = `${DOMAIN}/#website`;
 const DEFAULT_OG_IMAGE = `${DOMAIN}/images/hero-bg.jpg`;
 const GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7';
 
-// ضع روابط صفحاتك الفعلية هنا (أي رابط تتركه فارغاً '' سيتم تجاهله تلقائياً بأمان)
 const SOCIAL_PROFILES = [
   GOOGLE_MAPS_URL,
-  '', // رابط صفحة فيسبوك Facebook URL
-  '', // رابط حساب انستجرام Instagram URL
-  '', // رابط حساب تيك توك TikTok URL
-  '', // رابط صفحة تريب أدفايزر TripAdvisor URL
-].filter(Boolean);
+  'https://g.page/r/Ce5BwiKcBEpPEBM/review',
+  'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
+  'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
+  'https://www.tripadvisor.com/Attraction_Review-g27118717-d34863356-Reviews-The_Light_House_Diving_Center-Hurghada_1_Hurghada_Red_Sea_and_Sinai.html',
+  'https://www.facebook.com/profile.php?id=61594850792813',
+  'https://www.instagram.com/thelighthouse_hurghada/',
+  'https://www.tiktok.com/@thelighthouse_hurghada',
+];
+
+const ALTERNATE_BRAND_NAMES = [
+  'The Light House Diving Center',
+  'The Light House Hurghada',
+  'The Light House Diving & Safari Center',
+  'The Lighthouse',
+  'The Lighthouse Hurghada',
+  'The Lighthouse Diving',
+  'The Lighthouse Diving Center',
+  'The Lighthouse Diving Centre',
+  'The Lighthouse Diving Hurghada',
+  'The Lighthouse Diving Center Hurghada',
+  'The Lighthouse Dive Center',
+  'The Lighthouse Dive Center Hurghada',
+  'The Lighthouse Center',
+  'The Light House Center',
+  'Center Lighthouse',
+  'Centre Lighthouse',
+  'Dive Center Lighthouse',
+  'Diving Center Lighthouse',
+  'Light diver Hurghada',
+  'light Hurghada',
+  'lighthouse',
+  'lighthouse diving',
+  'lighthouse Hurghada',
+  'Hurghada lighthouse',
+  'Diving lighthouse',
+  'lighthouse diving center',
+  'Hurghada diving center lighthouse',
+  'Dahab lighthouse center',
+  'The Light House Tauchbasis Hurghada',
+  'The Light House Centre de Plongée Hurghada',
+  'The Light House Centrum Nurkowe Hurghada',
+];
+
+const MASTER_KEYWORDS = [
+  // Brand & Lighthouse variations
+  'The Light House',
+  'The Light House Hurghada',
+  'The Light House Diving Center',
+  'The Lighthouse',
+  'The Lighthouse Hurghada',
+  'The Lighthouse Diving Center',
+  'The Lighthouse Diving Hurghada',
+  'The Lighthouse Center',
+  'The Light House Center',
+  'Center Lighthouse',
+  'Dive Center Lighthouse',
+  'Diving Center Hurghada Lighthouse',
+  'Hurghada Lighthouse',
+  'lighthouse',
+  'lighthouse Hurghada',
+  'lighthouse diving',
+  'Diving Lighthouse',
+  'light Hurghada',
+  'light diver Hurghada',
+  'Dahab lighthouse center',
+
+  // Diving in Hurghada & certifications
+  'diving in Hurghada',
+  'Diving Hurghada',
+  'Scuba Diving Hurghada',
+  'Scuba Diving in Hurghada',
+  'diving center',
+  'Diving Center Hurghada',
+  'Best Diving Center in Hurghada',
+  'PADI Diving Center Hurghada 7181',
+  'CDWS Diving Center Hurghada 101289',
+  'PADI Open Water Course Hurghada',
+  'PADI Advanced Open Water Hurghada',
+  'PADI Rescue Diver Hurghada',
+  'PADI Divemaster Hurghada',
+  'Introductory Diving Hurghada',
+  'Daily Boat Diving Hurghada',
+  'House Reef Shore Dives Long Beach Resort',
+  'Long Beach Resort Hurghada Diving',
+  'Sahl Hasheesh Diving Center',
+  'Sahl Hasheesh Diving & Snorkeling',
+  'Dolphin House Snorkeling Hurghada',
+  'Red Sea Sea Safari Hurghada',
+  'Red Sea Sea Safari & Water Sports',
+  'Wreck Diving Hurghada Thistlegorm',
+  'Salem Express & Abu Nuhas Wreck Diving',
+  'Red Sea Diving Egypt',
+
+  // German (DE)
+  'Tauchen in Hurghada',
+  'Tauchen Hurghada',
+  'Tauchbasis Hurghada',
+  'Tauchschule Hurghada',
+  'Beste Tauchbasis Hurghada',
+  'PADI Tauchkurse Hurghada 7181',
+  'CDWS Tauchbasis Hurghada 101289',
+  'Open Water Diver Hurghada',
+  'Schnuppertauchen Hurghada',
+  'Tagestouren Tauchen Hurghada',
+  'lighthouse Tauchen Hurghada',
+  'Hurghada lighthouse Tauchen',
+  'light Hurghada Tauchen',
+  'Long Beach Resort Hurghada Tauchen',
+  'Sahl Hasheesh Tauchen',
+  'Dolphin House Hurghada Schnorcheln',
+  'Bootstour Rotes Meer Hurghada',
+  'Wracktauchen Rotes Meer Thistlegorm',
+  'Rotes Meer Tauchen Ägypten',
+
+  // French (FR)
+  'plongée à Hurghada',
+  'Plongée Hurghada',
+  'Centre de plongée Hurghada',
+  'Plongée sous-marine Hurghada',
+  'Meilleur centre de plongée Hurghada',
+  'Cours PADI Hurghada 7181',
+  'Centre CDWS Hurghada 101289',
+  'Open Water Diver Hurghada',
+  'Baptême de plongée Hurghada',
+  'Sortie bateau plongée Hurghada',
+  'lighthouse plongée Hurghada',
+  'Hurghada lighthouse plongée',
+  'light Hurghada plongée',
+  'Long Beach Resort Hurghada Plongée',
+  'Sahl Hasheesh Plongée',
+  'Dolphin House Hurghada Snorkeling',
+  'Excursion bateau Mer Rouge Hurghada',
+  'Plongée épaves Mer Rouge Thistlegorm',
+  'Plongée Mer Rouge Égypte',
+
+  // Polish (PL)
+  'nurkowanie w Hurghadzie',
+  'Nurkowanie Hurghada',
+  'Centrum nurkowe Hurghada',
+  'Szkoła nurkowania Hurghada',
+  'Najlepsze centrum nurkowe Hurghada',
+  'Kursy PADI Hurghada 7181',
+  'Centrum CDWS Hurghada 101289',
+  'Kurs Open Water Diver Hurghada',
+  'Nurkowanie próbne Hurghada',
+  'Nurkowanie z łodzi Hurghada',
+  'lighthouse nurkowanie Hurghada',
+  'Hurghada lighthouse nurkowanie',
+  'light Hurghada nurkowanie',
+  'Long Beach Resort Hurghada Nurkowanie',
+  'Sahl Hasheesh Nurkowanie',
+  'Dolphin House Hurghada Snorkeling',
+  'Rejsy statkiem Morze Czerwone Hurghada',
+  'Nurkowanie wrakowe Thistlegorm',
+  'Nurkowanie Morze Czerwone Egipt',
+];
 
 const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'pl'] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
-function normalizeLocale(locale: string): SupportedLocale {
-  return (SUPPORTED_LOCALES as readonly string[]).includes(locale)
-    ? (locale as SupportedLocale)
-    : 'en';
-}
+const normalizeLocale = (locale: string): SupportedLocale =>
+  (SUPPORTED_LOCALES as readonly string[]).includes(locale) ? (locale as SupportedLocale) : 'en';
 
 const LOCALE_SEO_CONFIG: Record<
   SupportedLocale,
-  {
-    defaultTitle: string;
-    titleTemplate: string;
-    description: string;
-    siteName: string;
-    keywords: string[];
-  }
+  { defaultTitle: string; titleTemplate: string; description: string; siteName: string }
 > = {
   en: {
-    defaultTitle: 'The Light House Hurghada | Diving, Snorkeling & Red Sea Safari Center',
+    defaultTitle: 'Diving in Hurghada | The Light House, Hurghada Lighthouse & Dive Center Lighthouse',
     titleTemplate: '%s | The Light House Diving Center Hurghada',
     description:
-      'The Light House (The Lighthouse Diving Hurghada) — Independent PADI (#7181) & CDWS (#101289) diving center at Long Beach Resort, Sahl Hasheesh Road, Hurghada. Book daily boat diving, PADI courses, Dolphin House snorkeling, wreck dives, and Red Sea sea safaris.',
+      'Diving in Hurghada at The Light House (The Lighthouse / Hurghada lighthouse / lighthouse diving / light Hurghada / The Lighthouse Center) — Independent PADI (#7181) & CDWS (#101289) diving center at Long Beach Resort, Sahl Hasheesh Road, Hurghada. Book daily boat diving, PADI courses, Dolphin House snorkeling, wreck dives, and Red Sea sea safaris.',
     siteName: 'The Light House Diving Center Hurghada',
-    keywords: [
-      'The Light House',
-      'The Light House Hurghada',
-      'The Light House Diving Center',
-      'The Lighthouse Diving Center',
-      'The Lighthouse Diving Hurghada',
-      'Hurghada Lighthouse',
-      'Diving Lighthouse',
-      'Diving Center Hurghada Lighthouse',
-      'Diving Hurghada',
-      'Scuba Diving Hurghada',
-      'Best Diving Center in Hurghada',
-      'PADI Diving Center Hurghada 7181',
-      'CDWS Diving Center Hurghada 101289',
-      'PADI Open Water Course Hurghada',
-      'Introductory Diving Hurghada',
-      'Daily Boat Diving Hurghada',
-      'Long Beach Resort Hurghada Diving',
-      'Sahl Hasheesh Diving Center',
-      'Dolphin House Snorkeling Hurghada',
-      'Red Sea Sea Safari Hurghada',
-      'Wreck Diving Hurghada Thistlegorm',
-      'Red Sea Diving Egypt',
-    ],
   },
   de: {
-    defaultTitle: 'The Light House Hurghada | Tauchbasis, Schnorcheln & Rotes Meer Safaris',
+    defaultTitle: 'Tauchen in Hurghada | The Light House, Hurghada Lighthouse & Tauchbasis',
     titleTemplate: '%s | The Light House Tauchcenter Hurghada',
     description:
-      'The Light House (Lighthouse Tauchbasis Hurghada) — Unabhängiges PADI (#7181) & CDWS (#101289) Tauchcenter im Long Beach Resort, Sahl Hasheesh Road, Hurghada. Jetzt Tauchen in Hurghada, PADI Tauchkurse, Dolphin House Schnorcheln, Wracktauchen & Bootssafaris buchen.',
+      'Tauchen in Hurghada bei The Light House (The Lighthouse / Hurghada lighthouse / lighthouse diving / light Hurghada / The Lighthouse Center) — Unabhängiges PADI (#7181) & CDWS (#101289) Tauchcenter im Long Beach Resort, Sahl Hasheesh Road, Hurghada. PADI Tauchkurse, Dolphin House Schnorcheln, Wracktauchen & Bootssafaris.',
     siteName: 'The Light House Tauchcenter Hurghada',
-    keywords: [
-      'The Light House',
-      'The Light House Hurghada',
-      'Lighthouse Tauchbasis Hurghada',
-      'The Lighthouse Diving Center',
-      'The Lighthouse Diving Hurghada',
-      'Hurghada Lighthouse',
-      'Diving Lighthouse',
-      'Tauchen Hurghada',
-      'Tauchbasis Hurghada',
-      'Tauchschule Hurghada',
-      'Beste Tauchbasis Hurghada',
-      'PADI Tauchkurse Hurghada 7181',
-      'CDWS Tauchbasis Hurghada 101289',
-      'Open Water Diver Hurghada',
-      'Schnuppertauchen Hurghada',
-      'Tagestouren Tauchen Hurghada',
-      'Long Beach Resort Hurghada Tauchen',
-      'Sahl Hasheesh Tauchen',
-      'Dolphin House Hurghada Schnorcheln',
-      'Bootstour Rotes Meer Hurghada',
-      'Wracktauchen Rotes Meer Thistlegorm',
-      'Rotes Meer Tauchen Ägypten',
-    ],
   },
   fr: {
-    defaultTitle: 'The Light House Hurghada | Centre de Plongée, Snorkeling & Croisières Mer Rouge',
+    defaultTitle: 'Plongée à Hurghada | The Light House, Hurghada Lighthouse & Centre de Plongée',
     titleTemplate: '%s | The Light House Centre de Plongée Hurghada',
     description:
-      'The Light House (Lighthouse Centre de Plongée Hurghada) — Centre indépendant PADI (#7181) & CDWS (#101289) au Long Beach Resort, route de Sahl Hasheesh, Hurghada. Réservez votre plongée sous-marine, cours PADI, snorkeling Dolphin House, plongée sur épaves et sorties bateau.',
+      'Plongée à Hurghada avec The Light House (The Lighthouse / Hurghada lighthouse / lighthouse diving / light Hurghada / The Lighthouse Center) — Centre indépendant PADI (#7181) & CDWS (#101289) au Long Beach Resort, route de Sahl Hasheesh, Hurghada. Cours PADI, snorkeling Dolphin House, plongée sur épaves et sorties bateau.',
     siteName: 'The Light House Centre de Plongée Hurghada',
-    keywords: [
-      'The Light House',
-      'The Light House Hurghada',
-      'Lighthouse Centre de Plongée Hurghada',
-      'The Lighthouse Diving Center',
-      'The Lighthouse Diving Hurghada',
-      'Hurghada Lighthouse',
-      'Diving Lighthouse',
-      'Plongée Hurghada',
-      'Centre de plongée Hurghada',
-      'Plongée sous-marine Hurghada',
-      'Meilleur centre de plongée Hurghada',
-      'Cours PADI Hurghada 7181',
-      'Centre CDWS Hurghada 101289',
-      'Open Water Diver Hurghada',
-      'Baptême de plongée Hurghada',
-      'Sortie bateau plongée Hurghada',
-      'Long Beach Resort Hurghada Plongée',
-      'Sahl Hasheesh Plongée',
-      'Dolphin House Hurghada Snorkeling',
-      'Excursion bateau Mer Rouge Hurghada',
-      'Plongée épaves Mer Rouge Thistlegorm',
-      'Plongée Mer Rouge Égypte',
-    ],
   },
   pl: {
-    defaultTitle: 'The Light House Hurghada | Centrum Nurkowe, Snorkeling i Rejsy Morze Czerwone',
+    defaultTitle: 'Nurkowanie w Hurghadzie | The Light House, Hurghada Lighthouse & Centrum Nurkowe',
     titleTemplate: '%s | The Light House Centrum Nurkowe Hurghada',
     description:
-      'The Light House (Lighthouse Centrum Nurkowe Hurghada) — Niezależne centrum nurkowe PADI (#7181) i CDWS (#101289) w Long Beach Resort, Sahl Hasheesh Road, Hurghada. Zarezerwuj nurkowanie w Hurghadzie, kursy PADI, snorkeling Dolphin House, nurkowanie wrakowe i rejsy łodzią.',
+      'Nurkowanie w Hurghadzie z The Light House (The Lighthouse / Hurghada lighthouse / lighthouse diving / light Hurghada / The Lighthouse Center) — Niezależne centrum nurkowe PADI (#7181) i CDWS (#101289) w Long Beach Resort, Sahl Hasheesh Road, Hurghada. Kursy PADI, snorkeling Dolphin House, nurkowanie wrakowe i rejsy łodzią.',
     siteName: 'The Light House Centrum Nurkowe Hurghada',
-    keywords: [
-      'The Light House',
-      'The Light House Hurghada',
-      'Lighthouse Centrum Nurkowe Hurghada',
-      'The Lighthouse Diving Center',
-      'The Lighthouse Diving Hurghada',
-      'Hurghada Lighthouse',
-      'Diving Lighthouse',
-      'Nurkowanie Hurghada',
-      'Centrum nurkowe Hurghada',
-      'Szkoła nurkowania Hurghada',
-      'Najlepsze centrum nurkowe Hurghada',
-      'Kursy PADI Hurghada 7181',
-      'Centrum CDWS Hurghada 101289',
-      'Kurs Open Water Diver Hurghada',
-      'Nurkowanie próbne Hurghada',
-      'Nurkowanie z łodzi Hurghada',
-      'Long Beach Resort Hurghada Nurkowanie',
-      'Sahl Hasheesh Nurkowanie',
-      'Dolphin House Hurghada Snorkeling',
-      'Rejsy statkiem Morze Czerwone Hurghada',
-      'Nurkowanie wrakowe Thistlegorm',
-      'Nurkowanie Morze Czerwone Egipt',
-    ],
   },
 };
 
@@ -182,12 +227,9 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(DOMAIN),
-    title: {
-      default: seo.defaultTitle,
-      template: seo.titleTemplate,
-    },
+    title: { default: seo.defaultTitle, template: seo.titleTemplate },
     description: seo.description,
-    keywords: seo.keywords,
+    keywords: MASTER_KEYWORDS,
     robots: {
       index: true,
       follow: true,
@@ -200,9 +242,7 @@ export async function generateMetadata({
         'max-video-preview': -1,
       },
     },
-    verification: {
-      google: 'uTh7j9DgOVKNqb3Iv--B4MSk3gY9u_G5XlSTZ-ArhhU',
-    },
+    verification: { google: 'uTh7j9DgOVKNqb3Iv--B4MSk3gY9u_G5XlSTZ-ArhhU' },
     alternates: {
       canonical: canonicalUrl,
       languages: {
@@ -250,6 +290,16 @@ export default async function LocaleLayout({
   const seo = LOCALE_SEO_CONFIG[currentLang];
   const messages = await getMessages();
 
+  const areas = [
+    ['Place', 'Hurghada'],
+    ['Place', 'Long Beach Resort'],
+    ['Place', 'Sahl Hasheesh'],
+    ['Place', 'Giftun Island'],
+    ['Place', 'Abu Ramada'],
+    ['Place', 'Red Sea'],
+    ['Country', 'Egypt'],
+  ];
+
   const globalStructuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -257,37 +307,40 @@ export default async function LocaleLayout({
         '@type': 'SportsActivityLocation',
         '@id': PROVIDER_ID,
         name: BRAND_NAME,
-        alternateName: [
-          'The Light House Diving Center',
-          'The Light House Hurghada',
-          'The Lighthouse Diving Center',
-          'The Lighthouse Diving Hurghada',
-          'The Lighthouse Diving Center Hurghada',
-          'Hurghada Lighthouse',
-          'Diving Lighthouse',
-          'Diving Center Hurghada Lighthouse',
-          'The Light House Tauchbasis Hurghada',
-          'The Light House Centre de Plongée Hurghada',
-          'The Light House Centrum Nurkowe Hurghada',
-        ],
+        alternateName: ALTERNATE_BRAND_NAMES,
         description: seo.description,
         url: DOMAIN,
         telephone: '+201289562737',
         email: 'therighthouse2027@gmail.com',
         image: DEFAULT_OG_IMAGE,
         priceRange: '€€',
+        paymentAccepted: 'Cash, Credit Card, Debit Card, NFC Mobile Payment',
+        currenciesAccepted: 'EUR, USD, EGP',
+        hasMap: GOOGLE_MAPS_URL,
         address: {
           '@type': 'PostalAddress',
           streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
           addressLocality: 'Hurghada',
           addressRegion: 'Red Sea Governorate',
+          postalCode: '84511',
           addressCountry: 'EG',
         },
-        geo: {
-          '@type': 'GeoCoordinates',
-          latitude: 27.0789,
-          longitude: 33.8456,
-        },
+        geo: { '@type': 'GeoCoordinates', latitude: 27.0831464, longitude: 33.8600943 },
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            telephone: '+201289562737',
+            contactType: 'customer service',
+            availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'],
+          },
+          {
+            '@type': 'ContactPoint',
+            telephone: '+201036930803',
+            contactType: 'reservations',
+            url: 'https://wa.me/201036930803',
+            availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'],
+          },
+        ],
         hasCredential: [
           {
             '@type': 'EducationalOccupationalCredential',
@@ -297,6 +350,7 @@ export default async function LocaleLayout({
             recognizedBy: {
               '@type': 'Organization',
               name: 'PADI (Professional Association of Diving Instructors)',
+              url: 'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
             },
           },
           {
@@ -307,37 +361,12 @@ export default async function LocaleLayout({
             recognizedBy: {
               '@type': 'Organization',
               name: 'CDWS (Chamber of Diving and Watersports)',
+              url: 'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
             },
           },
         ],
-        areaServed: [
-          { '@type': 'Place', name: 'Hurghada' },
-          { '@type': 'Place', name: 'Long Beach Resort' },
-          { '@type': 'Place', name: 'Sahl Hasheesh' },
-          { '@type': 'Place', name: 'Giftun Island' },
-          { '@type': 'Place', name: 'Abu Ramada' },
-          { '@type': 'Place', name: 'Red Sea' },
-          { '@type': 'Country', name: 'Egypt' },
-        ],
-        knowsAbout: [
-          'Diving Hurghada',
-          'Scuba Diving in Hurghada',
-          'Tauchen Hurghada',
-          'Plongée Hurghada',
-          'Nurkowanie Hurghada',
-          'PADI Open Water Diver Course',
-          'PADI Advanced Open Water Diver Course',
-          'PADI Rescue Diver & Divemaster',
-          'CDWS Diving Safety Standards',
-          'Introductory Scuba Diving Hurghada',
-          'Daily Boat Diving Hurghada',
-          'Dolphin House Snorkeling Hurghada',
-          'Red Sea Sea Safari & Water Sports',
-          'House Reef Shore Dives Long Beach Resort',
-          'SS Thistlegorm Wreck Diving',
-          'Salem Express & Abu Nuhas Wreck Diving',
-          'Sahl Hasheesh Diving & Snorkeling',
-        ],
+        areaServed: areas.map(([type, name]) => ({ '@type': type, name })),
+        knowsAbout: MASTER_KEYWORDS,
         sameAs: SOCIAL_PROFILES,
       },
       {
@@ -351,6 +380,7 @@ export default async function LocaleLayout({
           'The Lighthouse Diving Center Hurghada',
           'Hurghada Lighthouse',
           'Diving Lighthouse',
+          'lighthouse diving',
         ],
         inLanguage: currentLang,
         publisher: { '@id': PROVIDER_ID },
