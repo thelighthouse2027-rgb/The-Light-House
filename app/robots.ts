@@ -1,39 +1,57 @@
 import { MetadataRoute } from 'next';
 
-export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://www.thelighthousee.com';
-  const protectedPaths = [
-    '/api/',
-    '/studio/',
-    '/*/payment',
-    '/*/checkout',
-    '/*/search',
-  ];
+const BASE_URL = 'https://www.thelighthousee.com';
+const PROTECTED_PATHS = ['/api/', '/studio/', '/*/payment', '/*/checkout', '/*/search'];
 
+const AI_AND_SEARCH_BOTS = [
+  // Google & Gemini AI
+  'Googlebot',
+  'Googlebot-Image',
+  'Googlebot-Video',
+  'Google-Extended',
+  'Gemini-Deep-Research',
+  'Google-CloudVertexBot',
+  'GoogleOther',
+  // OpenAI / ChatGPT
+  'OAI-SearchBot',
+  'GPTBot',
+  'ChatGPT-User',
+  // Anthropic / Claude
+  'ClaudeBot',
+  'Claude-Web',
+  'anthropic-ai',
+  // Perplexity, Microsoft, Apple & AI Search Engines
+  'PerplexityBot',
+  'Perplexity-User',
+  'Bingbot',
+  'Applebot',
+  'Applebot-Extended',
+  'DuckAssistBot',
+  'YouBot',
+  'cohere-ai',
+  'Meta-ExternalAgent',
+  'CCBot',
+];
+
+// Target short terms: the lighthouse, the light house, lighthouse,
+// lighthouse Hurghada, Hurghada lighthouse, diving lighthouse,
+// lighthouse diving, light Hurghada, diving in Hurghada, diving Hurghada, diving center
+
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: protectedPaths,
+        disallow: PROTECTED_PATHS,
       },
       {
-        userAgent: [
-          'Googlebot',
-          'Google-Extended',
-          'Bingbot',
-          'OAI-SearchBot',
-          'GPTBot',
-          'ChatGPT-User',
-          'PerplexityBot',
-          'ClaudeBot',
-          'Applebot-Extended',
-        ],
+        userAgent: AI_AND_SEARCH_BOTS,
         allow: '/',
-        disallow: protectedPaths,
+        disallow: PROTECTED_PATHS,
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
+    sitemap: `${BASE_URL}/sitemap.xml`,
+    host: BASE_URL,
   };
 }
