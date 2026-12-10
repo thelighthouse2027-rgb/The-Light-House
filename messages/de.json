@@ -1,196 +1,197 @@
 {
   "HomePage": {
-    "title": "The Light House Diving Center | PADI & CDWS Tauchen in Hurghada",
-    "subtitle": "Zertifiziertes Sporttauchen, Hausriff-Tauchgänge, Bootsausflüge & Schnorcheln im Long Beach Resort, Hurghada",
-    "badge": "PADI #7181 & CDWS #101289 Zertifiziertes Tauchzentrum",
-    "exploreBtn": "Tauchen & Touren entdecken",
-    "contactBtn": "Per WhatsApp anfragen"
+    "title": "The Light House",
+    "subtitle": "Tauchen, Bootsausflüge & Schnorcheln im Roten Meer in Hurghada",
+    "badge": "Long Beach Resort • Hurghada",
+    "exploreBtn": "Planen & Bezahlen",
+    "contactBtn": "Kontakt"
   },
   "Features": {
-    "heading": "Tauchen Sie ein in",
-    "headingHighlight": "Hurghada & das Rote Meer",
-    "subtitle": "Direkter Strand- und Hausriffzugang im Long Beach Resort, Sahl Hasheesh Road, Hurghada – begleitet von zertifizierten PADI-Tauchlehrern.",
+    "heading": "Entdecke",
+    "headingHighlight": "The Light House",
+    "subtitle": "Direkter Strand- und Hausriffzugang im Long Beach Resort, Sahl Hasheesh Road, Hurghada.",
     "featured": "Empfohlen",
-    "exploreMore": "Mehr entdecken",
+    "exploreMore": "Mehr erfahren",
     "items": {
       "diving": {
-        "title": "Sporttauchen & Schnuppertauchen",
-        "desc": "Sicheres Discover Scuba Diving für Einsteiger und geführte Tauchgänge für zertifizierte Taucher in Hurghada."
+        "title": "Gerätetauchen & Schnuppertauchen",
+        "desc": "Einführendes Discover Scuba Diving und geführte Tauchgänge im Roten Meer am Long Beach Resort, Hurghada."
       },
       "coral": {
-        "title": "Long Beach Hausriff & Korallen",
-        "desc": "Steigen Sie direkt vom Strand aus an unser farbenfrohes Hausriff in Hurghada voller Korallen und Rifffische."
+        "title": "Long Beach Hausriff",
+        "desc": "Direkter Einstieg vom Strand zu farbenfrohen Korallengärten und der Unterwasserwelt des Roten Meeres."
       },
       "boat": {
         "title": "Tägliche Bootstauchgänge im Roten Meer",
-        "desc": "Tägliche Bootsausflüge ab Hurghada und Sahl Hasheesh zu den schönsten Riffen und Inseln im Roten Meer."
+        "desc": "Tägliche Bootsausflüge ab Hurghada und Sahl Hasheesh zu den besten Riffen und Inseln im Roten Meer."
       },
       "night": {
         "title": "Nachttauchgänge im Roten Meer",
-        "desc": "Erleben Sie die faszinierende Unterwasserwelt bei Nacht auf geführten Nachttauchgängen in Hurghada."
+        "desc": "Geführte Nachttauchgänge in Hurghada mit ausführlichen Sicherheitsbriefings und erfahrenen Tauchlehrern."
       },
       "snorkeling": {
         "title": "Geführte Schnorchelausflüge",
-        "desc": "Familienfreundliche Schnorcheltouren und Bootsausflüge im kristallklaren Wasser von Hurghada."
+        "desc": "Familienfreundliche Schnorcheltouren im kristallklaren Wasser von Hurghada und dem Roten Meer."
       },
       "wreck": {
-        "title": "Wracktauchen im Roten Meer",
-        "desc": "Geführte Wrack-Expeditionen zu legendären Schiffswracks wie der SS Thistlegorm, Salem Express und Abu Nuhas."
+        "title": "Wracktauchgänge im Roten Meer",
+        "desc": "Geführte Wracktauchgänge unter anderem zur SS Thistlegorm, Salem Express und Abu Nuhas."
       },
       "photo": {
-        "title": "Unterwasserfotografie & Video",
-        "desc": "Halten Sie Ihre Tauchgänge am Hausriff und Ihre Bootstouren im Roten Meer professionell fest."
+        "title": "Unterwasserfoto & -video",
+        "desc": "Halte deine Tauchgänge, Hausriff-Erlebnisse und Bootsausflüge im Roten Meer fest."
       }
     }
   },
   "ServicesSection": {
-    "title": "Tauch-, Boots- & Schnorchelservices",
-    "subtitle": "PADI-Tauchkurse, tägliche Tauchpakete, Bootstouren und Meeressafaris in Hurghada",
+    "title": "Tauch-, Boots- & Schnorchelangebote",
+    "subtitle": "Tauchkurse, tägliche Tauchpakete, Bootsausflüge und Meeressafaris im Roten Meer in Hurghada.",
     "learnMore": "Mehr entdecken",
     "items": {
       "diving-courses": {
-        "title": "PADI-Tauchkurse",
-        "desc": "Ausbildung vom Discover Scuba Diving und Open Water Diver bis hin zu Advanced, Rescue, Spezialkursen und Divemaster."
+        "title": "Tauchkurse",
+        "desc": "Discover Scuba Diving, Open Water Diver, Advanced, Rescue, Spezialkurse und Divemaster."
       },
       "boat-trips": {
-        "title": "Boots- & Schnorchelausflüge",
-        "desc": "Ganztägige Bootstouren und Schnorchelabenteuer ab dem Long Beach Resort und Sahl Hasheesh in Hurghada."
+        "title": "Boots- & Schnorchelausflüge im Roten Meer",
+        "desc": "Ganztägige Bootsausflüge und Schnorcheltouren ab Long Beach Resort und Sahl Hasheesh, Hurghada."
       },
       "diving-trips": {
         "title": "Tägliche Tauchpakete",
-        "desc": "Flexible 1- bis 10-Tages-Tauchpakete mit Bootstauchgängen und Hausriff-Tauchgängen in Hurghada."
+        "desc": "Flexible 1- bis 10-Tages-Tauchpakete mit Bootstauchgängen und Hausriff-Tauchgängen vom Strand."
       },
       "safari": {
-        "title": "Rotes Meer Bootssafari & Wassersport",
-        "desc": "Ganztägige Meeressafari-Bootstouren mit Korallenriff-Stopps, Schnorcheln und Wassersport."
+        "title": "Bootssafari & Wassersport im Roten Meer",
+        "desc": "Ganztägige Meeressafari-Bootstouren mit Korallenstopps, Schnorcheln und Wassersport im Roten Meer."
       }
     }
   },
   "SafariSection": {
     "badge": "Rotes Meer Bootssafari",
-    "title": "Rotes Meer Bootssafari & Wassersport",
+    "title": "Bootssafari & Wassersport im Roten Meer",
     "subtitle": "Ganztägige Bootssafari-Ausflüge ab Hurghada und Sahl Hasheesh mit Korallenriffen, Schnorcheln und Wassersport.",
     "exploreBtn": "Safari-Details entdecken"
   },
   "AboutSection": {
-    "badge": "PADI #7181 & CDWS #101289",
-    "title": "Über The Light House Diving Center",
-    "subtitle": "Unabhängiges PADI- & CDWS-Tauchzentrum im Long Beach Resort, Hurghada",
-    "description": "Das Light House Diving Center ist ein offiziell zertifiziertes PADI- (#7181) und CDWS-Tauchzentrum (#101289) direkt im Long Beach Resort an der Sahl Hasheesh Road in Hurghada, Rotes Meer, Ägypten. Unsere Gäste genießen direkten Strandzugang zu unserem Hausriff, tägliche Bootstauchgänge, PADI-Tauchkurse, Schnorchelausflüge und Meeressafaris mit mehrsprachigen Tauchlehrern.",
+    "badge": "Long Beach Resort • Hurghada",
+    "title": "Über The Light House",
+    "subtitle": "Unabhängige Tauchbasis im Long Beach Resort, Sahl Hasheesh Road, Hurghada",
+    "description": "The Light House ist eine unabhängige, von PADI (#7181) und CDWS (#101289) akkreditierte Tauchbasis im Long Beach Resort an der Sahl Hasheesh Road in Hurghada am Roten Meer in Ägypten – mit direktem Zugang zum Hausriff, täglichen Bootstauchgängen, Tauchkursen, Schnorchelausflügen und Bootssafaris.",
     "stats": {
       "experience": "PADI #7181 & CDWS #101289",
-      "team": "Mehrsprachige PADI-Tauchlehrer",
+      "team": "Mehrsprachige Tauchlehrer",
       "equipment": "Direkter Hausriff- & Bootszugang"
     },
-    "exploreBtn": "Lesen Sie unsere ganze Geschichte"
+    "exploreBtn": "Unsere Geschichte lesen"
   },
   "Contact": {
-    "title": "Buchen oder kontaktieren Sie The Light House",
-    "subtitle": "Erreichen Sie The Light House Diving Center im Long Beach Resort, Hurghada per WhatsApp (+20 12 89562737) oder über das Formular.",
+    "title": "The Light House buchen oder kontaktieren",
+    "subtitle": "Kontaktiere The Light House im Long Beach Resort, Hurghada über WhatsApp (+20 12 89562737) oder über das untenstehende Formular.",
     "name": "Vollständiger Name *",
-    "namePlaceholder": "Geben Sie Ihren Namen ein",
+    "namePlaceholder": "Gib deinen Namen ein",
     "email": "E-Mail-Adresse *",
     "emailPlaceholder": "beispiel@email.com",
     "phone": "Telefon- / WhatsApp-Nummer *",
     "phonePlaceholder": "+20 12 89562737",
     "country": "Land *",
-    "countryPlaceholder": "Ihr Land",
-    "service": "Gewünschter Service / Tour *",
-    "selectService": "Wählen Sie einen Tauchkurs, Ausflug oder eine Safari",
+    "countryPlaceholder": "Dein Land",
+    "service": "Gewünschte Leistung / Tour *",
+    "selectService": "Wähle einen Tauchkurs, Ausflug oder eine Safari",
     "safari": "Rotes Meer Bootssafari",
-    "boat": "Tägliches Tauchen / Bootstour",
-    "city": "PADI-Tauchkurs",
-    "other": "Schnorcheln / Privattour",
-    "message": "Ihre Nachricht / Hotel & Zimmernummer",
-    "messagePlaceholder": "Nennen Sie Ihre Wunschdaten, Ihr Hotel/Zimmer oder Ihre Taucherfahrung...",
+    "boat": "Tägliches Tauchen / Bootsausflug",
+    "city": "Tauchkurs",
+    "other": "Schnorcheln / Privater Ausflug",
+    "message": "Deine Nachricht / Hotel & Zimmernummer",
+    "messagePlaceholder": "Bitte gib deine Reisedaten, Hotel-/Zimmernummer oder dein Tauchlevel an...",
     "submitBtn": "Nachricht senden",
     "sending": "Wird gesendet...",
-    "successMessage": "Erfolg! Ihre Nachricht wurde an The Light House Diving Center gesendet.",
-    "errorMessage": "Etwas ist schief gelaufen. Bitte versuchen Sie es erneut oder schreiben Sie uns auf WhatsApp."
+    "successMessage": "Erfolgreich! Deine Nachricht wurde an The Light House gesendet.",
+    "errorMessage": "Etwas ist schiefgelaufen. Bitte versuche es erneut oder schreibe uns auf WhatsApp."
   },
   "AboutPage": {
-    "badge": "PADI #7181 & CDWS #101289",
+    "badge": "Long Beach Resort • Hurghada",
     "titlePart1": "Über",
-    "titleHighlight": "The Light House Diving Center",
-    "subtitle": "Direkt im Long Beach Resort an der Sahl Hasheesh Road in Hurghada gelegen, bietet The Light House Diving Center sicheres, bestens organisiertes Tauchen, Schnorcheln und Bootsausflüge im Roten Meer.",
-    "heading1": "Zertifizierte Standards, lokale Expertise & persönliche Betreuung",
-    "p1": "Als offiziell registriertes Mitglied bei PADI (#7181) und der ägyptischen Kammer für Tauchen und Wassersport (CDWS #101289) arbeitet The Light House Diving Center nach strengen Sicherheitsrichtlinien, mit gewarteter Ausrüstung und klaren Briefings für jeden Gast.",
-    "p2": "Unsere mehrsprachigen Tauchlehrer und Guides kennen Hurghada, Sahl Hasheesh, Makadi Bay sowie die besten Riff- und Wracktauchplätze im Roten Meer bis ins Detail – und begleiten sowohl absolute Anfänger beim ersten Atemzug unter Wasser als auch erfahrene Taucher auf mehrtägigen Touren.",
+    "titleHighlight": "The Light House",
+    "subtitle": "Im Long Beach Resort an der Sahl Hasheesh Road in Hurghada gelegen, bietet The Light House Gerätetauchen, Schnorcheln und Bootsausflüge im Roten Meer.",
+    "heading1": "Zertifizierte Standards & lokale Expertise im Roten Meer",
+    "p1": "Akkreditiert bei PADI (#7181) und CDWS (#101289), arbeitet The Light House als unabhängige Tauchbasis mit strukturierten Sicherheitsbriefings, gepflegter Ausrüstung und klarer Betreuung in Hurghada.",
+    "p2": "Unsere mehrsprachigen Tauchlehrer kennen Hurghada, Sahl Hasheesh, Makadi Bay sowie die Tauch- und Wrackplätze im Roten Meer für Anfänger und zertifizierte Taucher gleichermaßen.",
     "card1Title": "Direktes Hausriff & tägliche Boote",
-    "card1Desc": "Direkt am Strand des Long Beach Resorts in Hurghada gelegen – mit unmittelbarem Hausriffzugang und täglichen Bootsausfahrten.",
-    "card2Title": "Mehrsprachiges PADI-Team",
-    "card2Desc": "Betreuung und Ausbildung auf Deutsch, Englisch, Französisch, Polnisch und Arabisch in kleinen Gruppen mit persönlicher Aufmerksamkeit.",
-    "safetyTitle": "CDWS- & PADI-Sicherheit an erster Stelle",
-    "safetyDesc": "Jeder Tauchgang und Ausflug folgt den Sicherheitsstandards von PADI und CDWS mit regelmäßig gewarteter Ausrüstung.",
-    "discoverTitle": "Tauchplätze in Hurghada & am Roten Meer",
-    "discoverDesc": "Entdecken Sie farbenfrohe Korallengärten, vielfältige Meeresbewohner, Hausriff-Spots und berühmte Schiffswracks vor Hurghada und Sahl Hasheesh.",
-    "levelTitle": "Vom Einsteiger bis zum Profi",
-    "levelDesc": "Vom Schnuppertauchen (Discover Scuba Diving) und Familienschnorcheln bis zu PADI-Spezialkursen, Wracktauchgängen und der Divemaster-Ausbildung.",
+    "card1Desc": "Direkter Strandzugang im Long Beach Resort, Hurghada, mit Hausrifftauchen und täglichen Bootsabfahrten.",
+    "card2Title": "Mehrsprachiges Tauchteam",
+    "card2Desc": "Ausbildung und Begleitung auf Deutsch, Englisch, Französisch, Polnisch und Arabisch in kleinen Gruppen.",
+    "safetyTitle": "CDWS & PADI Sicherheitsstandards",
+    "safetyDesc": "Jeder Tauchgang und Ausflug folgt den Sicherheitsrichtlinien von PADI und CDWS mit geprüfter Ausrüstung.",
+    "discoverTitle": "Tauchplätze in Hurghada & im Roten Meer",
+    "discoverDesc": "Korallengärten, Hausriff-Spots und berühmte Wracks vor Hurghada und Sahl Hasheesh.",
+    "levelTitle": "Vom Einsteiger bis zum zertifizierten Taucher",
+    "levelDesc": "Von Discover Scuba Diving und Schnorcheln bis zu Spezialkursen, Wracktauchgängen und Divemaster.",
     "passionTitle": "Herzliche Gastfreundschaft am Roten Meer",
-    "passionDesc": "Jeder Ausflug im The Light House Diving Center wird mit echter Leidenschaft für das Meer und reibungsloser Organisation durchgeführt.",
-    "ctaBtn": "Starten Sie Ihr Abenteuer mit uns"
+    "passionDesc": "Gut organisierte Ausflüge und persönliche Betreuung von der Ankunft bis zum Tauchgang im Long Beach Resort, Hurghada.",
+    "ctaBtn": "Starte dein Abenteuer mit uns"
   },
   "Location": {
     "titlePart1": "Unser",
     "titlePart2": "Standort & Karte",
-    "subtitle": "Besuchen Sie The Light House Diving Center im Long Beach Resort, Sahl Hasheesh Road, Hurghada, oder schreiben Sie uns direkt unter +20 12 89562737.",
-    "centerName": "The Light House Diving Center — Long Beach Resort, Hurghada",
+    "subtitle": "Finde The Light House im Long Beach Resort, Sahl Hasheesh Road, Hurghada, oder schreibe uns unter +20 12 89562737.",
+    "centerName": "The Light House — Long Beach Resort, Hurghada",
     "officialAddress": "Offizielle Adresse",
-    "addressText": "The Light House Diving Center, Long Beach Resort, Sahl Hasheesh Rd, Hurghada, Gouvernement Rotes Meer, Ägypten",
+    "addressText": "The Light House, Long Beach Resort, Sahl Hasheesh Rd, Hurghada, Red Sea Governorate, Ägypten",
     "phoneTitle": "Telefon & WhatsApp",
-    "connect": "Verbinden Sie sich mit uns",
-    "directions": "Route berechnen"
+    "connect": "Verbinde dich mit uns",
+    "directions": "Route planen"
   },
   "Footer": {
-    "description": "The Light House Diving Center — PADI (#7181) & CDWS (#101289) zertifiziertes Tauchzentrum im Long Beach Resort, Sahl Hasheesh Rd, Hurghada. Kontakt: +20 12 89562737 | www.thelighthousee.com.",
+    "description": "The Light House — Unabhängige, von PADI (#7181) & CDWS (#101289) akkreditierte Tauchbasis im Long Beach Resort, Sahl Hasheesh Rd, Hurghada. +20 12 89562737 | www.thelighthousee.com.",
     "quickLinksTitle": "Schnelllinks",
-    "servicesTitle": "Unsere Dienstleistungen",
+    "servicesTitle": "Unsere Leistungen",
     "about": "Über uns",
-    "services": "Dienstleistungen",
-    "media": "Mediathek",
-    "exploreAndBook": "Erkunden & Buchen",
+    "services": "Leistungen",
+    "media": "Medien",
+    "exploreAndBook": "Entdecken & Buchen",
     "contact": "Kontakt",
     "safari": "Rotes Meer Bootssafari",
     "divingTrips": "Tägliche Tauchausflüge",
     "boatTrips": "Boots- & Schnorcheltouren",
-    "divingCourses": "PADI-Tauchkurse",
+    "divingCourses": "Tauchkurse",
     "rights": "Alle Rechte vorbehalten."
   },
   "Header": {
     "home": "Startseite",
     "about": "Über uns",
-    "services": "Dienstleistungen",
-    "media": "Mediathek",
-    "exploreAndBook": "Erkunden & Buchen",
+    "services": "Leistungen",
+    "media": "Medien",
+    "exploreAndBook": "Entdecken & Buchen",
     "contact": "Kontakt"
   },
   "AIChat": {
     "buttonText": "Guide fragen",
-    "headerTitle": "Light House Guide fragen",
+    "headerTitle": "The Light House Guide fragen",
     "online": "Online",
-    "placeholder": "Fragen Sie nach Tauchen, Kursen oder Bootstouren...",
-    "selectApp": "Wählen Sie eine App zum Öffnen",
+    "placeholder": "Frage nach Tauchen, Kursen oder Bootsausflügen...",
+    "selectApp": "App zum Öffnen auswählen",
     "settingsText": "Einstellungen",
     "cancelText": "Abbrechen"
   },
   "GoogleReviews": {
     "tag": "Verifizierte Bewertungen auf Google Maps",
-    "title": "Besucherbewertungen für The Light House Diving Center",
-    "badge": "4,9★ auf Google Maps",
+    "title": "Besucherbewertungen für The Light House",
+    "badge": "4.9★ auf Google Maps",
     "titlePrefix": "Besucherbewertungen für",
     "basedOn": "Basierend auf",
     "reviewsCount": "Basierend auf über 186 verifizierten Google-Bewertungen",
-    "googleBtn": "Originalbewertung auf Google ansehen",
+    "reviewssuffix": "verifizierten Bewertungen",
     "monthAgo": "vor 1 Monat",
     "threeWeeksAgo": "vor 3 Wochen",
     "twoMonthsAgo": "vor 2 Monaten",
     "recently": "Kürzlich",
-    "noComment": "Ausgezeichnete Bewertung ohne schriftlichen Kommentar.",
+    "noComment": "Hervorragende Bewertung ohne schriftlichen Kommentar.",
     "guestUser": "Google-Besucher",
+    "googleBtn": "Originalbewertung auf Google ansehen",
     "viewOriginal": "Originalbewertung auf Google ansehen"
   },
   "Courses": {
-    "nitrox": "PADI Enriched Air (Nitrox) Tauchkurs in Hurghada",
+    "nitrox": "PADI Enriched Air (Nitrox) Diver Kurs in Hurghada",
     "drysuit": "PADI Dry Suit Diver Spezialkurs in Hurghada",
     "deep": "PADI Deep Diver Spezialkurs in Hurghada",
     "navigator": "PADI Underwater Navigator Spezialkurs in Hurghada",
@@ -198,7 +199,8 @@
     "sidemount": "PADI Sidemount Diver Kurs in Hurghada",
     "night": "PADI Night Diver Spezialkurs in Hurghada",
     "buoyancy": "PADI Peak Performance Buoyancy Spezialkurs in Hurghada",
-    "badge": "PADI #7181 Kurse",
-    "sectionSubtitle": "International anerkannte PADI-Tauchausbildung im The Light House Diving Center, Long Beach Resort, Hurghada."
+    "sectionTitle": "Tauchkurse in Hurghada",
+    "sectionSubtitle": "International anerkannte PADI-Ausbildung bei The Light House, Long Beach Resort, Hurghada.",
+    "badge": "PADI #7181 Kurse"
   }
 }
