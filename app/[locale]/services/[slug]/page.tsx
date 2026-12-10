@@ -11,12 +11,12 @@ const DEFAULT_SERVICE_IMAGE = `${SITE_URL}/diving.webp`;
 const BRAND_NAME = 'The Light House';
 const PROVIDER_ID = `${SITE_URL}/#provider`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
-const GOOGLE_MAPS_URL = 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7';
+const MAPS_URL = 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7';
 const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'pl'] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
-const OFFICIAL_PROFILES = [
-  GOOGLE_MAPS_URL,
+const PROFILES = [
+  MAPS_URL,
   'https://g.page/r/Ce5BwiKcBEpPEBM/review',
   'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
   'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
@@ -26,119 +26,95 @@ const OFFICIAL_PROFILES = [
   'https://www.tiktok.com/@thelighthouse_hurghada',
 ];
 
-const LIGHTHOUSE_VARIANTS = [
-  'The Lighthouse',
-  'The Lighthouse Hurghada',
-  'The Lighthouse Diving',
-  'The Lighthouse Diving Center',
-  'The Lighthouse Diving Centre',
-  'The Lighthouse Diving Hurghada',
-  'The Lighthouse Diving Center Hurghada',
-  'The Lighthouse Dive Center',
-  'The Lighthouse Dive Center Hurghada',
-  'The Light House Hurghada',
-  'The Light House Diving',
-  'The Light House Diving Center',
-  'The Light House Diving Center Hurghada',
-  'The Light House Dive Center Hurghada',
-  'lighthouse',
-  'lighthouse diving',
-  'lighthouse Hurghada',
-  'Hurghada lighthouse',
-  'Diving lighthouse',
-  'lighthouse diving Hurghada',
-  'lighthouse diving center',
-  'lighthouse diving center Hurghada',
-  'diving center lighthouse',
-  'diving center Hurghada lighthouse',
-  'Hurghada diving center lighthouse',
-  'Dahab lighthouse center',
+const ALT_NAMES = [
+  'The Lighthouse', 'The Lighthouse Hurghada', 'The Lighthouse Diving', 'The Lighthouse Diving Center',
+  'The Lighthouse Diving Centre', 'The Lighthouse Diving Hurghada', 'The Lighthouse Diving Center Hurghada',
+  'The Lighthouse Dive Center', 'The Lighthouse Dive Center Hurghada', 'The Light House Hurghada',
+  'The Light House Diving', 'The Light House Diving Center', 'The Light House Diving Center Hurghada',
+  'The Light House Dive Center Hurghada', 'The Lighthouse Center', 'The Light House Center',
+  'Center Lighthouse', 'Centre Lighthouse', 'Dive Center Lighthouse', 'Diving Center Lighthouse',
+  'Light diver Hurghada', 'light Hurghada', 'lighthouse', 'lighthouse diving', 'lighthouse Hurghada',
+  'Hurghada lighthouse', 'Diving lighthouse', 'lighthouse diving Hurghada', 'the lighthouse diving',
+  'the lighthouse diving Hurghada', 'lighthouse diving center', 'the lighthouse diving center',
+  'the light house diving center', 'diving center Hurghada lighthouse', 'Hurghada diving center lighthouse',
+  'Dahab lighthouse center', 'The Light House Tauchbasis Hurghada', 'lighthouse Tauchbasis Hurghada',
+  'The Light House Centre de Plongée Hurghada', 'lighthouse Centre de Plongée Hurghada',
+  'The Light House Centrum Nurkowe Hurghada', 'lighthouse Centrum Nurkowe Hurghada',
 ];
 
-const SERVICE_KEYWORDS = [
-  'diving in Hurghada',
-  'diving Hurghada',
-  'scuba diving Hurghada',
-  'scuba diving in Hurghada',
-  'diving center',
-  'diving center Hurghada',
-  'diving centre Hurghada',
-  'dive center Hurghada',
-  'best diving center in Hurghada',
-  'PADI diving center Hurghada',
-  'lighthouse',
-  'lighthouse diving',
-  'the lighthouse',
-  'the light house',
-  'lighthouse Hurghada',
-  'Hurghada lighthouse',
-  'the lighthouse Hurghada',
-  'the light house Hurghada',
-  'diving lighthouse',
-  'lighthouse diving center',
-  'the lighthouse diving center',
-  'the light house diving center',
-  'diving center Hurghada lighthouse',
-  'Dahab lighthouse center',
-  'Long Beach Resort Hurghada diving',
-  'Sahl Hasheesh diving',
-  'Dolphin House Hurghada',
-  'wreck diving Hurghada',
+const KW = [
+  'lighthouse', 'the lighthouse', 'the light house', 'light Hurghada', 'light diver Hurghada',
+  'lighthouse Hurghada', 'Hurghada lighthouse', 'the lighthouse Hurghada', 'the light house Hurghada',
+  'lighthouse diving', 'diving lighthouse', 'lighthouse diving Hurghada', 'the lighthouse diving',
+  'the lighthouse diving Hurghada', 'the light house diving', 'the light house diving Hurghada',
+  'lighthouse diving center', 'lighthouse diving centre', 'the lighthouse diving center',
+  'the light house diving center', 'the lighthouse center', 'the light house center',
+  'center lighthouse', 'centre lighthouse', 'dive center lighthouse', 'diving center lighthouse',
+  'the lighthouse diving center Hurghada', 'the light house diving center Hurghada',
+  'diving center Hurghada lighthouse', 'Hurghada diving center lighthouse', 'Dahab lighthouse center',
+  'diving in Hurghada', 'diving Hurghada', 'scuba diving Hurghada', 'scuba diving in Hurghada',
+  'diving center', 'diving center Hurghada', 'diving centre Hurghada', 'dive center Hurghada',
+  'best diving center in Hurghada', 'PADI diving center Hurghada', 'PADI dive center Hurghada',
+  'CDWS diving center Hurghada', 'Red Sea diving Hurghada', 'PADI courses Hurghada',
+  'PADI Open Water Hurghada', 'PADI Advanced Open Water Hurghada', 'PADI Divemaster Hurghada',
+  'daily boat diving Hurghada', 'introductory dive Hurghada', 'beginner diving Hurghada',
+  'house reef diving Hurghada', 'Long Beach Resort Hurghada diving', 'Long Beach Resort diving center',
+  'Sahl Hasheesh diving', 'diving in Sahl Hasheesh', 'Sahl Hasheesh diving center',
+  'Dolphin House Hurghada', 'Dolphin House snorkeling Hurghada', 'snorkeling trips Hurghada',
+  'wreck diving Hurghada', 'SS Thistlegorm wreck diving', 'Abu Nuhas wreck diving',
   'Red Sea sea safari Hurghada',
-  'Tauchen in Hurghada',
-  'Tauchen Hurghada',
-  'Tauchbasis Hurghada',
-  'lighthouse Tauchen Hurghada',
-  'Hurghada lighthouse Tauchen',
-  'plongée à Hurghada',
-  'plongée Hurghada',
-  'centre de plongée Hurghada',
-  'lighthouse plongée Hurghada',
-  'Hurghada lighthouse plongée',
-  'nurkowanie w Hurghadzie',
-  'nurkowanie Hurghada',
-  'centrum nurkowe Hurghada',
-  'lighthouse nurkowanie Hurghada',
-  'Hurghada lighthouse nurkowanie',
+  'Tauchen in Hurghada', 'Tauchen Hurghada', 'Tauchbasis Hurghada', 'Tauchcenter Hurghada',
+  'Tauchschule Hurghada', 'Beste Tauchbasis Hurghada', 'PADI Tauchbasis Hurghada',
+  'PADI Tauchkurse Hurghada', 'lighthouse Tauchen Hurghada', 'Hurghada lighthouse Tauchen',
+  'light Hurghada Tauchen', 'The Lighthouse Tauchbasis Hurghada', 'Long Beach Resort Hurghada Tauchen',
+  'Sahl Hasheesh Tauchen', 'Schnuppertauchen Hurghada', 'Dolphin House Hurghada Schnorcheln',
+  'Wracktauchen Hurghada Thistlegorm',
+  'plongée à Hurghada', 'plongée Hurghada', 'plongée sous-marine Hurghada',
+  'centre de plongée Hurghada', 'club de plongée Hurghada', 'école de plongée Hurghada',
+  'centre PADI Hurghada', 'cours PADI Hurghada', 'lighthouse plongée Hurghada',
+  'Hurghada lighthouse plongée', 'light Hurghada plongée', 'The Lighthouse Centre de Plongée Hurghada',
+  'Long Beach Resort Hurghada Plongée', 'Sahl Hasheesh Plongée', 'baptême de plongée Hurghada',
+  'Dolphin House Hurghada Snorkeling', 'plongée épaves Mer Rouge Thistlegorm',
+  'nurkowanie w Hurghadzie', 'nurkowanie Hurghada', 'centrum nurkowe Hurghada',
+  'baza nurkowa Hurghada', 'szkoła nurkowania Hurghada', 'centrum nurkowe PADI Hurghada',
+  'kursy PADI Hurghada', 'lighthouse nurkowanie Hurghada', 'Hurghada lighthouse nurkowanie',
+  'light Hurghada nurkowanie', 'The Lighthouse Centrum Nurkowe Hurghada',
+  'Long Beach Resort Hurghada Nurkowanie', 'Sahl Hasheesh Nurkowanie', 'nurkowanie próbne Hurghada',
+  'Dolphin House Hurghada Snorkeling', 'nurkowanie wrakowe Thistlegorm',
 ];
 
-const WHATSAPP_NUMBERS = [
+const WA_LINES = [
   { label: `${BRAND_NAME} WhatsApp`, number: '201036930803', isCloned: false },
   { label: 'Booking Desk', number: '201550503959', isCloned: true },
 ];
 
-const WA_ICON_PATH =
+const WA_PATH =
   'M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z';
 
-function WhatsAppSvg({ className = 'w-5 h-5' }: { className?: string }) {
-  return (
-    <svg className={className} fill="currentColor" viewBox="0 0 24 24">
-      <path d={WA_ICON_PATH} />
-    </svg>
-  );
-}
+const WaIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24">
+    <path d={WA_PATH} />
+  </svg>
+);
 
-function normalizeLocale(locale: string): SupportedLocale {
-  return (SUPPORTED_LOCALES as readonly string[]).includes(locale)
-    ? (locale as SupportedLocale)
-    : 'en';
-}
+const normalizeLocale = (locale: string): SupportedLocale =>
+  (SUPPORTED_LOCALES as readonly string[]).includes(locale) ? (locale as SupportedLocale) : 'en';
 
-function parseNumericPrice(raw: unknown, fallback: number): number {
+function parsePrice(raw: unknown, fallback: number): number {
   if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) return raw;
   if (typeof raw === 'string') {
-    const parsed = Number(raw.replace(/[^0-9.]/g, ''));
-    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    const num = Number(raw.replace(/[^0-9.]/g, ''));
+    if (Number.isFinite(num) && num > 0) return num;
   }
   return fallback;
 }
 
-function buildOfferBlock(price: number, priceValidUntil: string, url: string, name: string, description: string, inStock: boolean) {
+function makeOffer(price: number, validUntil: string, url: string, name: string, description: string, inStock: boolean) {
   return {
     '@type': 'Offer',
     price,
     priceCurrency: 'EUR',
-    priceValidUntil,
+    priceValidUntil: validUntil,
     availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
     url,
     itemOffered: { '@type': 'TouristTrip', name, description },
@@ -162,15 +138,15 @@ function buildOfferBlock(price: number, priceValidUntil: string, url: string, na
   };
 }
 
-function buildServiceProviderGraph(currentLang: SupportedLocale) {
+function makeProvider(lang: SupportedLocale) {
   return {
     '@type': 'SportsActivityLocation',
     '@id': PROVIDER_ID,
     name: BRAND_NAME,
-    alternateName: LIGHTHOUSE_VARIANTS,
+    alternateName: ALT_NAMES,
     description:
-      'Independent Red Sea marine excursions and diving operations at Long Beach Resort, Sahl Hasheesh Road, Hurghada, Egypt (PADI #7181 & CDWS #101289).',
-    url: `${SITE_URL}/${currentLang}`,
+      'Diving in Hurghada at The Lighthouse (Hurghada lighthouse / lighthouse diving / light Hurghada / The Lighthouse Center) — Official PADI (#7181) & CDWS (#101289) certified diving center at Long Beach Resort, Sahl Hasheesh Road, Hurghada, Red Sea, Egypt.',
+    url: `${SITE_URL}/${lang}`,
     logo: `${SITE_URL}/logo.png`,
     image: [DEFAULT_SERVICE_IMAGE, `${SITE_URL}/images/hero-bg.jpg`],
     telephone: '+201289562737',
@@ -178,7 +154,7 @@ function buildServiceProviderGraph(currentLang: SupportedLocale) {
     priceRange: '€€',
     paymentAccepted: 'Cash, Credit Card, Debit Card, NFC Mobile Payment',
     currenciesAccepted: 'EUR, USD, EGP',
-    hasMap: GOOGLE_MAPS_URL,
+    hasMap: MAPS_URL,
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
@@ -188,62 +164,24 @@ function buildServiceProviderGraph(currentLang: SupportedLocale) {
       addressCountry: 'EG',
     },
     geo: { '@type': 'GeoCoordinates', latitude: 27.0831464, longitude: 33.8600943 },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        opens: '08:00',
-        closes: '17:00',
-      },
-    ],
+    openingHoursSpecification: [{
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '08:00',
+      closes: '17:00',
+    }],
     aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', reviewCount: '182', bestRating: '5' },
     contactPoint: [
-      {
-        '@type': 'ContactPoint',
-        telephone: '+201289562737',
-        contactType: 'customer service',
-        availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'],
-      },
-      {
-        '@type': 'ContactPoint',
-        telephone: '+201036930803',
-        contactType: 'reservations',
-        url: 'https://api.whatsapp.com/send/?phone=201036930803&text&type=phone_number&app_absent=0',
-        availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'],
-      },
+      { '@type': 'ContactPoint', telephone: '+201289562737', contactType: 'customer service', availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'] },
+      { '@type': 'ContactPoint', telephone: '+201036930803', contactType: 'reservations', url: 'https://wa.me/201036930803', availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'] },
     ],
     hasCredential: [
-      {
-        '@type': 'EducationalOccupationalCredential',
-        credentialCategory: 'Diving Center Accreditation',
-        name: 'PADI Dive Center #7181',
-        identifier: '7181',
-        recognizedBy: {
-          '@type': 'Organization',
-          name: 'PADI (Professional Association of Diving Instructors)',
-          url: 'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
-        },
-      },
-      {
-        '@type': 'EducationalOccupationalCredential',
-        credentialCategory: 'Marine & Diving Safety Accreditation',
-        name: 'CDWS Accredited Center (#101289 / #7181)',
-        identifier: '101289',
-        recognizedBy: {
-          '@type': 'Organization',
-          name: 'CDWS (Chamber of Diving and Watersports)',
-          url: 'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
-        },
-      },
+      { '@type': 'EducationalOccupationalCredential', credentialCategory: 'Diving Center Accreditation', name: 'PADI Dive Center #7181', identifier: '7181', recognizedBy: { '@type': 'Organization', name: 'PADI', url: 'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/' } },
+      { '@type': 'EducationalOccupationalCredential', credentialCategory: 'Marine & Diving Safety Accreditation', name: 'CDWS Accredited Center (#101289 / #7181)', identifier: '101289', recognizedBy: { '@type': 'Organization', name: 'CDWS', url: 'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181' } },
     ],
-    areaServed: [
-      { '@type': 'Place', name: 'Hurghada, Red Sea, Egypt' },
-      { '@type': 'Place', name: 'Long Beach Resort, Hurghada, Egypt' },
-      { '@type': 'Place', name: 'Sahl Hasheesh, Hurghada, Egypt' },
-      { '@type': 'Place', name: 'Makadi Bay, Hurghada, Egypt' },
-    ],
-    knowsAbout: SERVICE_KEYWORDS,
-    sameAs: OFFICIAL_PROFILES,
+    areaServed: ['Hurghada, Red Sea, Egypt', 'Long Beach Resort, Hurghada, Egypt', 'Sahl Hasheesh, Hurghada, Egypt', 'Makadi Bay, Hurghada, Egypt'].map((name) => ({ '@type': 'Place', name })),
+    knowsAbout: KW,
+    sameAs: PROFILES,
   };
 }
 
@@ -343,14 +281,14 @@ export async function generateMetadata({
   const canonicalUrl = `${SITE_URL}/${currentLang}/services/${safeSlug}`;
   const metaDescription =
     pageData?.metaDescription ||
-    `Diving in Hurghada — Explore ${fallbackTitle} with ${BRAND_NAME} (The Lighthouse / Hurghada lighthouse / lighthouse diving) at Long Beach Resort, Sahl Hasheesh Road, Hurghada (PADI #7181 & CDWS #101289).`;
+    `Diving in Hurghada — Explore ${fallbackTitle} with ${BRAND_NAME} (The Lighthouse / Hurghada lighthouse / lighthouse diving / The Lighthouse Center) at Long Beach Resort, Sahl Hasheesh Road, Hurghada (PADI #7181 & CDWS #101289).`;
   const ogImage = pageData?.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
   const isIndexable = Boolean(pageData);
 
   return {
-    title: pageData?.metaTitle || `${fallbackTitle} | ${BRAND_NAME} & Lighthouse Hurghada`,
+    title: pageData?.metaTitle || `${fallbackTitle} | ${BRAND_NAME}, Hurghada Lighthouse & Dive Center Lighthouse`,
     description: metaDescription,
-    keywords: SERVICE_KEYWORDS,
+    keywords: KW,
     robots: {
       index: isIndexable,
       follow: true,
@@ -511,7 +449,7 @@ export default async function ServiceDetailPage({
 
   const canonicalPageUrl = `${SITE_URL}/${currentLang}/services/${safeSlug}`;
   const mainImage = pageData.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
-  const numericPrice = parseNumericPrice(basePriceEur ?? bookingSection?.defaultAdultPrice, 50);
+  const numericPrice = parsePrice(basePriceEur ?? bookingSection?.defaultAdultPrice, 50);
   const priceValidUntil = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
   const cardsSection = pageData.sections?.find((s: any) => s._type === 'gridCardsSection');
@@ -523,7 +461,7 @@ export default async function ServiceDetailPage({
         card.cardTitle?.[currentLang] ||
         card.cardTitle?.en ||
         pageName;
-      const parsedCardPrice = parseNumericPrice(card.linkedPrice ?? card.servicePrice ?? card.priceText, numericPrice);
+      const parsedCardPrice = parsePrice(card.linkedPrice ?? card.servicePrice ?? card.priceText, numericPrice);
       const cardUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '');
       const cardImg = card.cardImageUrl || mainImage;
       const fullCardUrl = `${SITE_URL}${cardUrl}`;
@@ -541,14 +479,14 @@ export default async function ServiceDetailPage({
           image: [cardImg],
           url: fullCardUrl,
           inLanguage: currentLang,
-          offers: buildOfferBlock(parsedCardPrice, priceValidUntil, fullCardUrl, cardTitle, cardDescText, true),
+          offers: makeOffer(parsedCardPrice, priceValidUntil, fullCardUrl, cardTitle, cardDescText, true),
           provider: { '@id': PROVIDER_ID },
         },
       };
     }) || [];
 
   const graphItems: any[] = [
-    buildServiceProviderGraph(currentLang),
+    makeProvider(currentLang),
     {
       '@type': 'BreadcrumbList',
       '@id': `${canonicalPageUrl}#breadcrumb`,
@@ -566,7 +504,7 @@ export default async function ServiceDetailPage({
       image: [mainImage],
       url: canonicalPageUrl,
       inLanguage: currentLang,
-      offers: buildOfferBlock(numericPrice, priceValidUntil, canonicalPageUrl, pageName, plainShortDescription, remainingSeats > 0),
+      offers: makeOffer(numericPrice, priceValidUntil, canonicalPageUrl, pageName, plainShortDescription, remainingSeats > 0),
       provider: { '@id': PROVIDER_ID },
     },
     {
@@ -706,7 +644,7 @@ export default async function ServiceDetailPage({
                 aria-label={whatsappText}
                 className="w-full py-3.5 px-5 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-950 font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 text-[14px] cursor-pointer"
               >
-                <WhatsAppSvg className="w-5 h-5" />
+                <WaIcon className="w-5 h-5" />
                 <span>{whatsappText}</span>
               </a>
 
@@ -894,7 +832,7 @@ function renderCardActions(
           : 'w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-900 font-bold rounded-xl transition-all text-center shadow text-[14px] flex items-center justify-center gap-1.5 cursor-pointer'
       }
     >
-      <WhatsAppSvg className={hasCta ? 'w-5 h-5' : 'w-4 h-4'} />
+      <WaIcon className={hasCta ? 'w-5 h-5' : 'w-4 h-4'} />
       {!hasCta && <span className="truncate">{whatsappText}</span>}
     </label>
   );
@@ -1159,7 +1097,7 @@ function renderSingleSection(
                       <h3 className="text-base font-medium text-zinc-100 mb-2">Select an app to open</h3>
                       <p className="text-[11px] text-zinc-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
                       <div className="flex items-center justify-center gap-8 mb-6 w-full">
-                        {WHATSAPP_NUMBERS.map((item, idx) => {
+                        {WA_LINES.map((item, idx) => {
                           const msg = encodeURIComponent(`Hello, I would like to inquire about ${resolvedTitle}${displayPrice ? ` (${displayPrice})` : ''}`);
                           return (
                             <a
@@ -1171,7 +1109,7 @@ function renderSingleSection(
                               className="flex flex-col items-center gap-2 group cursor-pointer"
                             >
                               <div className="relative w-14 h-14 bg-[#18181b] rounded-2xl flex items-center justify-center border border-zinc-800 group-hover:border-[#10b981] shadow-md">
-                                <WhatsAppSvg className="w-8 h-8 text-[#10b981]" />
+                                <WaIcon className="w-8 h-8 text-[#10b981]" />
                               </div>
                               <span className="text-xs font-medium text-zinc-300">{item.label}</span>
                             </a>
