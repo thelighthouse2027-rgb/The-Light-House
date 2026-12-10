@@ -1,204 +1,206 @@
 {
   "HomePage": {
-    "title": "The Light House Diving Center | Nurkowanie PADI & CDWS w Hurghadzie",
-    "subtitle": "Certyfikowane nurkowanie, rafa domowa, codzienne rejsy łodzią po Morzu Czerwonym i snorkeling w Long Beach Resort, Hurghada",
-    "badge": "Certyfikowane Centrum PADI #7181 & CDWS #101289",
-    "exploreBtn": "Odkryj nurkowania i wycieczki",
-    "contactBtn": "Rezerwuj przez WhatsApp"
+    "title": "The Light House",
+    "subtitle": "Nurkowanie, rejsy łodzią i snorkeling w Morzu Czerwonym w Hurghadzie",
+    "badge": "Long Beach Resort • Hurghada",
+    "exploreBtn": "Planuj i opłać",
+    "contactBtn": "Kontakt"
   },
   "Features": {
-    "heading": "Zanurz się w",
-    "headingHighlight": "Hurghadzie i Morzu Czerwonym",
-    "subtitle": "Bezpośredni dostęp do plaży i rafy domowej w Long Beach Resort, Sahl Hasheesh Road, Hurghada — pod opieką certyfikowanych instruktorów PADI.",
+    "heading": "Poznaj",
+    "headingHighlight": "The Light House",
+    "subtitle": "Bezpośredni dostęp do plaży i rafy domowej w Long Beach Resort, Sahl Hasheesh Road, Hurghada.",
     "featured": "Polecane",
     "exploreMore": "Dowiedz się więcej",
     "items": {
       "diving": {
-        "title": "Nurkowanie Rekreacyjne & Discover Scuba",
-        "desc": "Bezpieczne nurkowanie próbne Discover Scuba Diving dla początkujących oraz nurkowania z przewodnikiem dla certyfikowanych nurków w Hurghadzie."
+        "title": "Nurkowanie sprzętowe i wprowadzające",
+        "desc": "Wprowadzające Discover Scuba Diving oraz nurkowania z przewodnikiem w Morzu Czerwonym w Long Beach Resort, Hurghada."
       },
       "coral": {
-        "title": "Rafa Domowa Long Beach & Koralowce",
-        "desc": "Wejdź prosto z plaży na naszą tętniącą życiem rafę domową w Hurghadzie pełną kolorowych koralowców i ryb rafowych."
+        "title": "Rafa domowa Long Beach",
+        "desc": "Bezpośrednie wejście z plaży do kolorowych ogrodów koralowych i podwodnego życia Morza Czerwonego."
       },
       "boat": {
-        "title": "Codzienne Nurkowania z Łodzi",
-        "desc": "Codzienne rejsy łodzią z Hurghady i Sahl Hasheesh na najpiękniejsze rafy i wyspy Morza Czerwonego."
+        "title": "Codzienne nurkowania z łodzi w Morzu Czerwonym",
+        "desc": "Codzienne wyprawy łodzią z Hurghady i Sahl Hasheesh na najlepsze rafy i wyspy Morza Czerwonego."
       },
       "night": {
-        "title": "Nocne Nurkowania w Morzu Czerwonym",
-        "desc": "Odkryj nocne życie podwodne podczas nurkowań z przewodnikiem w Hurghadzie z pełną odprawą bezpieczeństwa."
+        "title": "Nurkowania nocne w Morzu Czerwonym",
+        "desc": "Nurkowania nocne z przewodnikiem w Hurghadzie ze szczegółowymi odprawami bezpieczeństwa i doświadczonymi instruktorami."
       },
       "snorkeling": {
-        "title": "Wycieczki Snorkelingowe z Przewodnikiem",
-        "desc": "Rodzinne wyprawy snorkelingowe i rejsy łodzią w krystalicznie czystych wodach Hurghady."
+        "title": "Wycieczki snorkelingowe z przewodnikiem",
+        "desc": "Rodzinne wyprawy snorkelingowe w przejrzystych wodach Hurghady i Morza Czerwonego."
       },
       "wreck": {
-        "title": "Ekspedycje Wrakowe na Morzu Czerwonym",
-        "desc": "Nurkowania na słynnych wrakach, takich jak SS Thistlegorm, Salem Express i Abu Nuhas pod opieką doświadczonych przewodników."
+        "title": "Nurkowania wrakowe w Morzu Czerwonym",
+        "desc": "Wyprawy na słynne wraki Morza Czerwonego, w tym SS Thistlegorm, Salem Express i Abu Nuhas."
       },
       "photo": {
-        "title": "Fotografia i Wideo Podwodne",
-        "desc": "Uwiecznij swoje nurkowania na rafie domowej oraz rejsy po Morzu Czerwonym dzięki profesjonalnym zdjęciom i filmom."
+        "title": "Zdjęcia i filmy podwodne",
+        "desc": "Uwiecznij swoje nurkowania, zejścia na rafę domową i rejsy po Morzu Czerwonym."
       }
     }
   },
   "ServicesSection": {
-    "title": "Usługi Nurkowe, Rejsy i Snorkeling",
-    "subtitle": "Certyfikaty PADI, codzienne pakiety nurkowe, wycieczki łodzią i morskie safari w Hurghadzie",
+    "title": "Nurkowanie, rejsy i snorkeling",
+    "subtitle": "Kursy nurkowe, pakiety dzienne, rejsy łodzią i safari morskie w Morzu Czerwonym w Hurghadzie.",
     "learnMore": "Odkryj więcej",
     "items": {
       "diving-courses": {
-        "title": "Kursy Nurkowania PADI",
-        "desc": "Szkolenia od Discover Scuba Diving i Open Water Diver aż po Advanced, Rescue, specjalizacje i Divemaster."
+        "title": "Kursy nurkowe",
+        "desc": "Discover Scuba Diving, Open Water Diver, Advanced, Rescue, specjalizacje i Divemaster."
       },
       "boat-trips": {
-        "title": "Rejsy Łodzią i Snorkeling",
-        "desc": "Całodniowe rejsy łodzią i wyprawy snorkelingowe z Long Beach Resort i Sahl Hasheesh w Hurghadzie."
+        "title": "Rejsy łodzią i snorkeling w Morzu Czerwonym",
+        "desc": "Całodniowe rejsy i wycieczki snorkelingowe z Long Beach Resort oraz Sahl Hasheesh w Hurghadzie."
       },
       "diving-trips": {
-        "title": "Codzienne Pakiety Nurkowe",
-        "desc": "Elastyczne pakiety od 1 do 10 dni łączące nurkowania z łodzi oraz nurkowania z brzegu na rafie domowej."
+        "title": "Codzienne pakiety nurkowe",
+        "desc": "Elastyczne pakiety od 1 do 10 dni łączące nurkowania z łodzi oraz wejścia z brzegu na rafę domową."
       },
       "safari": {
-        "title": "Morskie Safari Łodzią & Sporty Wodne",
-        "desc": "Całodniowe rejsy safari po Morzu Czerwonym z przystankami przy rafach, snorkelingiem i sportami wodnymi."
+        "title": "Safari łodzią i sporty wodne w Morzu Czerwonym",
+        "desc": "Całodniowe safari morskie z przystankami na rafach Morza Czerwonego, snorkelingiem i sportami wodnymi."
       }
     }
   },
   "SafariSection": {
-    "badge": "Morskie Safari Łodzią",
-    "title": "Morskie Safari na Morzu Czerwonym & Sporty Wodne",
-    "subtitle": "Całodniowe rejsy safari z Hurghady i Sahl Hasheesh łączące rafy koralowe Morza Czerwonego, snorkeling i sporty wodne.",
-    "exploreBtn": "Sprawdź Szczegóły Safari"
+    "badge": "Safari łodzią Morze Czerwone",
+    "title": "Safari łodzią i sporty wodne w Morzu Czerwonym",
+    "subtitle": "Całodniowe wyprawy safari łodzią z Hurghady i Sahl Hasheesh z rafami koralowymi, snorkelingiem i sportami wodnymi.",
+    "exploreBtn": "Szczegóły safari"
   },
   "AboutSection": {
-    "badge": "PADI #7181 & CDWS #101289",
-    "title": "O The Light House Diving Center",
-    "subtitle": "Niezależne centrum nurkowe PADI & CDWS w Long Beach Resort, Hurghada",
-    "description": "The Light House Diving Center to oficjalnie akredytowane centrum nurkowe PADI (#7181) i CDWS (#101289), zlokalizowane bezpośrednio na plaży w hotelu Long Beach Resort przy Sahl Hasheesh Road w Hurghadzie nad Morzem Czerwonym w Egipcie. Oferujemy bezpośredni dostęp do rafy domowej, codzienne nurkowania z łodzi, kursy PADI, snorkeling oraz morskie safari z wielojęzycznymi instruktorami.",
+    "badge": "Long Beach Resort • Hurghada",
+    "title": "O The Light House",
+    "subtitle": "Niezależne centrum nurkowe w Long Beach Resort, Sahl Hasheesh Road, Hurghada",
+    "description": "The Light House to niezależne centrum nurkowe akredytowane przez PADI (#7181) i CDWS (#101289) na terenie Long Beach Resort przy Sahl Hasheesh Road w Hurghadzie nad Morzem Czerwonym w Egipcie, oferujące bezpośredni dostęp do rafy domowej, codzienne nurkowania z łodzi, kursy, snorkeling i safari morskie.",
     "stats": {
-      "experience": "PADI #7181 & CDWS #101289",
-      "team": "Wielojęzyczni Instruktorzy PADI",
-      "equipment": "Bezpośredni Dostęp do Rafy i Łodzi"
+      "experience": "PADI #7181 i CDWS #101289",
+      "team": "Wielojęzyczni instruktorzy",
+      "equipment": "Bezpośrednia rafa domowa i łodzie"
     },
-    "exploreBtn": "Przeczytaj Całą Historię"
+    "exploreBtn": "Poznaj naszą historię"
   },
   "Contact": {
     "title": "Zarezerwuj lub napisz do The Light House",
-    "subtitle": "Skontaktuj się z The Light House Diving Center w Long Beach Resort, Hurghada przez WhatsApp (+20 12 89562737) lub formularz poniżej.",
-    "name": "Imię i Nazwisko *",
-    "namePlaceholder": "Wpisz swoje imię",
-    "email": "Adres E-mail *",
+    "subtitle": "Skontaktuj się z The Light House w Long Beach Resort w Hurghadzie przez WhatsApp (+20 12 89562737) lub za pomocą poniższego formularza.",
+    "name": "Imię i nazwisko *",
+    "namePlaceholder": "Wpisz swoje imię i nazwisko",
+    "email": "Adres e-mail *",
     "emailPlaceholder": "przyklad@email.com",
-    "phone": "Numer Telefonu / WhatsApp *",
+    "phone": "Numer telefonu / WhatsApp *",
     "phonePlaceholder": "+20 12 89562737",
     "country": "Kraj *",
     "countryPlaceholder": "Twój kraj",
-    "service": "Wybrana Usługa / Wycieczka *",
-    "selectService": "Wybierz kurs nurkowania, wycieczkę lub safari",
-    "safari": "Morskie Safari Łodzią",
-    "boat": "Codzienne Nurkowanie / Rejs Łodzią",
-    "city": "Kurs Nurkowania PADI",
-    "other": "Snorkeling / Wycieczka Prywatna",
-    "message": "Twoja Wiadomość / Hotel i Numer Pokoju",
-    "messagePlaceholder": "Podaj preferowane daty, nazwę hotelu/numer pokoju lub swój stopień nurkowy...",
-    "submitBtn": "Wyślij Wiadomość",
+    "service": "Wybrana usługa / wycieczka *",
+    "selectService": "Wybierz kurs nurkowy, rejs lub safari",
+    "safari": "Safari łodzią w Morzu Czerwonym",
+    "boat": "Codzienne nurkowanie / rejs łodzią",
+    "city": "Kurs nurkowy",
+    "other": "Snorkeling / wycieczka prywatna",
+    "message": "Wiadomość / hotel i numer pokoju",
+    "messagePlaceholder": "Podaj daty, nazwę hotelu/numer pokoju lub poziom certyfikacji...",
+    "submitBtn": "Wyślij wiadomość",
     "sending": "Wysyłanie...",
-    "successMessage": "Sukces! Twoja wiadomość została wysłana do The Light House Diving Center.",
+    "successMessage": "Sukces! Twoja wiadomość została wysłana do The Light House.",
     "errorMessage": "Coś poszło nie tak. Spróbuj ponownie lub napisz do nas na WhatsApp."
   },
   "AboutPage": {
-    "badge": "PADI #7181 & CDWS #101289",
+    "badge": "Long Beach Resort • Hurghada",
     "titlePart1": "O",
-    "titleHighlight": "The Light House Diving Center",
-    "subtitle": "Zlokalizowane na terenie Long Beach Resort przy Sahl Hasheesh Road w Hurghadzie centrum nurkowe The Light House Diving Center zapewnia bezpieczne, doskonale zorganizowane nurkowania, snorkeling i rejsy po Morzu Czerwonym.",
-    "heading1": "Certyfikowane Standardy, Lokalna Wiedza i Indywidualne Podejście",
-    "p1": "Jako oficjalnie zarejestrowane centrum PADI (#7181) oraz Egipskiej Izby Nurkowania i Sportów Wodnych (CDWS #101289), The Light House Diving Center działa według rygorystycznych procedur bezpieczeństwa, z regularnie serwisowanym sprzętem i dokładnym briefingiem przed każdym nurkowaniem.",
-    "p2": "Nasi wielojęzyczni instruktorzy i przewodnicy doskonale znają Hurghadę, Sahl Hasheesh, Makadi Bay oraz kultowe wraki i rafy Morza Czerwonego — wspierając zarówno osoby stawiające pierwsze kroki pod wodą, jak i doświadczonych nurków.",
-    "card1Title": "Rafa Domowa i Codzienne Łodzie",
-    "card1Desc": "Położenie bezpośrednio przy plaży w Long Beach Resort w Hurghadzie zapewnia natychmiastowy dostęp do rafy domowej oraz codzienne wypłynięcia łodzią.",
-    "card2Title": "Wielojęzyczny Zespół PADI",
-    "card2Desc": "Szkolenia i opieka po polsku, angielsku, niemiecku, francusku i arabsku w małych grupach z pełnym wsparciem instruktora.",
-    "safetyTitle": "Bezpieczeństwo CDWS & PADI na Pierwszym Miejscu",
-    "safetyDesc": "Każde nurkowanie i wycieczka odbywają się zgodnie ze standardami bezpieczeństwa PADI i CDWS przy użyciu sprawdzonego sprzętu.",
-    "discoverTitle": "Miejsca Nurkowe Hurghady i Morza Czerwonego",
-    "discoverDesc": "Odkryj barwne ogrody koralowe, żółwie morskie, delfiny, rafę domową oraz słynne wraki w okolicach Hurghady i Sahl Hasheesh.",
-    "levelTitle": "Od Początkujących po Profesjonalistów",
-    "levelDesc": "Od próbnych nurkowań Discover Scuba Diving i rodzinnego snorkelingu po specjalizacje PADI, nurkowania wrakowe i szkolenia Divemaster.",
-    "passionTitle": "Prawdziwa Gościnność nad Morzem Czerwonym",
-    "passionDesc": "Każda wyprawa w The Light House Diving Center organizowana jest z autentyczną pasją do oceanu i dbałością o komfort gości od momentu przyjazdu.",
-    "ctaBtn": "Rozpocznij Swoją Przygodę"
+    "titleHighlight": "The Light House",
+    "subtitle": "Położone na terenie Long Beach Resort przy Sahl Hasheesh Road w Hurghadzie The Light House oferuje nurkowanie sprzętowe, snorkeling i rejsy po Morzu Czerwonym.",
+    "heading1": "Akredytowane standardy i lokalna wiedza o Morzu Czerwonym",
+    "p1": "Akredytowane przez PADI (#7181) i CDWS (#101289) The Light House działa jako niezależne centrum nurkowe z przejrzystymi odprawami bezpieczeństwa, zadbanym sprzętem i profesjonalną opieką w Hurghadzie.",
+    "p2": "Nasi wielojęzyczni instruktorzy świetnie znają Hurghadę, Sahl Hasheesh, Makadi Bay oraz rafy i wraki Morza Czerwonego — wspierając zarówno początkujących, jak i certyfikowanych nurków.",
+    "card1Title": "Bezpośrednia rafa domowa i codzienne łodzie",
+    "card1Desc": "Bezpośredni dostęp do plaży w Long Beach Resort w Hurghadzie, nurkowania na rafie domowej i codzienne wypłynięcia łodzią.",
+    "card2Title": "Wielojęzyczny zespół nurkowy",
+    "card2Desc": "Szkolenia i opieka po polsku, angielsku, niemiecku, francusku i arabsku w małych grupach.",
+    "safetyTitle": "Standardy bezpieczeństwa CDWS i PADI",
+    "safetyDesc": "Każde nurkowanie i wycieczka odbywa się zgodnie z wymogami PADI i CDWS na sprawdzonym sprzęcie.",
+    "discoverTitle": "Miejsca nurkowe w Hurghadzie i Morzu Czerwonym",
+    "discoverDesc": "Ogrody koralowe, rafa domowa i słynne wraki u wybrzeży Hurghady oraz Sahl Hasheesh.",
+    "levelTitle": "Od początkujących do certyfikowanych nurków",
+    "levelDesc": "Od Discover Scuba Diving i snorkelingu po kursy specjalizacyjne, nurkowania wrakowe i Divemaster.",
+    "passionTitle": "Gościnność nad Morzem Czerwonym",
+    "passionDesc": "Zorganizowane wyjścia i osobiste wsparcie od przyjazdu po wejście do wody w Long Beach Resort w Hurghadzie.",
+    "ctaBtn": "Rozpocznij przygodę z nami"
   },
   "Location": {
     "titlePart1": "Nasza",
-    "titlePart2": "Lokalizacja i Mapa",
-    "subtitle": "Odwiedź The Light House Diving Center w Long Beach Resort, Sahl Hasheesh Road, Hurghada lub napisz bezpośrednio na +20 12 89562737.",
-    "centerName": "The Light House Diving Center — Long Beach Resort, Hurghada",
-    "officialAddress": "Oficjalny Adres",
-    "addressText": "The Light House Diving Center, Long Beach Resort, Sahl Hasheesh Rd, Hurghada, Prowincja Morza Czerwonego, Egipt",
+    "titlePart2": "lokalizacja i mapa",
+    "subtitle": "Znajdź The Light House na terenie Long Beach Resort przy Sahl Hasheesh Road w Hurghadzie lub napisz do nas na +20 12 89562737.",
+    "centerName": "The Light House — Long Beach Resort, Hurghada",
+    "officialAddress": "Oficjalny adres",
+    "addressText": "The Light House, Long Beach Resort, Sahl Hasheesh Rd, Hurghada, Red Sea Governorate, Egipt",
     "phoneTitle": "Telefon i WhatsApp",
     "connect": "Połącz się z nami",
     "directions": "Wyznacz trasę"
   },
   "Footer": {
-    "description": "The Light House Diving Center — certyfikowane centrum nurkowe PADI (#7181) & CDWS (#101289) w Long Beach Resort, Sahl Hasheesh Rd, Hurghada. Kontakt: +20 12 89562737 | www.thelighthousee.com.",
-    "quickLinksTitle": "Szybkie Linki",
-    "servicesTitle": "Nasze Usługi",
+    "description": "The Light House — Niezależne centrum nurkowe akredytowane przez PADI (#7181) i CDWS (#101289) w Long Beach Resort, Sahl Hasheesh Rd, Hurghada. +20 12 89562737 | www.thelighthousee.com.",
+    "quickLinksTitle": "Szybkie linki",
+    "servicesTitle": "Nasze usługi",
     "about": "O nas",
     "services": "Usługi",
-    "exploreAndBook": "Odkryj i Zarezerwuj",
     "media": "Media",
+    "exploreAndBook": "Odkryj i zarezerwuj",
     "contact": "Kontakt",
-    "safari": "Morskie Safari Łodzią",
-    "divingTrips": "Codzienne Nurkowania",
-    "boatTrips": "Rejsy Łodzią i Snorkeling",
-    "divingCourses": "Kursy Nurkowania PADI",
+    "safari": "Safari łodzią w Morzu Czerwonym",
+    "divingTrips": "Codzienne wyjścia nurkowe",
+    "boatTrips": "Rejsy i snorkeling",
+    "divingCourses": "Kursy nurkowe",
     "rights": "Wszelkie prawa zastrzeżone."
   },
   "Header": {
-    "home": "Strona Główna",
+    "home": "Strona główna",
     "about": "O nas",
     "services": "Usługi",
     "media": "Media",
-    "exploreAndBook": "Odkryj i Zarezerwuj",
+    "exploreAndBook": "Odkryj i zarezerwuj",
     "contact": "Kontakt"
   },
   "AIChat": {
     "buttonText": "Zapytaj przewodnika",
-    "headerTitle": "Zapytaj przewodnika Light House",
-    "online": "Dostępny",
-    "placeholder": "Zapytaj o nurkowanie, kursy lub rejsy łodzią...",
-    "selectApp": "Wybierz aplikację",
+    "headerTitle": "Przewodnik The Light House",
+    "online": "Online",
+    "placeholder": "Zapytaj o nurkowanie, kursy lub rejsy...",
+    "selectApp": "Wybierz aplikację do otwarcia",
     "settingsText": "Ustawienia",
     "cancelText": "Anuluj"
   },
   "GoogleReviews": {
-    "tag": "Zweryfikowane opinie w Mapach Google",
-    "title": "Opinie odwiedzających The Light House Diving Center",
-    "badge": "4,9★ w Mapach Google",
-    "titlePrefix": "Opinie odwiedzających dla",
+    "tag": "Zweryfikowane opinie w Google Maps",
+    "title": "Opinie odwiedzających o The Light House",
+    "badge": "4.9★ w Google Maps",
+    "titlePrefix": "Opinie odwiedzających o",
     "basedOn": "Na podstawie",
-    "reviewsCount": "Na podstawie ponad 186 zweryfikowanych opinii Google",
-    "googleBtn": "Zobacz oryginalną opinię w Google",
-    "monthAgo": "miesiąc temu",
+    "reviewsCount": "Na podstawie ponad 186 zweryfikowanych opinii w Google",
+    "reviewssuffix": "zweryfikowanych opinii",
+    "monthAgo": "1 miesiąc temu",
     "threeWeeksAgo": "3 tygodnie temu",
     "twoMonthsAgo": "2 miesiące temu",
     "recently": "Niedawno",
-    "noComment": "Doskonała opinia bez pisemnego komentarza.",
-    "guestUser": "Użytkownik Google",
+    "noComment": "Świetna ocena bez komentarza pisemnego.",
+    "guestUser": "Gość Google",
+    "googleBtn": "Zobacz oryginalną opinię w Google",
     "viewOriginal": "Zobacz oryginalną opinię w Google"
   },
   "Courses": {
-    "nitrox": "Kurs nurkowania PADI Enriched Air (Nitrox) w Hurghadzie",
-    "drysuit": "Specjalistyczny kurs nurkowania w suchym skafandrze PADI w Hurghadzie",
-    "deep": "Specjalistyczny kurs nurkowania głębokiego PADI w Hurghadzie",
-    "navigator": "Specjalistyczny kurs nawigacji podwodnej PADI w Hurghadzie",
-    "wreck": "Specjalistyczny kurs nurkowania wrakowego PADI w Hurghadzie",
-    "sidemount": "Kurs nurkowania PADI Sidemount w Hurghadzie",
-    "night": "Specjalistyczny kurs nurkowania nocnego PADI w Hurghadzie",
-    "buoyancy": "Specjalistyczny kurs doskonałej pływalności PADI w Hurghadzie",
-    "badge": "Kursy PADI #7181",
-    "sectionSubtitle": "Międzynarodowe szkolenia PADI w The Light House Diving Center, Long Beach Resort, Hurghada."
+    "nitrox": "Kurs PADI Enriched Air (Nitrox) Diver w Hurghadzie",
+    "drysuit": "Kurs specjalizacyjny PADI Dry Suit Diver w Hurghadzie",
+    "deep": "Kurs specjalizacyjny PADI Deep Diver w Hurghadzie",
+    "navigator": "Kurs specjalizacyjny PADI Underwater Navigator w Hurghadzie",
+    "wreck": "Kurs specjalizacyjny PADI Wreck Diver w Hurghadzie",
+    "sidemount": "Kurs PADI Sidemount Diver w Hurghadzie",
+    "night": "Kurs specjalizacyjny PADI Night Diver w Hurghadzie",
+    "buoyancy": "Kurs specjalizacyjny PADI Peak Performance Buoyancy w Hurghadzie",
+    "sectionTitle": "Kursy nurkowe w Hurghadzie",
+    "sectionSubtitle": "Międzynarodowe szkolenia PADI w The Light House, Long Beach Resort, Hurghada.",
+    "badge": "Kursy PADI #7181"
   }
 }
