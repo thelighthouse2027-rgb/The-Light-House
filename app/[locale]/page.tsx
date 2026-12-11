@@ -202,9 +202,10 @@ async function fetchSanitySingle(typeName: string, fields: string, params?: Reco
   }
 }
 
-function buildGraph(locale: LocaleCode, pageTitle: string, description: string) {
+function buildGraph(locale: LocaleCode, pageTitle: string, description: string, extraKeywords: string[] = []) {
   const canonicalUrl = `${SITE_URL}/${locale}`;
   const cfg = HOME_META[locale];
+  const mergedKeywords = Array.from(new Set([...extraKeywords, ...KW]));
 
   return {
     '@context': 'https://schema.org',
@@ -263,7 +264,7 @@ function buildGraph(locale: LocaleCode, pageTitle: string, description: string) 
             itemOffered: { '@type': 'Service', name, description: desc, url: `${SITE_URL}${path}` },
           })),
         },
-        knowsAbout: KW,
+        knowsAbout: mergedKeywords,
         sameAs: PROFILES,
         areaServed: ['Hurghada, Red Sea, Egypt', 'Long Beach Resort, Hurghada, Egypt', 'Sahl Hasheesh, Hurghada, Egypt', 'Makadi Bay, Hurghada, Egypt'].map((name) => ({ '@type': 'Place', name })),
       },
@@ -295,16 +296,19 @@ function buildGraph(locale: LocaleCode, pageTitle: string, description: string) 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const lang = normalizeLocale(locale);
-  const seo = await fetchSanitySingle('homeSeo', `"metaTitle": metaTitle[$lang], "metaDescription": metaDescription[$lang]`, { lang });
+  const seo = await fetchSanitySingle('homeSeo', `"metaTitle": metaTitle[$lang], "metaDescription": metaDescription[$lang], targetKeywords`, { lang });
   const cfg = HOME_META[lang];
   const title = seo?.metaTitle || cfg.title;
   const description = seo?.metaDescription || cfg.description;
+  const keywords = Array.isArray(seo?.targetKeywords) && seo.targetKeywords.length > 0
+    ? Array.from(new Set([...seo.targetKeywords, ...KW]))
+    : KW;
   const url = `${SITE_URL}/${lang}`;
 
   return {
     title,
     description,
-    keywords: KW,
+    keywords,
     robots: { index: true, follow: true, nocache: false, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     alternates: { canonical: url, languages: { 'x-default': `${SITE_URL}/en`, en: `${SITE_URL}/en`, de: `${SITE_URL}/de`, fr: `${SITE_URL}/fr`, pl: `${SITE_URL}/pl` } },
     openGraph: { title, description, url, siteName: 'The Light House Diving Center Hurghada', images: [{ url: `${SITE_URL}/diving.webp`, width: 1200, height: 630, alt: 'The Light House Diving Center Hurghada - Long Beach Resort' }], locale: lang, type: 'website' },
@@ -317,15 +321,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const lang = normalizeLocale(locale);
   const [bannerData, seo] = await Promise.all([
     fetchSanitySingle('promoBanner', '..., "imageUrl": image.asset->url'),
-    fetchSanitySingle('homeSeo', `"metaTitle": metaTitle[$lang], "metaDescription": metaDescription[$lang]`, { lang }),
+    fetchSanitySingle('homeSeo', `"metaTitle": metaTitle[$lang], "metaDescription": metaDescription[$lang], targetKeywords`, { lang }),
   ]);
   const cfg = HOME_META[lang];
   const schemaTitle = seo?.metaTitle || cfg.title;
   const schemaDescription = seo?.metaDescription || cfg.description;
+  const extraKeywords = Array.isArray(seo?.targetKeywords) ? seo.targetKeywords : [];
 
   return (
     <main className="w-full bg-black min-h-screen text-white">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildGraph(lang, schemaTitle, schemaDescription)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildGraph(lang, schemaTitle, schemaDescription, extraKeywords)) }} />
       <PromoPopup data={bannerData} locale={locale} />
       <div className="w-full"><PromoBanner data={bannerData} locale={locale} /></div>
       <div className="pb-10 px-2 md:px-6"><Hero /></div>
