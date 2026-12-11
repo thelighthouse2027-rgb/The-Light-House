@@ -5,6 +5,14 @@ import {
   WhatsAppMarketingInput,
 } from '@/app/components/StudioCustomInputs';
 
+const LIGHTHOUSE_WHATSAPP = '201289562737';
+const BOOKING_DESK_WHATSAPP = '201036930803';
+
+const WHATSAPP_PHONE_OPTIONS = [
+  { title: 'The Light House WhatsApp (012 89562737)', value: LIGHTHOUSE_WHATSAPP },
+  { title: 'The Light House Booking Desk (010 36930803)', value: BOOKING_DESK_WHATSAPP },
+];
+
 const createMultiLangField = (
   name: string,
   title: string,
@@ -122,7 +130,6 @@ export default {
       title: 'Base Price (EUR €)',
       type: 'number',
       group: 'pricing',
-      initialValue: 450,
       components: {
         input: PriceFxInput,
       },
@@ -163,25 +170,21 @@ export default {
               { title: 'Speedboat Barracuda (Zodiac)', value: 'Speedboat Barracuda' },
             ],
           },
-          initialValue: 'M/Y Light Star',
         },
         {
           name: 'maxCapacity',
           title: 'Max Guest Capacity (الحد الأقصى للمقاعد)',
           type: 'number',
-          initialValue: 20,
         },
         {
           name: 'bookedCapacity',
           title: 'Current Booked Guests - Pax (المقاعد المحجوزة حالياً)',
           type: 'number',
-          initialValue: 17,
         },
         {
           name: 'crewNotes',
           title: 'Divemaster & Crew Assignment (طاقم الرحلة)',
           type: 'string',
-          initialValue: 'DM Karim Zaki & Captain Hassan (Radio Ch: 16)',
         },
       ],
     },
@@ -217,13 +220,10 @@ export default {
           title: 'رقم الواتساب المستهدف',
           type: 'string',
           options: {
-            list: [
-              { title: 'الرقم الأول (01273327311)', value: '201273327311' },
-              { title: 'الرقم الثاني (01550503959)', value: '201550503959' },
-            ],
+            list: WHATSAPP_PHONE_OPTIONS,
             layout: 'radio',
           },
-          initialValue: '201273327311',
+          initialValue: LIGHTHOUSE_WHATSAPP,
         },
         {
           name: 'customMessage',
@@ -481,13 +481,10 @@ export default {
                       title: 'اختر رقم الواتساب للتواصل',
                       type: 'string',
                       options: {
-                        list: [
-                          { title: 'الرقم الأول (01273327311)', value: '201273327311' },
-                          { title: 'الرقم الثاني (01550503959)', value: '201550503959' },
-                        ],
+                        list: WHATSAPP_PHONE_OPTIONS,
                         layout: 'radio',
                       },
-                      initialValue: '201273327311',
+                      initialValue: LIGHTHOUSE_WHATSAPP,
                       hidden: ({ parent }: { parent?: any }) => !parent?.showWhatsApp,
                     },
                     {
@@ -521,13 +518,11 @@ export default {
               name: 'defaultAdultPrice',
               title: 'سعر البالغ الافتراضي (€)',
               type: 'number',
-              initialValue: 150,
             },
             {
               name: 'defaultChildPrice',
               title: 'سعر الطفل الافتراضي (€)',
               type: 'number',
-              initialValue: 150,
             },
           ],
         },
