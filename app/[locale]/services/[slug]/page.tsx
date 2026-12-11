@@ -6,6 +6,9 @@ import Script from 'next/script';
 import { PortableText } from '@portabletext/react';
 import BookingForm from '../../../components/BookingForm';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 const SITE_URL = 'https://www.thelighthousee.com';
 const DEFAULT_SERVICE_IMAGE = `${SITE_URL}/diving.webp`;
 const BRAND_NAME = 'The Light House';
@@ -14,6 +17,8 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 const MAPS_URL = 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7';
 const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'pl'] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+const LIGHTHOUSE_WHATSAPP = '201289562737';
+const SECONDARY_WHATSAPP = '201036930803';
 
 const PROFILES = [
   MAPS_URL,
@@ -84,8 +89,8 @@ const KW = [
 ];
 
 const WA_LINES = [
-  { label: `${BRAND_NAME} WhatsApp`, number: '201036930803', isCloned: false },
-  { label: 'Booking Desk', number: '201550503959', isCloned: true },
+  { label: `${BRAND_NAME} WhatsApp`, number: LIGHTHOUSE_WHATSAPP, isCloned: false },
+  { label: `${BRAND_NAME} Desk`, number: SECONDARY_WHATSAPP, isCloned: false },
 ];
 
 const WA_PATH =
@@ -149,7 +154,7 @@ function makeProvider(lang: SupportedLocale) {
     url: `${SITE_URL}/${lang}`,
     logo: `${SITE_URL}/logo.png`,
     image: [DEFAULT_SERVICE_IMAGE, `${SITE_URL}/images/hero-bg.jpg`],
-    telephone: '+201289562737',
+    telephone: `+${LIGHTHOUSE_WHATSAPP}`,
     email: 'therighthouse2027@gmail.com',
     priceRange: '€€',
     paymentAccepted: 'Cash, Credit Card, Debit Card, NFC Mobile Payment',
@@ -172,8 +177,8 @@ function makeProvider(lang: SupportedLocale) {
     }],
     aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', reviewCount: '182', bestRating: '5' },
     contactPoint: [
-      { '@type': 'ContactPoint', telephone: '+201289562737', contactType: 'customer service', availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'] },
-      { '@type': 'ContactPoint', telephone: '+201036930803', contactType: 'reservations', url: 'https://wa.me/201036930803', availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'] },
+      { '@type': 'ContactPoint', telephone: `+${LIGHTHOUSE_WHATSAPP}`, contactType: 'customer service', availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'] },
+      { '@type': 'ContactPoint', telephone: `+${SECONDARY_WHATSAPP}`, contactType: 'reservations', url: `https://wa.me/${SECONDARY_WHATSAPP}`, availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'] },
     ],
     hasCredential: [
       { '@type': 'EducationalOccupationalCredential', credentialCategory: 'Diving Center Accreditation', name: 'PADI Dive Center #7181', identifier: '7181', recognizedBy: { '@type': 'Organization', name: 'PADI', url: 'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/' } },
@@ -259,7 +264,11 @@ async function getFlexiblePage(slug: string, locale: string) {
       }
     }
   }`;
-  return await client.fetch(query, { cleanSlug, currentLang });
+  return await client.fetch(
+    query,
+    { cleanSlug, currentLang },
+    { cache: 'no-store', next: { revalidate: 0 } }
+  );
 }
 
 export async function generateMetadata({
@@ -423,12 +432,13 @@ export default async function ServiceDetailPage({
     typeof pageData.basePriceEur === 'number' && pageData.basePriceEur > 0 ? pageData.basePriceEur : null;
 
   const vessel = pageData.capacityOps?.vessel;
-  const maxCap = pageData.capacityOps?.maxCapacity || 20;
+  const maxCap = pageData.capacityOps?.maxCapacity;
   const bookedCap = pageData.capacityOps?.bookedCapacity ?? 0;
-  const remainingSeats = Math.max(0, maxCap - bookedCap);
-  const utilizationPct = Math.min(100, Math.round((bookedCap / Math.max(1, maxCap)) * 100));
+  const remainingSeats = typeof maxCap === 'number' ? Math.max(0, maxCap - bookedCap) : null;
+  const utilizationPct =
+    typeof maxCap === 'number' && maxCap > 0 ? Math.min(100, Math.round((bookedCap / maxCap) * 100)) : null;
 
-  const waPhone = pageData.whatsappMarketing?.whatsappPhone || '201036930803';
+  const waPhone = pageData.whatsappMarketing?.whatsappPhone || LIGHTHOUSE_WHATSAPP;
   const waCustomMsg =
     pageData.whatsappMarketing?.customMessage ||
     `Hello ${BRAND_NAME}! I want to book ${pageName}${basePriceEur ? ` (€${basePriceEur})` : ''}${vessel ? ` on ${vessel}` : ''}. Please confirm current seat availability.`;
@@ -444,12 +454,12 @@ export default async function ServiceDetailPage({
   const notIncludedContent = pageData.notIncludedInPrice?.[currentLang] || pageData.notIncludedInPrice?.en;
   const pricingDetailsContent = pageData.pricingDetails?.[currentLang] || pageData.pricingDetails?.en;
 
-  const hasTripDashboardBar = Boolean(basePriceEur || vessel || pageData.capacityOps);
+  const hasTripDashboardBar = Boolean(basePriceEur || vessel || typeof maxCap === 'number');
   const hasPricingBreakdown = Boolean(includedContent || notIncludedContent || pricingDetailsContent);
 
   const canonicalPageUrl = `${SITE_URL}/${currentLang}/services/${safeSlug}`;
   const mainImage = pageData.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
-  const numericPrice = parsePrice(basePriceEur ?? bookingSection?.defaultAdultPrice, 50);
+  const numericPrice = parsePrice(basePriceEur ?? bookingSection?.defaultAdultPrice, 0);
   const priceValidUntil = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
   const cardsSection = pageData.sections?.find((s: any) => s._type === 'gridCardsSection');
@@ -461,7 +471,7 @@ export default async function ServiceDetailPage({
         card.cardTitle?.[currentLang] ||
         card.cardTitle?.en ||
         pageName;
-      const parsedCardPrice = parsePrice(card.linkedPrice ?? card.servicePrice ?? card.priceText, numericPrice);
+      const parsedCardPrice = parsePrice(card.linkedPrice ?? card.servicePrice ?? basePriceEur ?? card.priceText, numericPrice);
       const cardUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '');
       const cardImg = card.cardImageUrl || mainImage;
       const fullCardUrl = `${SITE_URL}${cardUrl}`;
@@ -504,7 +514,7 @@ export default async function ServiceDetailPage({
       image: [mainImage],
       url: canonicalPageUrl,
       inLanguage: currentLang,
-      offers: makeOffer(numericPrice, priceValidUntil, canonicalPageUrl, pageName, plainShortDescription, remainingSeats > 0),
+      offers: makeOffer(numericPrice, priceValidUntil, canonicalPageUrl, pageName, plainShortDescription, remainingSeats === null || remainingSeats > 0),
       provider: { '@id': PROVIDER_ID },
     },
     {
@@ -602,38 +612,42 @@ export default async function ServiceDetailPage({
                   </span>
                 )}
 
-                {remainingSeats <= 0 ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-950 text-amber-300 border border-amber-700 px-3 py-1 rounded-full">
-                    <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span>Fully Booked</span>
-                  </span>
-                ) : remainingSeats <= 4 ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-950 text-amber-300 border border-amber-700 px-3 py-1 rounded-full">
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span>Limited Seats ({remainingSeats} Left!)</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-1 rounded-full">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>Available ({remainingSeats} Seats Open)</span>
-                  </span>
+                {remainingSeats !== null && (
+                  remainingSeats <= 0 ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-950 text-amber-300 border border-amber-700 px-3 py-1 rounded-full">
+                      <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+                      <span>Fully Booked</span>
+                    </span>
+                  ) : remainingSeats <= 4 ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-950 text-amber-300 border border-amber-700 px-3 py-1 rounded-full">
+                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                      <span>Limited Seats ({remainingSeats} Left!)</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-1 rounded-full">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                      <span>Available ({remainingSeats} Seats Open)</span>
+                    </span>
+                  )
                 )}
               </div>
 
-              <div className="w-full space-y-1.5 mt-1">
-                <div className="flex justify-between text-xs text-zinc-400">
-                  <span>Boat Capacity Utilization</span>
-                  <span className="font-mono text-white font-semibold">
-                    {bookedCap} / {maxCap} Booked ({utilizationPct}%)
-                  </span>
+              {typeof maxCap === 'number' && maxCap > 0 && utilizationPct !== null && (
+                <div className="w-full space-y-1.5 mt-1">
+                  <div className="flex justify-between text-xs text-zinc-400">
+                    <span>Boat Capacity Utilization</span>
+                    <span className="font-mono text-white font-semibold">
+                      {bookedCap} / {maxCap} Booked ({utilizationPct}%)
+                    </span>
+                  </div>
+                  <div className="w-full h-2 bg-[#0b1120] rounded-full overflow-hidden border border-[#1e293b]">
+                    <div
+                      className={`h-full transition-all duration-500 ${remainingSeats !== null && remainingSeats <= 4 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                      style={{ width: `${utilizationPct}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full h-2 bg-[#0b1120] rounded-full overflow-hidden border border-[#1e293b]">
-                  <div
-                    className={`h-full transition-all duration-500 ${remainingSeats <= 4 ? 'bg-amber-500' : 'bg-emerald-500'}`}
-                    style={{ width: `${utilizationPct}%` }}
-                  />
-                </div>
-              </div>
+              )}
             </div>
 
             <div className="flex flex-col gap-3">
@@ -666,15 +680,15 @@ export default async function ServiceDetailPage({
         <div className="space-y-16">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start relative">
             <div className="lg:col-span-2 space-y-16">
-              {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText)}
+              {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
               {hasPricingBreakdown &&
                 renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
             </div>
 
             <div className="lg:col-span-1 lg:sticky lg:top-28">
               <BookingForm
-                adultPrice={bookingSection.defaultAdultPrice || basePriceEur || 150}
-                childPrice={bookingSection.defaultChildPrice || basePriceEur || 150}
+                adultPrice={bookingSection.defaultAdultPrice ?? basePriceEur ?? 0}
+                childPrice={bookingSection.defaultChildPrice ?? basePriceEur ?? 0}
                 locale={currentLang}
                 serviceName={pageName}
                 formTitle={formTitleText}
@@ -683,15 +697,15 @@ export default async function ServiceDetailPage({
           </div>
 
           {internalLinksSection &&
-            renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText)}
+            renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
         </div>
       ) : (
         <div className="max-w-6xl mx-auto space-y-16">
-          {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText)}
+          {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
           {hasPricingBreakdown &&
             renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
           {internalLinksSection &&
-            renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText)}
+            renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
         </div>
       )}
 
@@ -805,10 +819,11 @@ function renderSections(
   formatUrl: Function,
   pageName: string,
   aiGuideText: string,
-  whatsappText: string
+  whatsappText: string,
+  basePriceEur: number | null
 ) {
   return sections.map((section: any, index: number) =>
-    renderSingleSection(section, currentLang, formatUrl, slug, index, pageName, aiGuideText, whatsappText)
+    renderSingleSection(section, currentLang, formatUrl, slug, index, pageName, aiGuideText, whatsappText, basePriceEur)
   );
 }
 
@@ -882,7 +897,8 @@ function renderSingleSection(
   index: number,
   pageName: string,
   aiGuideText: string,
-  whatsappText: string
+  whatsappText: string,
+  basePriceEur: number | null
 ) {
   if (section._type === 'splitSection') {
     const isImageLeft = section.layoutDirection === 'imageLeft';
@@ -1018,7 +1034,13 @@ function renderSingleSection(
             const cardBtnText = card.cardCtaText?.[currentLang] || card.cardCtaText?.en || 'View Packages';
             const cardBtnUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '#');
             const cardDescContent = card.cardDesc?.[currentLang] || card.cardDesc?.en;
-            const displayPrice = card.linkedPrice ? `€${card.linkedPrice}` : card.priceText || (card.servicePrice ? `€${card.servicePrice}` : null);
+            const displayPrice = card.linkedPrice
+              ? `€${card.linkedPrice}`
+              : card.servicePrice
+              ? `€${card.servicePrice}`
+              : basePriceEur
+              ? `€${basePriceEur}`
+              : card.priceText || null;
             const hasCta = !!cardBtnText;
             const showAi = card.showAiGuide !== false;
             const showWa = card.showWhatsApp !== false;
