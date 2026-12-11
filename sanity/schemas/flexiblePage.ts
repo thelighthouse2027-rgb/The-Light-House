@@ -13,6 +13,21 @@ const WHATSAPP_PHONE_OPTIONS = [
   { title: 'The Light House Booking Desk (010 36930803)', value: BOOKING_DESK_WHATSAPP },
 ];
 
+const LANGUAGES = [
+  { code: 'en', title: 'EN' },
+  { code: 'de', title: 'DE' },
+  { code: 'fr', title: 'FR' },
+  { code: 'pl', title: 'PL' },
+];
+
+const createLangFields = (asTextarea: boolean = false, rows: number = 3) =>
+  LANGUAGES.map((lang) => ({
+    name: lang.code,
+    title: lang.title,
+    type: asTextarea ? 'text' : 'string',
+    ...(asTextarea ? { rows } : {}),
+  }));
+
 const createMultiLangField = (
   name: string,
   title: string,
@@ -26,9 +41,9 @@ const createMultiLangField = (
   components: {
     input: AutoTranslateInput,
   },
-  fields: ['en', 'de', 'fr', 'pl'].map((langCode) => ({
-    name: langCode,
-    title: langCode.toUpperCase(),
+  fields: LANGUAGES.map((lang) => ({
+    name: lang.code,
+    title: lang.title,
     type: isArray ? 'array' : 'string',
     ...(isArray
       ? {
@@ -73,7 +88,7 @@ export default {
     { name: 'capacity', title: 'Capacity & Ops' },
     { name: 'action', title: 'WhatsApp & Marketing' },
     { name: 'media', title: 'Media' },
-    { name: 'seo', title: 'SEO Settings' },
+    { name: 'seo', title: 'SEO & GEO Settings' },
   ],
 
   fields: [
@@ -99,13 +114,14 @@ export default {
           { title: '🎓 كورسات وتخصصات الغوص (Courses & Specialties)', value: 'courses' },
           { title: '🤿 غوص يومي وسنوركلينج (Daily Diving & Snorkel)', value: 'daily' },
           { title: '🛥️ رحلات القوارب والسفاري (Boat Trips & Safaris)', value: 'trips' },
+          { title: '✍️ مقالات وأدلة الغوص (Dive Guides & Articles)', value: 'articles' },
         ],
         layout: 'radio',
       },
       initialValue: 'general',
     },
     {
-      ...createMultiLangField('pageTitle', 'Trip / Page Title باللغات الأربع (AutoTranslate Pro)', false, 'main'),
+      ...createMultiLangField('pageTitle', 'Trip / Page / Article Title باللغات الأربع (AutoTranslate Pro)', false, 'main'),
     },
     {
       name: 'slug',
@@ -119,7 +135,7 @@ export default {
     },
     {
       // تم تفعيل isArray: true ليدعم التنسيق الكامل + الترجمة التلقائية
-      ...createMultiLangField('shortDescription', 'Trip Summary / Description (يدعم التنسيق + الترجمة التلقائية)', true, 'main'),
+      ...createMultiLangField('shortDescription', 'Trip / Article Summary & Description (يدعم التنسيق + الترجمة التلقائية)', true, 'main'),
     },
 
     // ==========================================
@@ -578,7 +594,7 @@ export default {
     },
 
     // ==========================================
-    // TAB 7: SEO Settings
+    // TAB 7: SEO & GEO Settings
     // ==========================================
     {
       name: 'seo',
@@ -588,6 +604,85 @@ export default {
       fields: [
         createMultiLangField('metaTitle', 'عنوان الصفحة لمحركات البحث (Meta Title)'),
         createMultiLangField('metaDescription', 'وصف الصفحة لمحركات البحث (Meta Description)'),
+      ],
+    },
+    {
+      name: 'targetKeywords',
+      title: 'Target SEO & GEO Keywords (الكلمات المفتاحية المستهدفة)',
+      type: 'array',
+      of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+      group: 'seo',
+      description: 'أضف الكلمات المفتاحية للرحلة أو الكورس أو المقال (مثال: scuba diving hurghada, padi course hurghada)',
+    },
+    {
+      name: 'geoFacts',
+      title: 'GEO Quick Facts (حقائق منظمة للذكاء الاصطناعي ومحركات البحث)',
+      type: 'object',
+      group: 'seo',
+      fields: [
+        {
+          name: 'duration',
+          title: 'Duration / Schedule (المدة)',
+          type: 'string',
+        },
+        {
+          name: 'divesCount',
+          title: 'Dives Count (عدد الغطسات - إن وجد)',
+          type: 'string',
+        },
+        {
+          name: 'skillLevel',
+          title: 'Skill Level / Audience (المستوى المناسب)',
+          type: 'string',
+          options: {
+            list: [
+              { title: 'All Levels / Beginners Welcome', value: 'all-levels' },
+              { title: 'No Experience Required', value: 'beginner' },
+              { title: 'Certified Divers Only', value: 'certified' },
+              { title: 'Snorkelers & Non-Divers', value: 'snorkelers' },
+            ],
+          },
+        },
+        {
+          name: 'departurePoint',
+          title: 'Departure / Location (نقطة الانطلاق)',
+          type: 'string',
+          initialValue: 'Long Beach Resort, Hurghada, Red Sea',
+        },
+      ],
+    },
+    {
+      name: 'faqs',
+      title: 'Frequently Asked Questions (الأسئلة الشائعة للـ SEO والـ GEO)',
+      type: 'array',
+      group: 'seo',
+      of: [
+        {
+          type: 'object',
+          name: 'faqItem',
+          title: 'FAQ Item',
+          fields: [
+            {
+              name: 'question',
+              title: 'Question (EN / DE / FR / PL)',
+              type: 'object',
+              fields: createLangFields(false),
+            },
+            {
+              name: 'answer',
+              title: 'Answer (EN / DE / FR / PL)',
+              type: 'object',
+              fields: createLangFields(true, 3),
+            },
+          ],
+          preview: {
+            select: {
+              title: 'question.en',
+              subtitle: 'answer.en',
+            },
+          },
+        },
       ],
     },
   ],
