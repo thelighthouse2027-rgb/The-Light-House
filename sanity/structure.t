@@ -4,7 +4,7 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title('Content')
     .items([
-      // 1. قسم Diving & Boat Trips المتفرع إلى 3 أقسام فرعية
+      // 1. قسم Diving & Boat Trips المتفرع حسب التصنيف
       S.listItem()
         .title('⚓ Diving & Boat Trips')
         .child(
@@ -32,22 +32,29 @@ export const structure: StructureResolver = (S) =>
                     .title('Boat Trips & Safaris')
                     .filter('_type == "flexiblePage" && pageCategory == "trips"')
                 ),
+              S.listItem()
+                .title('📄 General & Uncategorized')
+                .child(
+                  S.documentList()
+                    .title('General & Uncategorized')
+                    .filter('_type == "flexiblePage" && (pageCategory == "general" || !defined(pageCategory))')
+                ),
             ])
         ),
 
       S.divider(),
 
-      // 2. قسم Promo Banner (إذا كان موجوداً في schemas لديك)
-      ...S.documentTypeListItems().filter(
-        (item) => item.getId() !== 'flexiblePage'
-      ),
-
-      S.divider(),
-
-      // 3. قسم Flexible Pages لعرض كافة الصفحات المرنة
+      // 2. كافة الصفحات المرنة
       S.listItem()
-        .title('📄 Flexible Pages (All Pages)')
+        .title('📚 Flexible Pages (All Pages)')
         .child(
           S.documentTypeList('flexiblePage').title('All Flexible Pages')
         ),
+
+      S.divider(),
+
+      // 3. باقي أنواع المستندات (Promo Banner, Reviews, Home SEO, إلخ)
+      ...S.documentTypeListItems().filter(
+        (item) => item.getId() !== 'flexiblePage'
+      ),
     ]);
