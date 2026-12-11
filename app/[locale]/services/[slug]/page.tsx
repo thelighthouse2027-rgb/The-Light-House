@@ -209,6 +209,12 @@ async function getFlexiblePage(slug: string, locale: string) {
     "mainCoverImageUrl": mainCoverImage.asset->url,
     "metaTitle": seo.metaTitle[$currentLang],
     "metaDescription": seo.metaDescription[$currentLang],
+    targetKeywords,
+    geoFacts,
+    "faqs": faqs[]{
+      "question": coalesce(question[$currentLang], question.en),
+      "answer": coalesce(answer[$currentLang], answer.en)
+    },
     sections[]{
       _type,
       badge,
@@ -293,11 +299,15 @@ export async function generateMetadata({
     `Diving in Hurghada — Explore ${fallbackTitle} with ${BRAND_NAME} (The Lighthouse / Hurghada lighthouse / lighthouse diving / The Lighthouse Center) at Long Beach Resort, Sahl Hasheesh Road, Hurghada (PADI #7181 & CDWS #101289).`;
   const ogImage = pageData?.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
   const isIndexable = Boolean(pageData);
+  const resolvedKeywords =
+    Array.isArray(pageData?.targetKeywords) && pageData.targetKeywords.length > 0
+      ? pageData.targetKeywords
+      : KW;
 
   return {
     title: pageData?.metaTitle || `${fallbackTitle} | ${BRAND_NAME}, Hurghada Lighthouse & Dive Center Lighthouse`,
     description: metaDescription,
-    keywords: KW,
+    keywords: resolvedKeywords,
     robots: {
       index: isIndexable,
       follow: true,
@@ -327,7 +337,7 @@ export async function generateMetadata({
       siteName: `${BRAND_NAME} Diving Center Hurghada`,
       images: [{ url: ogImage, width: 1200, height: 630, alt: `${fallbackTitle} - ${BRAND_NAME} Hurghada` }],
       locale: currentLang,
-      type: 'website',
+      type: pageData?.pageCategory === 'articles' ? 'article' : 'website',
     },
     twitter: {
       card: 'summary_large_image',
@@ -457,6 +467,10 @@ export default async function ServiceDetailPage({
   const hasTripDashboardBar = Boolean(basePriceEur || vessel || typeof maxCap === 'number');
   const hasPricingBreakdown = Boolean(includedContent || notIncludedContent || pricingDetailsContent);
 
+  const validFaqs = Array.isArray(pageData.faqs)
+    ? pageData.faqs.filter((item: any) => item?.question && item?.answer)
+    : [];
+
   const canonicalPageUrl = `${SITE_URL}/${currentLang}/services/${safeSlug}`;
   const mainImage = pageData.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
   const numericPrice = parsePrice(basePriceEur ?? bookingSection?.defaultAdultPrice, 0);
@@ -495,6 +509,43 @@ export default async function ServiceDetailPage({
       };
     }) || [];
 
+  const isArticlePage = pageData.pageCategory === 'articles';
+  const primaryEntity = isArticlePage
+    ? {
+        '@type': 'Article',
+        '@id': `${canonicalPageUrl}#article`,
+        headline: pageName,
+        description: plainShortDescription,
+        image: [mainImage],
+        url: canonicalPageUrl,
+        inLanguage: currentLang,
+        author: { '@id': PROVIDER_ID },
+        publisher: { '@id': PROVIDER_ID },
+        ...(Array.isArray(pageData.targetKeywords) && pageData.targetKeywords.length > 0
+          ? { keywords: pageData.targetKeywords.join(', ') }
+          : {}),
+      }
+    : {
+        '@type': ['TouristTrip', 'Product'],
+        '@id': `${canonicalPageUrl}#service`,
+        name: pageName,
+        description: plainShortDescription,
+        image: [mainImage],
+        url: canonicalPageUrl,
+        inLanguage: currentLang,
+        ...(pageData.geoFacts?.duration ? { duration: pageData.geoFacts.duration } : {}),
+        ...(pageData.geoFacts?.departurePoint
+          ? {
+              itinerary: {
+                '@type': 'Place',
+                name: pageData.geoFacts.departurePoint,
+              },
+            }
+          : {}),
+        offers: makeOffer(numericPrice, priceValidUntil, canonicalPageUrl, pageName, plainShortDescription, remainingSeats === null || remainingSeats > 0),
+        provider: { '@id': PROVIDER_ID },
+      };
+
   const graphItems: any[] = [
     makeProvider(currentLang),
     {
@@ -506,17 +557,7 @@ export default async function ServiceDetailPage({
         { '@type': 'ListItem', position: 3, name: pageName, item: canonicalPageUrl },
       ],
     },
-    {
-      '@type': ['TouristTrip', 'Product'],
-      '@id': `${canonicalPageUrl}#service`,
-      name: pageName,
-      description: plainShortDescription,
-      image: [mainImage],
-      url: canonicalPageUrl,
-      inLanguage: currentLang,
-      offers: makeOffer(numericPrice, priceValidUntil, canonicalPageUrl, pageName, plainShortDescription, remainingSeats === null || remainingSeats > 0),
-      provider: { '@id': PROVIDER_ID },
-    },
+    primaryEntity,
     {
       '@type': 'WebPage',
       '@id': `${canonicalPageUrl}#webpage`,
@@ -525,10 +566,26 @@ export default async function ServiceDetailPage({
       description: plainShortDescription,
       inLanguage: currentLang,
       isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, url: SITE_URL, name: BRAND_NAME },
-      about: { '@id': `${canonicalPageUrl}#service` },
+      about: { '@id': primaryEntity['@id'] },
       breadcrumb: { '@id': `${canonicalPageUrl}#breadcrumb` },
     },
   ];
+
+  if (validFaqs.length > 0) {
+    graphItems.push({
+      '@type': 'FAQPage',
+      '@id': `${canonicalPageUrl}#faq`,
+      inLanguage: currentLang,
+      mainEntity: validFaqs.map((faq: any) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  }
 
   if (schemaItems.length > 0) {
     graphItems.push({
@@ -683,6 +740,7 @@ export default async function ServiceDetailPage({
               {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
               {hasPricingBreakdown &&
                 renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
+              {renderFaqSection(validFaqs)}
             </div>
 
             <div className="lg:col-span-1 lg:sticky lg:top-28">
@@ -704,6 +762,7 @@ export default async function ServiceDetailPage({
           {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
           {hasPricingBreakdown &&
             renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
+          {renderFaqSection(validFaqs)}
           {internalLinksSection &&
             renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
         </div>
@@ -723,6 +782,30 @@ export default async function ServiceDetailPage({
         `}
       </Script>
     </main>
+  );
+}
+
+function renderFaqSection(faqs: { question: string; answer: string }[]) {
+  if (!faqs || faqs.length === 0) return null;
+
+  return (
+    <section className="bg-[#0b1322] border border-[#1e293b] rounded-3xl p-6 md:p-8 shadow-xl space-y-4">
+      <h2 className="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
+      <div className="space-y-3">
+        {faqs.map((item, idx) => (
+          <details
+            key={idx}
+            className="group bg-[#0f172a] border border-white/10 rounded-2xl p-4"
+          >
+            <summary className="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-3">
+              <span>{item.question}</span>
+              <span className="text-[#38bdf8] text-sm">+</span>
+            </summary>
+            <p className="mt-2.5 text-zinc-300 text-sm leading-relaxed">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
 
