@@ -20,106 +20,18 @@ type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
-const DARK_CARD_CLASS =
+const CARD_SURFACE_CLASS =
   'bg-black border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/50';
-const LIGHT_CARD_CLASS =
-  'bg-white border border-slate-200 rounded-2xl shadow-sm transition-all duration-500 hover:border-[#0369A1]/60';
 const BTN_PRIMARY_CLASS =
-  'px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold rounded-xl transition-all duration-300 shadow-sm text-sm cursor-pointer hover:scale-[1.02]';
+  'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-extrabold rounded-xl transition-all duration-300 shadow text-sm cursor-pointer hover:scale-[1.02]';
+const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-extrabold text-start text-white';
 const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
 
-const COMPACT_BOOKING_FORM_CONTROLS =
-  'space-y-2 text-xs [&_form]:space-y-2 [&_label]:mb-0.5 [&_label]:text-[11px] [&_input]:py-1.5 [&_input]:px-2.5 [&_input]:text-xs [&_select]:py-1.5 [&_select]:px-2.5 [&_select]:text-xs [&_textarea]:py-1 [&_textarea]:px-2.5 [&_textarea]:text-xs [&_textarea]:min-h-[54px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-xs';
-
-interface PageTheme {
-  isDailyDive: boolean;
-  pageWrapper: string;
-  cardClass: string;
-  subtleCardClass: string;
-  headingClass: string;
-  bodyTextClass: string;
-  mutedTextClass: string;
-  accentTextClass: string;
-  linkAccentClass: string;
-  priceTextClass: string;
-  badgePillClass: string;
-  backLinkClass: string;
-  imageFrameClass: string;
-  dividerClass: string;
-  includedBadgeClass: string;
-  excludedBadgeClass: string;
-  aiBtnClass: string;
-  modalBoxClass: string;
-  quickFactBoxClass: string;
-  quickFactIconClass: string;
-  bookingPanelClass: string;
-}
+const SIDEBAR_FORM_CLASS =
+  'bg-black border border-sky-400/45 rounded-2xl p-3.5 shadow-xl space-y-2 text-xs text-white [&_form]:space-y-2 [&_label]:mb-0.5 [&_label]:text-[11px] [&_label]:font-extrabold [&_label]:text-slate-100 [&_span]:font-bold [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-2.5 [&_input]:text-xs [&_input]:font-bold [&_select]:py-1.5 [&_select]:px-2.5 [&_select]:text-xs [&_select]:font-bold [&_textarea]:py-1 [&_textarea]:px-2.5 [&_textarea]:text-xs [&_textarea]:min-h-[48px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-xs [&_button[type="submit"]]:font-black';
 
 type UrlFormatter = (rawUrl: string | undefined, defaultSlug: string) => string;
 type PriceResolver = (card: any) => number | null;
-
-function isDailyDivePage(slug: string, pageData: any): boolean {
-  const normalizedSlug = decodeURIComponent(slug || '').trim().toLowerCase();
-  const pageSlug = String(pageData?.slug || '').trim().toLowerCase();
-  const category = String(pageData?.pageCategory || '').trim().toLowerCase();
-  return (
-    normalizedSlug.includes('daily') ||
-    pageSlug.includes('daily') ||
-    category.includes('daily')
-  );
-}
-
-function getPageTheme(isDailyDive: boolean): PageTheme {
-  if (isDailyDive) {
-    return {
-      isDailyDive: true,
-      pageWrapper: 'min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto bg-[#F4F7FA] text-[#0F172A] relative',
-      cardClass: LIGHT_CARD_CLASS,
-      subtleCardClass: LIGHT_CARD_CLASS,
-      headingClass: 'text-[#0F172A] font-extrabold',
-      bodyTextClass: 'text-[#334155]',
-      mutedTextClass: 'text-[#475569]',
-      accentTextClass: 'text-[#0284C7] font-extrabold',
-      linkAccentClass: 'text-[#0369A1] font-bold',
-      priceTextClass: 'text-[#0284C7] font-black',
-      badgePillClass: 'bg-[#0284C7]/10 text-[#0369A1] border border-[#0284C7]/30 font-bold',
-      backLinkClass: 'text-[#334155] hover:text-[#0F172A]',
-      imageFrameClass: 'bg-white border border-slate-200 shadow-sm hover:border-[#0369A1]/60',
-      dividerClass: 'border-slate-200',
-      includedBadgeClass: 'bg-[#10B981]/15 border border-[#10B981]/40 text-[#047857] font-extrabold',
-      excludedBadgeClass: 'bg-slate-100 border border-slate-300 text-[#334155] font-bold',
-      aiBtnClass: 'bg-slate-50 hover:bg-slate-100 text-[#0369A1] border border-slate-300 font-bold',
-      modalBoxClass: 'bg-white border border-slate-200 text-[#0F172A]',
-      quickFactBoxClass: 'bg-white border border-slate-200 hover:border-[#0284C7]/50',
-      quickFactIconClass: 'bg-[#10B981]/15 border border-[#10B981]/40 text-[#047857] font-extrabold',
-      bookingPanelClass: `bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm text-[#0F172A] [&_label]:text-[#0F172A] [&_input]:bg-white [&_input]:text-[#0F172A] [&_input]:border-slate-300 [&_select]:bg-white [&_select]:text-[#0F172A] [&_select]:border-slate-300 [&_textarea]:bg-white [&_textarea]:text-[#0F172A] [&_textarea]:border-slate-300 [&_button[type="submit"]]:bg-[#0284C7] [&_button[type="submit"]]:hover:bg-[#0369A1] [&_button[type="submit"]]:text-white ${COMPACT_BOOKING_FORM_CONTROLS}`,
-    };
-  }
-
-  return {
-    isDailyDive: false,
-    pageWrapper: 'min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white bg-black relative',
-    cardClass: DARK_CARD_CLASS,
-    subtleCardClass: 'bg-black border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/35',
-    headingClass: 'text-white',
-    bodyTextClass: 'text-slate-200',
-    mutedTextClass: 'text-slate-400',
-    accentTextClass: 'text-sky-300',
-    linkAccentClass: 'text-sky-400',
-    priceTextClass: 'text-sky-300',
-    badgePillClass: 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
-    backLinkClass: 'text-slate-400 hover:text-white',
-    imageFrameClass: 'bg-black border border-white/15 shadow-2xl hover:border-sky-400/50',
-    dividerClass: 'border-white/10',
-    includedBadgeClass: 'bg-sky-500/20 border border-sky-400/40 text-sky-300',
-    excludedBadgeClass: 'bg-zinc-900 border border-white/15 text-slate-400',
-    aiBtnClass: 'bg-black hover:bg-zinc-900 text-sky-200 border border-sky-500/25',
-    modalBoxClass: 'bg-black border border-sky-500/35 text-white',
-    quickFactBoxClass: 'bg-black border border-white/15 hover:border-sky-400/45',
-    quickFactIconClass: 'bg-sky-500/15 border border-sky-400/35 text-sky-400',
-    bookingPanelClass: `bg-black border border-sky-500/30 rounded-2xl p-3.5 shadow-xl text-white ${COMPACT_BOOKING_FORM_CONTROLS}`,
-  };
-}
 
 function toTitleCase(rawTitle: string): string {
   const clean = String(rawTitle || '').trim();
@@ -542,65 +454,44 @@ export async function generateMetadata({
   };
 }
 
-function createPortableTextComponents(theme: PageTheme) {
-  return {
-    list: {
-      bullet: ({ children }: any) => (
-        <ul className={`space-y-2.5 my-3 ${theme.bodyTextClass} text-[15px] sm:text-base`}>{children}</ul>
-      ),
-      number: ({ children }: any) => (
-        <ol className={`list-decimal pl-5 space-y-2.5 my-3 ${theme.bodyTextClass} text-[15px] sm:text-base`}>{children}</ol>
-      ),
-    },
-    listItem: {
-      bullet: ({ children }: any) => (
-        <li className={`flex items-start gap-2.5 ${theme.bodyTextClass} leading-relaxed`}>
-          <span className={`${theme.isDailyDive ? 'text-[#047857]' : 'text-sky-400'} font-extrabold mt-1 shrink-0`}>
-            {theme.isDailyDive ? '✓' : '●'}
-          </span>
-          <span className="flex-1">{children}</span>
-        </li>
-      ),
-      number: ({ children }: any) => <li className="leading-relaxed">{children}</li>,
-    },
-    block: {
-      h2: ({ children }: any) => (
-        <h2 className={`text-lg sm:text-xl font-extrabold ${theme.headingClass} mt-5 mb-2`}>{children}</h2>
-      ),
-      h3: ({ children }: any) => (
-        <h3 className={`text-sm sm:text-base uppercase tracking-wider font-extrabold ${theme.accentTextClass} mt-4 mb-2`}>
+const portableTextComponents = {
+  list: {
+    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-200 text-[15px] sm:text-base">{children}</ul>,
+    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2.5 my-3 text-slate-200 text-[15px] sm:text-base">{children}</ol>,
+  },
+  listItem: {
+    bullet: ({ children }: any) => (
+      <li className="flex items-start gap-2.5 text-slate-100 leading-relaxed">
+        <span className="text-sky-400 font-extrabold mt-1 shrink-0">●</span>
+        <span className="flex-1">{children}</span>
+      </li>
+    ),
+    number: ({ children }: any) => <li className="leading-relaxed">{children}</li>,
+  },
+  block: {
+    h2: ({ children }: any) => <h2 className="text-lg sm:text-xl font-extrabold text-white mt-5 mb-2">{children}</h2>,
+    h3: ({ children }: any) => <h3 className="text-sm sm:text-base uppercase tracking-wider font-extrabold text-sky-300 mt-4 mb-2">{children}</h3>,
+    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-200 text-[15px] sm:text-base">{children}</p>,
+  },
+  marks: {
+    link: ({ value, children }: any) => {
+      const href = value?.href || '#';
+      const linkTitle = typeof children === 'string' ? children : 'External Link';
+      return (
+        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-400 hover:underline font-bold">
           {children}
-        </h3>
-      ),
-      normal: ({ children }: any) => (
-        <p className={`mb-2.5 leading-relaxed ${theme.bodyTextClass} text-[15px] sm:text-base`}>{children}</p>
-      ),
+        </Link>
+      );
     },
-    marks: {
-      link: ({ value, children }: any) => {
-        const href = value?.href || '#';
-        const linkTitle = typeof children === 'string' ? children : 'External Link';
-        return (
-          <Link
-            href={href}
-            title={linkTitle}
-            aria-label={linkTitle}
-            className={`${theme.linkAccentClass} underline`}
-          >
-            {children}
-          </Link>
-        );
-      },
-    },
-  };
-}
+  },
+};
 
-function RichOrPlainText({ content, theme }: { content: any; theme: PageTheme }) {
+function RichOrPlainText({ content }: { content: any }) {
   if (!content) return null;
   if (Array.isArray(content)) {
-    return <PortableText value={content} components={createPortableTextComponents(theme)} />;
+    return <PortableText value={content} components={portableTextComponents} />;
   }
-  return <p className={`m-0 text-[15px] sm:text-base leading-relaxed ${theme.bodyTextClass}`}>{String(content)}</p>;
+  return <p className="m-0 text-[15px] sm:text-base leading-relaxed">{String(content)}</p>;
 }
 
 function MediaFrame({
@@ -839,7 +730,6 @@ export default async function ServiceDetailPage({
   }
 
   const { currentLang, pageName, canonicalUrl: canonicalPageUrl } = buildRouteInfo(locale, slug, pageData);
-  const theme = getPageTheme(isDailyDivePage(slug, pageData));
   const mainImage = pageData.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
   const displayHeading = formatCleanDisplayTitle(pageName);
   const backText = getBackText(locale);
@@ -941,7 +831,7 @@ export default async function ServiceDetailPage({
   const mainColClass = bookingSection && !useWideCardsLayout ? 'lg:col-span-8' : 'w-full';
 
   return (
-    <main className={theme.pageWrapper}>
+    <main className="min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white bg-black relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphItems }) }}
@@ -952,7 +842,7 @@ export default async function ServiceDetailPage({
           href={`/${currentLang}`}
           title={backText}
           aria-label={backText}
-          className={`inline-flex items-center gap-2 ${theme.backLinkClass} transition-colors text-xs sm:text-sm font-bold`}
+          className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-xs sm:text-sm font-bold"
         >
           <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 19l-7-7 7-7" />
@@ -962,23 +852,23 @@ export default async function ServiceDetailPage({
       </div>
 
       <header className="mb-6 text-center space-y-2.5 max-w-4xl mx-auto">
-        <h1 className={`text-3xl sm:text-5xl font-extrabold ${theme.headingClass} leading-tight tracking-tight`}>
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
           {displayHeading}
         </h1>
 
-        <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm ${theme.bodyTextClass}`}>
-          <span className={`inline-flex items-center gap-1 font-extrabold ${theme.headingClass}`}>
-            <span className={theme.accentTextClass}>★ 4.9</span>
-            <span className={`${theme.mutedTextClass} font-bold`}>(182)</span>
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-300">
+          <span className="inline-flex items-center gap-1 font-extrabold text-white">
+            <span className="text-sky-400">★ 4.9</span>
+            <span className="text-slate-400 font-bold">(182)</span>
           </span>
-          <span className={theme.mutedTextClass}>•</span>
-          <span className={`${theme.accentTextClass} font-extrabold`}>PADI #7181</span>
-          <span className={theme.mutedTextClass}>•</span>
+          <span className="text-slate-600">•</span>
+          <span className="text-sky-300 font-extrabold">PADI #7181</span>
+          <span className="text-slate-600">•</span>
           <span className="font-bold">Long Beach, Hurghada</span>
         </div>
       </header>
 
-      <div className={`group mb-8 rounded-3xl overflow-hidden transition-all duration-500 ${theme.imageFrameClass}`}>
+      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl transition-all duration-500 hover:border-sky-400/50">
         <MediaFrame
           imageUrl={pageData.mainCoverImageUrl}
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
@@ -993,52 +883,42 @@ export default async function ServiceDetailPage({
         <div className={`${mainColClass} space-y-8`}>
           {mainSections.length > 0 && (
             <div className="space-y-8">
-              {renderSections(
-                mainSections,
-                currentLang,
-                formatUrl,
-                pageName,
-                aiGuideText,
-                whatsappText,
-                basePriceEur,
-                resolveCardLivePrice,
-                theme
-              )}
+              {renderSections(mainSections, currentLang, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
             </div>
           )}
 
           {hasPricingBreakdown &&
-            renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang, theme)}
+            renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
 
-          {renderFaqSection(validFaqs, theme)}
+          {renderFaqSection(validFaqs)}
 
           <div className="space-y-6 pt-2">
             {shortDescContent && (
-              <section className={`${theme.cardClass} p-6 sm:p-7 space-y-3`}>
-                <h2 className={`text-lg sm:text-xl font-extrabold ${theme.accentTextClass}`}>Overview</h2>
-                <div className={`${theme.bodyTextClass} text-[15px] sm:text-base leading-relaxed`}>
-                  <RichOrPlainText content={shortDescContent} theme={theme} />
+              <section className={`${CARD_SURFACE_CLASS} p-6 sm:p-7 space-y-3`}>
+                <h2 className="text-lg sm:text-xl font-extrabold text-sky-300">Overview</h2>
+                <div className="text-slate-200 text-[15px] sm:text-base leading-relaxed">
+                  <RichOrPlainText content={shortDescContent} />
                 </div>
               </section>
             )}
 
-            <section className={`${theme.cardClass} p-6 sm:p-7 space-y-3`}>
-              <h2 className={`text-lg sm:text-xl font-extrabold ${theme.accentTextClass}`}>Highlights</h2>
-              <p className={`${theme.bodyTextClass} text-[15px] sm:text-base leading-relaxed`}>
+            <section className={`${CARD_SURFACE_CLASS} p-6 sm:p-7 space-y-3`}>
+              <h2 className="text-lg sm:text-xl font-extrabold text-sky-300">Highlights</h2>
+              <p className="text-slate-200 text-[15px] sm:text-base leading-relaxed">
                 Guided Red Sea sessions with {BRAND_NAME} at Long Beach Resort, Hurghada under PADI (#7181) and CDWS (#101289) safety standards, featuring small-group guidance, well-maintained equipment, and direct resort beach &amp; boat access.
               </p>
             </section>
 
             {hasQuickFacts && (
-              <section className={`${theme.cardClass} p-6 sm:p-7 space-y-4`}>
-                <h2 className={`text-lg sm:text-xl font-extrabold ${theme.headingClass}`}>About this activity</h2>
+              <section className={`${CARD_SURFACE_CLASS} p-6 sm:p-7 space-y-4`}>
+                <h2 className="text-lg sm:text-xl font-extrabold text-white">About this activity</h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {durationFact && <QuickFactItem title="Duration & Boat Schedule" value={String(durationFact)} theme={theme} />}
-                  {divesCountFact && <QuickFactItem title="Guided Dives" value={String(divesCountFact)} theme={theme} />}
-                  {skillLevelFact && <QuickFactItem title="Certification Level" value={skillLevelFact} theme={theme} />}
-                  {departureFact && <QuickFactItem title="Pickup & Departure" value={String(departureFact)} theme={theme} />}
-                  {vessel && <QuickFactItem title="Dive Boat" value={vessel} theme={theme} />}
+                  {durationFact && <QuickFactItem title="Duration & Boat Schedule" value={String(durationFact)} />}
+                  {divesCountFact && <QuickFactItem title="Guided Dives" value={String(divesCountFact)} />}
+                  {skillLevelFact && <QuickFactItem title="Certification Level" value={skillLevelFact} />}
+                  {departureFact && <QuickFactItem title="Pickup & Departure" value={String(departureFact)} />}
+                  {vessel && <QuickFactItem title="Dive Boat" value={vessel} />}
                   {remainingSeats !== null && (
                     <QuickFactItem
                       title="Availability"
@@ -1047,7 +927,6 @@ export default async function ServiceDetailPage({
                           ? 'Fully Booked'
                           : `${remainingSeats} seats open${typeof maxCap === 'number' && utilizationPct !== null ? ` (${bookedCap}/${maxCap})` : ''}`
                       }
-                      theme={theme}
                     />
                   )}
                 </div>
@@ -1058,16 +937,19 @@ export default async function ServiceDetailPage({
 
         {bookingSection && !useWideCardsLayout && (
           <aside id="booking" className="lg:col-span-4 lg:sticky lg:top-20 scroll-mt-20">
-            <div className={theme.bookingPanelClass}>
+            <div className={SIDEBAR_FORM_CLASS}>
               {basePriceEur && (
-                <div className={`flex items-baseline justify-between border-b ${theme.dividerClass} pb-2`}>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className={`text-xl font-black ${theme.priceTextClass}`}>
-                      €{basePriceEur}
-                    </span>
-                    <span className={`text-[11px] font-bold ${theme.bodyTextClass}`}>per person</span>
+                <div className="flex items-center justify-between bg-sky-950/80 border border-sky-400/50 rounded-xl px-3.5 py-2.5 shadow-sm">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-wider font-black text-sky-300">
+                      Price &amp; Total
+                    </div>
+                    <div className="flex items-baseline gap-1.5 mt-0.5">
+                      <span className="text-2xl font-black text-white">€{basePriceEur}</span>
+                      <span className="text-xs font-extrabold text-sky-200">/ person</span>
+                    </div>
                   </div>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${theme.badgePillClass}`}>
+                  <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-sky-500/25 text-white border border-sky-400/50">
                     Direct Rate
                   </span>
                 </div>
@@ -1087,18 +969,7 @@ export default async function ServiceDetailPage({
 
       {internalLinksSection && (
         <div className="mt-12">
-          {renderSingleSection(
-            internalLinksSection,
-            currentLang,
-            formatUrl,
-            0,
-            pageName,
-            aiGuideText,
-            whatsappText,
-            basePriceEur,
-            resolveCardLivePrice,
-            theme
-          )}
+          {renderSingleSection(internalLinksSection, currentLang, formatUrl, 0, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
         </div>
       )}
 
@@ -1119,34 +990,34 @@ export default async function ServiceDetailPage({
   );
 }
 
-function QuickFactItem({ title, value, theme }: { title: string; value: string; theme: PageTheme }) {
+function QuickFactItem({ title, value }: { title: string; value: string }) {
   return (
-    <div className={`flex items-start gap-3.5 p-3.5 rounded-xl transition-colors ${theme.quickFactBoxClass}`}>
-      <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs ${theme.quickFactIconClass}`}>
-        {theme.isDailyDive ? '✓' : '●'}
+    <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-black border border-white/15 transition-colors hover:border-sky-400/45">
+      <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-400 shrink-0 text-xs font-extrabold">
+        ●
       </div>
       <div>
-        <div className={`${theme.headingClass} text-sm sm:text-[15px]`}>{title}</div>
-        <div className={`${theme.bodyTextClass} text-xs sm:text-sm mt-0.5 font-medium`}>{value}</div>
+        <div className="font-extrabold text-white text-sm sm:text-[15px]">{title}</div>
+        <div className="text-slate-300 text-xs sm:text-sm mt-0.5 font-medium">{value}</div>
       </div>
     </div>
   );
 }
 
-function renderFaqSection(faqs: { question: string; answer: string }[], theme: PageTheme) {
+function renderFaqSection(faqs: { question: string; answer: string }[]) {
   if (!faqs || faqs.length === 0) return null;
 
   return (
     <section className="pt-2 space-y-3">
-      <h2 className={`text-xl sm:text-2xl font-extrabold ${theme.headingClass}`}>Frequently Asked Questions</h2>
+      <h2 className="text-xl sm:text-2xl font-extrabold text-white">Frequently Asked Questions</h2>
       <div className="space-y-2.5">
         {faqs.map((item) => (
-          <details key={item.question} className={`group ${theme.cardClass} rounded-xl p-4`}>
-            <summary className={`cursor-pointer list-none flex items-center justify-between gap-3 text-[15px] sm:text-base ${theme.headingClass}`}>
+          <details key={item.question} className={`group ${CARD_SURFACE_CLASS} rounded-xl p-4`}>
+            <summary className="font-extrabold text-white cursor-pointer list-none flex items-center justify-between gap-3 text-[15px] sm:text-base">
               <span>{item.question}</span>
-              <span className={`${theme.accentTextClass} text-base transition-transform duration-300 group-open:rotate-45`}>+</span>
+              <span className="text-sky-400 text-base transition-transform duration-300 group-open:rotate-45">+</span>
             </summary>
-            <p className={`mt-2.5 ${theme.bodyTextClass} text-sm sm:text-[15px] leading-relaxed`}>{item.answer}</p>
+            <p className="mt-2.5 text-slate-300 text-sm sm:text-[15px] leading-relaxed">{item.answer}</p>
           </details>
         ))}
       </div>
@@ -1173,32 +1044,24 @@ function extractItems(content: any): string[] {
   return [];
 }
 
-function renderPricingBreakdown(
-  includedContent: any,
-  notIncludedContent: any,
-  pricingDetailsContent: any,
-  locale: string,
-  theme: PageTheme
-) {
+function renderPricingBreakdown(includedContent: any, notIncludedContent: any, pricingDetailsContent: any, locale: string) {
   const incTitle = locale === 'de' ? 'Inbegriffen' : locale === 'fr' ? 'Inclus' : locale === 'pl' ? 'W cenie' : 'Included in Price';
-  const notIncTitle = locale === 'de' ? 'Nicht inbegriffen' : locale === 'fr' ? 'Non inclus' : locale === 'pl' ? 'Nie zawarte' : 'Not Included / Extras';
+  const excludedTitle = 'Excluded';
   const detailsTitle = locale === 'de' ? 'Wichtige Informationen' : locale === 'fr' ? 'Informations importantes' : locale === 'pl' ? 'Ważne informacje' : 'Important Information';
 
   const includedItems = extractItems(includedContent);
   const notIncludedItems = extractItems(notIncludedContent);
 
   return (
-    <div className={`space-y-6 border-t ${theme.dividerClass} pt-6`}>
+    <div className="space-y-6 border-t border-white/10 pt-6">
       {includedItems.length > 0 && (
-        <div className={`${theme.cardClass} p-5 sm:p-6 space-y-3`}>
-          <h3 className={`text-base sm:text-lg font-extrabold ${theme.isDailyDive ? 'text-[#047857]' : theme.accentTextClass}`}>
-            {incTitle}
-          </h3>
+        <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-3`}>
+          <h3 className="text-base sm:text-lg font-extrabold text-sky-300">{incTitle}</h3>
           <div className="space-y-2.5">
             {includedItems.map((item) => (
-              <div key={item} className={`flex items-start gap-3 ${theme.bodyTextClass} text-[15px] sm:text-base leading-relaxed`}>
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] mt-1 shrink-0 ${theme.includedBadgeClass}`}>
-                  {theme.isDailyDive ? '✓' : '●'}
+              <div key={item} className="flex items-start gap-3 text-slate-100 text-[15px] sm:text-base leading-relaxed">
+                <span className="w-5 h-5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-extrabold mt-1 shrink-0">
+                  ●
                 </span>
                 <span>{item}</span>
               </div>
@@ -1208,13 +1071,13 @@ function renderPricingBreakdown(
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className={`${theme.subtleCardClass} p-5 sm:p-6 space-y-3`}>
-          <h3 className={`text-base sm:text-lg font-extrabold ${theme.headingClass}`}>{notIncTitle}</h3>
+        <div className="bg-black border border-red-500/25 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-red-400/45">
+          <h3 className="text-base sm:text-lg font-extrabold text-red-400">{excludedTitle}</h3>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
-              <div key={item} className={`flex items-start gap-3 ${theme.bodyTextClass} text-[15px] sm:text-base leading-relaxed`}>
-                <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] mt-1 shrink-0 ${theme.excludedBadgeClass}`}>
-                  ○
+              <div key={item} className="flex items-start gap-3 text-slate-300 text-[15px] sm:text-base leading-relaxed">
+                <span className="w-5 h-5 rounded-full bg-red-950/80 border border-red-500/50 text-red-400 flex items-center justify-center text-[11px] font-extrabold mt-1 shrink-0">
+                  ✕
                 </span>
                 <span>{item}</span>
               </div>
@@ -1224,12 +1087,10 @@ function renderPricingBreakdown(
       )}
 
       {pricingDetailsContent && (
-        <div className={`${theme.cardClass} p-5 sm:p-6 space-y-2`}>
-          <h3 className={`text-base sm:text-lg font-extrabold ${theme.isDailyDive ? 'text-[#0F172A]' : theme.accentTextClass}`}>
-            {detailsTitle}
-          </h3>
-          <div className={`${theme.bodyTextClass} text-[15px] sm:text-base leading-relaxed`}>
-            <RichOrPlainText content={pricingDetailsContent} theme={theme} />
+        <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-2`}>
+          <h3 className="text-base sm:text-lg font-extrabold text-sky-300">{detailsTitle}</h3>
+          <div className="text-slate-200 text-[15px] sm:text-base leading-relaxed">
+            <RichOrPlainText content={pricingDetailsContent} />
           </div>
         </div>
       )}
@@ -1245,22 +1106,10 @@ function renderSections(
   aiGuideText: string,
   whatsappText: string,
   basePriceEur: number | null,
-  resolveCardLivePrice: PriceResolver,
-  theme: PageTheme
+  resolveCardLivePrice: PriceResolver
 ) {
   return sections.map((section: any, index: number) =>
-    renderSingleSection(
-      section,
-      currentLang,
-      formatUrl,
-      index,
-      pageName,
-      aiGuideText,
-      whatsappText,
-      basePriceEur,
-      resolveCardLivePrice,
-      theme
-    )
+    renderSingleSection(section, currentLang, formatUrl, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)
   );
 }
 
@@ -1272,8 +1121,7 @@ function renderCardActions(
   showAi: boolean,
   showWa: boolean,
   aiGuideText: string,
-  whatsappText: string,
-  theme: PageTheme
+  whatsappText: string
 ) {
   const waBtn = (
     <label
@@ -1281,8 +1129,8 @@ function renderCardActions(
       title={whatsappText}
       className={
         hasCta
-          ? 'w-10 h-10 flex-shrink-0 bg-[#15803d] hover:bg-[#166534] text-white rounded-xl transition-all flex items-center justify-center shadow-sm cursor-pointer'
-          : 'w-full py-2.5 px-3 bg-[#15803d] hover:bg-[#166534] text-white font-extrabold rounded-xl transition-all text-center shadow-sm text-sm flex items-center justify-center gap-1.5 cursor-pointer'
+          ? 'w-10 h-10 flex-shrink-0 bg-[#22c55e] hover:bg-[#16a34a] text-white rounded-xl transition-all flex items-center justify-center shadow cursor-pointer'
+          : 'w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-extrabold rounded-xl transition-all text-center shadow text-sm flex items-center justify-center gap-1.5 cursor-pointer'
       }
     >
       <WaIcon className={hasCta ? 'w-5 h-5' : 'w-4 h-4'} />
@@ -1295,7 +1143,7 @@ function renderCardActions(
       href={cardBtnUrl}
       title={cardBtnText}
       aria-label={cardBtnText}
-      className="flex-1 py-2.5 px-3 bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold rounded-xl transition-all text-center shadow-sm text-sm flex items-center justify-center gap-1.5"
+      className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-extrabold rounded-xl transition-all text-center shadow text-sm flex items-center justify-center gap-1.5"
     >
       <span className="truncate">{cardBtnText}</span>
     </Link>
@@ -1307,7 +1155,7 @@ function renderCardActions(
       data-ai-trigger="true"
       title={aiGuideText}
       aria-label={aiGuideText}
-      className={`w-full py-2 px-3 ${theme.aiBtnClass} rounded-xl transition-all text-center shadow-sm text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer`}
+      className="w-full py-2 px-3 bg-black hover:bg-zinc-900 text-sky-200 font-bold rounded-xl transition-all text-center shadow text-xs sm:text-sm flex items-center justify-center gap-1 border border-sky-500/25 cursor-pointer"
     >
       <span>✨</span>
       <span className="truncate">{aiGuideText}</span>
@@ -1327,14 +1175,7 @@ function renderCardActions(
   );
 }
 
-function renderSplitSection(
-  section: any,
-  currentLang: SupportedLocale,
-  formatUrl: UrlFormatter,
-  key: string,
-  pageName: string,
-  theme: PageTheme
-) {
+function renderSplitSection(section: any, currentLang: SupportedLocale, formatUrl: UrlFormatter, key: string, pageName: string) {
   const isImageLeft = section.layoutDirection === 'imageLeft';
   const buttonText = resolveLocalizedText(section.ctaText, currentLang, 'Book Now');
   const buttonUrl = formatUrl(resolveLocalizedText(section.ctaUrl, currentLang), '#booking');
@@ -1346,10 +1187,10 @@ function renderSplitSection(
   return (
     <section
       key={key}
-      className={`${theme.cardClass} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
+      className={`${CARD_SURFACE_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
     >
       <div
-        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden ${theme.imageFrameClass} ${
+        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/15 bg-black ${
           isImageLeft ? 'md:order-1' : 'md:order-2'
         }`}
       >
@@ -1362,7 +1203,7 @@ function renderSplitSection(
           wrapperClass="relative w-full h-full"
         />
         {!videoUrl && !resolvedImage && (
-          <div className={`w-full h-full flex items-center justify-center ${theme.mutedTextClass} text-sm`}>
+          <div className="w-full h-full bg-black flex items-center justify-center text-slate-400 text-sm">
             No Media Available
           </div>
         )}
@@ -1373,9 +1214,9 @@ function renderSplitSection(
           isImageLeft ? 'md:order-2' : 'md:order-1'
         }`}
       >
-        <h2 className={`text-xl md:text-2xl font-extrabold ${theme.headingClass} leading-snug`}>{sectionTitle}</h2>
-        <div className={`max-w-none ${theme.bodyTextClass} text-[15px] sm:text-base leading-relaxed text-start w-full`}>
-          <RichOrPlainText content={descContent} theme={theme} />
+        <h2 className="text-xl md:text-2xl font-extrabold text-white leading-snug">{sectionTitle}</h2>
+        <div className="max-w-none text-slate-200 text-[15px] sm:text-base leading-relaxed text-start w-full">
+          <RichOrPlainText content={descContent} />
         </div>
         <PrimaryCtaLink href={buttonUrl} label={buttonText} className="mt-2 flex items-center gap-2 w-max" />
       </div>
@@ -1383,14 +1224,7 @@ function renderSplitSection(
   );
 }
 
-function renderHeroSection(
-  section: any,
-  currentLang: SupportedLocale,
-  formatUrl: UrlFormatter,
-  key: string,
-  pageName: string,
-  theme: PageTheme
-) {
+function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl: UrlFormatter, key: string, pageName: string) {
   const resolvedHeroImage = section.imageUrl || section.bgImageUrl;
   const videoUrl = section.bgVideoUrl;
   const heroBtnText = resolveLocalizedText(section.ctaText, currentLang);
@@ -1400,22 +1234,22 @@ function renderHeroSection(
   const subtitleContent = resolveMultiLangValue(section.subtitle, currentLang);
 
   return (
-    <section key={key} className={`${theme.cardClass} p-5 sm:p-6 text-start space-y-4`}>
+    <section key={key} className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 text-start space-y-4`}>
       {heroBadge && (
-        <span className={`inline-block px-3 py-1 rounded-full text-xs ${theme.badgePillClass}`}>
+        <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-black text-sky-300 border border-sky-400/35">
           {heroBadge}
         </span>
       )}
-      <h2 className={`text-xl sm:text-2xl font-extrabold ${theme.headingClass}`}>{heroTitle}</h2>
-      <div className={`${theme.bodyTextClass} max-w-none text-start text-[15px] sm:text-base leading-relaxed w-full`}>
-        <RichOrPlainText content={subtitleContent} theme={theme} />
+      <h2 className="text-xl sm:text-2xl font-extrabold text-white">{heroTitle}</h2>
+      <div className="text-slate-200 max-w-none text-start text-[15px] sm:text-base leading-relaxed w-full">
+        <RichOrPlainText content={subtitleContent} />
       </div>
       {heroBtnText && (
         <div className="pt-1">
           <PrimaryCtaLink href={heroBtnUrl} label={heroBtnText} className="inline-flex items-center gap-2 px-6 py-3" />
         </div>
       )}
-      <div className={`group rounded-xl overflow-hidden mt-3 ${theme.imageFrameClass}`}>
+      <div className="group rounded-xl overflow-hidden mt-3 bg-black border border-white/15">
         <MediaFrame
           imageUrl={resolvedHeroImage}
           videoUrl={videoUrl}
@@ -1429,18 +1263,11 @@ function renderHeroSection(
   );
 }
 
-function renderSliderSection(
-  section: any,
-  currentLang: SupportedLocale,
-  formatUrl: UrlFormatter,
-  key: string,
-  pageName: string,
-  theme: PageTheme
-) {
+function renderSliderSection(section: any, currentLang: SupportedLocale, formatUrl: UrlFormatter, key: string, pageName: string) {
   const sliderTitle = resolveLocalizedText(section.sectionTitle, currentLang);
   return (
     <div key={key} className="space-y-4">
-      {sliderTitle && <h2 className={`text-xl sm:text-2xl font-extrabold text-start ${theme.headingClass}`}>{sliderTitle}</h2>}
+      {sliderTitle && <h2 className={SECTION_TITLE_CLASS}>{sliderTitle}</h2>}
       <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 sm:grid sm:grid-cols-2 md:grid-cols-3 sm:overflow-visible sm:pb-0">
         {section.slides?.map((slide: any, sIdx: number) => {
           const captionText = resolveLocalizedText(slide.caption, currentLang, pageName);
@@ -1448,7 +1275,7 @@ function renderSliderSection(
           return (
             <div
               key={slide._key || `${key}-slide-${sIdx}`}
-              className={`${theme.cardClass} min-w-[82%] sm:min-w-0 snap-center overflow-hidden group hover:-translate-y-1`}
+              className={`${CARD_SURFACE_CLASS} min-w-[82%] sm:min-w-0 snap-center overflow-hidden group hover:-translate-y-1`}
             >
               <MediaFrame
                 imageUrl={slide.imageUrl}
@@ -1458,15 +1285,10 @@ function renderSliderSection(
                 wrapperClass="relative aspect-video w-full overflow-hidden"
               />
               {captionText && (
-                <div className="p-3.5 flex items-center justify-between">
-                  <span className={`font-bold ${theme.headingClass} text-sm sm:text-[15px]`}>{captionText}</span>
+                <div className="p-3.5 flex items-center justify-between bg-black">
+                  <span className="font-bold text-white text-sm sm:text-[15px]">{captionText}</span>
                   {slideHref && (
-                    <Link
-                      href={formatUrl(slideHref, '#')}
-                      title={captionText}
-                      aria-label={captionText}
-                      className={`text-xs sm:text-sm ${theme.linkAccentClass} underline`}
-                    >
+                    <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs sm:text-sm text-sky-400 hover:underline font-bold">
                       View →
                     </Link>
                   )}
@@ -1490,14 +1312,13 @@ function renderGridCardsSection(
   aiGuideText: string,
   whatsappText: string,
   basePriceEur: number | null,
-  resolveCardLivePrice: PriceResolver,
-  theme: PageTheme
+  resolveCardLivePrice: PriceResolver
 ) {
   const gridHeading = resolveLocalizedText(section.sectionTitle, currentLang);
 
   return (
     <div key={key} className="space-y-5">
-      {gridHeading && <h2 className={`text-xl sm:text-2xl font-extrabold text-start ${theme.headingClass}`}>{gridHeading}</h2>}
+      {gridHeading && <h2 className={SECTION_TITLE_CLASS}>{gridHeading}</h2>}
       <div className="flex overflow-x-auto snap-x snap-mandatory gap-5 pb-2 md:grid md:grid-cols-2 lg:grid-cols-3 md:overflow-visible md:pb-0">
         {section.cards?.map((card: any, cIdx: number) => {
           const resolvedTitle = formatCleanDisplayTitle(
@@ -1527,7 +1348,7 @@ function renderGridCardsSection(
           return (
             <div
               key={cardKey}
-              className={`min-w-[85%] md:min-w-0 snap-center ${theme.cardClass} p-4 flex flex-col justify-between text-start relative group hover:-translate-y-1 transition-all duration-300`}
+              className="min-w-[85%] md:min-w-0 snap-center bg-black border border-white/15 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 hover:-translate-y-1 transition-all duration-300"
             >
               <input type="checkbox" id={modalId} className="peer hidden" />
               <div>
@@ -1537,35 +1358,33 @@ function renderGridCardsSection(
                   title={resolvedTitle}
                   priority={cIdx === 0}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  wrapperClass={`relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5 ${theme.imageFrameClass}`}
+                  wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5 border border-white/10"
                 />
 
-                <h3 className={`text-lg sm:text-xl font-extrabold ${theme.headingClass} mb-1.5 leading-snug`}>{resolvedTitle}</h3>
+                <h3 className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</h3>
 
                 {displayPrice && (
-                  <div className="flex items-baseline gap-1.5 mb-2">
-                    <span className={`text-xl sm:text-2xl ${theme.priceTextClass}`}>
-                      {displayPrice}
-                    </span>
-                    <span className={`text-xs sm:text-sm ${theme.mutedTextClass} font-bold`}>/ person</span>
+                  <div className="inline-flex items-baseline gap-1.5 mb-3 px-3 py-1 rounded-xl bg-sky-950/80 border border-sky-400/45 shadow-sm">
+                    <span className="text-2xl sm:text-3xl font-black text-sky-300">{displayPrice}</span>
+                    <span className="text-xs sm:text-sm text-sky-100 font-extrabold">/ person</span>
                   </div>
                 )}
 
                 {cardDescContent && (
-                  <div className={`${theme.bodyTextClass} text-sm mb-3 leading-relaxed line-clamp-3`}>
-                    <RichOrPlainText content={cardDescContent} theme={theme} />
+                  <div className="text-slate-300 text-sm mb-3 leading-relaxed line-clamp-3">
+                    <RichOrPlainText content={cardDescContent} />
                   </div>
                 )}
 
                 {displayFeatures.length > 0 && (
-                  <div className={`flex flex-wrap gap-1.5 mb-3 border-b ${theme.dividerClass} pb-3`}>
+                  <div className="flex flex-wrap gap-1.5 mb-3 border-b border-white/10 pb-3">
                     {displayFeatures.map((feat: any, fIdx: number) =>
                       feat?.featureText ? (
                         <div
                           key={feat._key || `${cardKey}-feat-${fIdx}`}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${theme.quickFactBoxClass} ${theme.bodyTextClass}`}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black border border-white/15 rounded-lg text-xs font-bold text-slate-200"
                         >
-                          {feat.emoji && <span className={theme.accentTextClass}>{feat.emoji}</span>}
+                          {feat.emoji && <span className="text-sky-400 text-xs">{feat.emoji}</span>}
                           <span>{feat.featureText}</span>
                         </div>
                       ) : null
@@ -1575,14 +1394,14 @@ function renderGridCardsSection(
               </div>
 
               {(hasCta || showAi || showWa) &&
-                renderCardActions(modalId, cardBtnUrl, cardBtnText, hasCta, showAi, showWa, aiGuideText, whatsappText, theme)}
+                renderCardActions(modalId, cardBtnUrl, cardBtnText, hasCta, showAi, showWa, aiGuideText, whatsappText)}
 
               {showWa && (
                 <div className="hidden peer-checked:flex fixed inset-0 z-[99999] items-center justify-center p-4">
                   <label htmlFor={modalId} className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
-                  <div className={`relative z-10 ${theme.modalBoxClass} rounded-3xl shadow-2xl p-6 w-80 flex flex-col items-center text-center`}>
-                    <h3 className={`text-base font-extrabold ${theme.headingClass} mb-2`}>Select an app to open</h3>
-                    <p className={`text-xs ${theme.bodyTextClass} mb-6 leading-relaxed`}>Choose your preferred WhatsApp line to inquire directly.</p>
+                  <div className="relative z-10 bg-black border border-sky-500/35 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
+                    <h3 className="text-base font-extrabold text-slate-100 mb-2">Select an app to open</h3>
+                    <p className="text-xs text-slate-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
                     <div className="flex items-center justify-center gap-8 mb-6 w-full">
                       {WA_LINES.map((item) => {
                         const msg = encodeURIComponent(`Hello, I would like to inquire about ${resolvedTitle}${displayPrice ? ` (${displayPrice})` : ''}`);
@@ -1595,15 +1414,15 @@ function renderGridCardsSection(
                             aria-label={`Chat with ${item.label}`}
                             className="flex flex-col items-center gap-2 group cursor-pointer"
                           >
-                            <div className={`relative w-14 h-14 rounded-2xl flex items-center justify-center ${theme.quickFactBoxClass} group-hover:border-[#15803d] shadow-sm`}>
-                              <WaIcon className="w-8 h-8 text-[#15803d]" />
+                            <div className="relative w-14 h-14 bg-black rounded-2xl flex items-center justify-center border border-white/15 group-hover:border-[#22c55e] shadow-md">
+                              <WaIcon className="w-8 h-8 text-[#22c55e]" />
                             </div>
-                            <span className={`text-xs font-bold ${theme.bodyTextClass}`}>{item.label}</span>
+                            <span className="text-xs font-bold text-slate-300">{item.label}</span>
                           </a>
                         );
                       })}
                     </div>
-                    <label htmlFor={modalId} className={`${theme.linkAccentClass} hover:underline text-sm font-extrabold cursor-pointer mt-2`}>
+                    <label htmlFor={modalId} className="text-sky-400 hover:text-sky-300 text-sm font-extrabold cursor-pointer mt-2">
                       Cancel
                     </label>
                   </div>
@@ -1617,11 +1436,11 @@ function renderGridCardsSection(
   );
 }
 
-function renderInternalLinksSection(section: any, currentLang: SupportedLocale, key: string, theme: PageTheme) {
+function renderInternalLinksSection(section: any, currentLang: SupportedLocale, key: string) {
   const internalTitle = resolveLocalizedText(section.sectionTitle, currentLang);
   return (
-    <div key={key} className={`space-y-6 pt-10 border-t ${theme.dividerClass} w-full`}>
-      {internalTitle && <h2 className={`text-xl sm:text-2xl font-extrabold text-start ${theme.headingClass}`}>{internalTitle}</h2>}
+    <div key={key} className="space-y-6 pt-10 border-t border-white/10 w-full">
+      {internalTitle && <h2 className={SECTION_TITLE_CLASS}>{internalTitle}</h2>}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {section.pages?.map((page: any) => {
           if (!page?.slug) return null;
@@ -1633,7 +1452,7 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
               href={pageUrl}
               title={pageTitle}
               aria-label={pageTitle}
-              className={`group ${theme.cardClass} p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 cursor-pointer`}
+              className={`group ${CARD_SURFACE_CLASS} hover:border-sky-400 p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 cursor-pointer`}
             >
               <div>
                 <MediaFrame
@@ -1641,18 +1460,16 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
                   alt={`${pageTitle} - ${BRAND_NAME}`}
                   title={pageTitle}
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  wrapperClass={`relative aspect-video rounded-xl overflow-hidden mb-3 ${theme.imageFrameClass}`}
+                  wrapperClass="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/10"
                 />
                 {!page.imageUrl && (
-                  <div className={`w-full h-32 rounded-xl mb-3 flex items-center justify-center ${theme.mutedTextClass} text-xs ${theme.quickFactBoxClass}`}>
+                  <div className="w-full h-32 bg-black border border-white/10 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">
                     No Image Available
                   </div>
                 )}
-                <h3 className={`text-lg font-extrabold ${theme.headingClass} mb-1 group-hover:text-[#0369A1] transition-colors`}>
-                  {pageTitle}
-                </h3>
+                <h3 className="text-lg font-extrabold text-white mb-1 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
               </div>
-              <div className={`mt-3 flex items-center gap-2 ${theme.linkAccentClass} text-sm group-hover:translate-x-1 transition-transform`}>
+              <div className="mt-3 flex items-center gap-2 text-sky-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
                 <span>Explore More →</span>
               </div>
             </Link>
@@ -1672,43 +1489,30 @@ function renderSingleSection(
   aiGuideText: string,
   whatsappText: string,
   basePriceEur: number | null,
-  resolveCardLivePrice: PriceResolver,
-  theme: PageTheme
+  resolveCardLivePrice: PriceResolver
 ) {
   const key = section._key || `section-${section._type}-${index}`;
 
   switch (section._type) {
     case 'splitSection':
-      return renderSplitSection(section, currentLang, formatUrl, key, pageName, theme);
+      return renderSplitSection(section, currentLang, formatUrl, key, pageName);
     case 'heroSection':
-      return renderHeroSection(section, currentLang, formatUrl, key, pageName, theme);
+      return renderHeroSection(section, currentLang, formatUrl, key, pageName);
     case 'sliderSection':
-      return renderSliderSection(section, currentLang, formatUrl, key, pageName, theme);
+      return renderSliderSection(section, currentLang, formatUrl, key, pageName);
     case 'gridCardsSection':
-      return renderGridCardsSection(
-        section,
-        currentLang,
-        formatUrl,
-        key,
-        index,
-        pageName,
-        aiGuideText,
-        whatsappText,
-        basePriceEur,
-        resolveCardLivePrice,
-        theme
-      );
+      return renderGridCardsSection(section, currentLang, formatUrl, key, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice);
     case 'customHtmlSection': {
       const customTitle = resolveLocalizedText(section.sectionTitle, currentLang);
       return (
         <div key={key} className="space-y-6 w-full pt-4">
-          {customTitle && <h2 className={`text-xl sm:text-2xl font-extrabold text-start ${theme.headingClass}`}>{customTitle}</h2>}
+          {customTitle && <h2 className={SECTION_TITLE_CLASS}>{customTitle}</h2>}
           {section.htmlCode && <div className="w-full custom-html-wrapper" dangerouslySetInnerHTML={{ __html: section.htmlCode }} />}
         </div>
       );
     }
     case 'internalLinksSection':
-      return renderInternalLinksSection(section, currentLang, key, theme);
+      return renderInternalLinksSection(section, currentLang, key);
     default:
       return null;
   }
