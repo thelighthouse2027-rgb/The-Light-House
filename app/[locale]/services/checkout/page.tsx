@@ -40,7 +40,10 @@ interface BookingSummaryData {
   country: string;
 }
 
+const SITE_URL = 'https://www.thelighthousee.com';
 const BRAND_NAME = 'The Light House';
+const PROVIDER_ID = `${SITE_URL}/#provider`;
+const MAPS_URL = 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7';
 const SUPPORT_WHATSAPP_NUMBER = '201036930803';
 const PAYMENT_LOGOS = [
   { src: '/qnb-logo.png', alt: 'QNB Network - Hurghada', boxClass: 'bg-white', imgClass: 'h-5 w-auto object-contain' },
@@ -99,6 +102,56 @@ function buildWhatsappSupportUrl(summary: BookingSummaryData): string {
 _I need assistance regarding my payment or booking._`;
 
   return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+function buildCheckoutJsonLd(locale: string, serviceName: string, amountEur: number) {
+  const checkoutUrl = `${SITE_URL}/${locale}/services/checkout`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SportsActivityLocation',
+        '@id': PROVIDER_ID,
+        name: BRAND_NAME,
+        url: `${SITE_URL}/${locale}`,
+        telephone: `+${SUPPORT_WHATSAPP_NUMBER}`,
+        hasMap: MAPS_URL,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
+          addressLocality: 'Hurghada',
+          addressRegion: 'Red Sea Governorate',
+          postalCode: '84511',
+          addressCountry: 'EG',
+        },
+        geo: { '@type': 'GeoCoordinates', latitude: 27.0831464, longitude: 33.8600943 },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: BRAND_NAME, item: `${SITE_URL}/${locale}` },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: `${SITE_URL}/${locale}/services` },
+          { '@type': 'ListItem', position: 3, name: 'Checkout', item: checkoutUrl },
+        ],
+      },
+      {
+        '@type': 'CheckoutPage',
+        url: checkoutUrl,
+        name: `Checkout — ${serviceName} | ${BRAND_NAME} Hurghada`,
+        provider: { '@id': PROVIDER_ID },
+        ...(amountEur > 0
+          ? {
+              potentialAction: {
+                '@type': 'PayAction',
+                price: amountEur,
+                priceCurrency: 'EUR',
+                target: checkoutUrl,
+              },
+            }
+          : {}),
+      },
+    ],
+  };
 }
 
 function SummaryRow({
@@ -160,7 +213,10 @@ function CheckoutContent() {
     }
   }, []);
 
+  const parsedTotal = Number.parseFloat(summary.total);
+  const numericTotal = Number.isFinite(parsedTotal) && parsedTotal > 0 ? parsedTotal : 20;
   const whatsappUrl = buildWhatsappSupportUrl(summary);
+  const checkoutJsonLd = buildCheckoutJsonLd(locale, summary.service, numericTotal);
 
   const handleCardPayment = async () => {
     if (!agreeTerms) {
@@ -171,8 +227,6 @@ function CheckoutContent() {
     try {
       setLoadingPay(true);
       setErrorMessage('');
-
-      const numericTotal = Number.parseFloat(summary.total) || 20;
 
       const res = await fetch('/api/pay', {
         method: 'POST',
@@ -225,6 +279,11 @@ function CheckoutContent() {
       itemType="https://schema.org/CheckoutPage"
       className="relative min-h-screen bg-[#040712] text-white pt-28 pb-32 px-4 sm:px-6 overflow-hidden"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(checkoutJsonLd) }}
+      />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[720px] h-[420px] rounded-full bg-blue-600/15 blur-3xl"
