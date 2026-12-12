@@ -27,6 +27,28 @@ declare global {
   }
 }
 
+interface BookingSummaryData {
+  locale: string;
+  service: string;
+  date: string;
+  adults: string;
+  children: string;
+  total: string;
+  name: string;
+  email: string;
+  phone: string;
+  country: string;
+}
+
+const BRAND_NAME = 'The Light House';
+const SUPPORT_WHATSAPP_NUMBER = '201036930803';
+const PAYMENT_LOGOS = [
+  { src: '/qnb-logo.png', alt: 'QNB Network - Hurghada', boxClass: 'bg-white', imgClass: 'h-5 w-auto object-contain' },
+  { src: '/visa-logo.png', alt: 'Visa', boxClass: 'bg-white', imgClass: 'h-4 w-auto object-contain' },
+  { src: '/mastercard-logo.png', alt: 'MasterCard', boxClass: 'bg-zinc-950 border border-white/15', imgClass: 'h-7 w-auto object-contain' },
+  { src: '/meeza-logo.png', alt: 'Meeza', boxClass: 'bg-white', imgClass: 'h-6 w-auto object-contain' },
+] as const;
+
 function loadCheckoutScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     if (window.Checkout) {
@@ -54,20 +76,71 @@ function loadCheckoutScript(src: string): Promise<void> {
   });
 }
 
+function buildWhatsappSupportUrl(summary: BookingSummaryData): string {
+  const message = `🌊 *BOOKING SUPPORT / INQUIRY* 🤿
+*${BRAND_NAME} Diving Center — Hurghada*
+━━━━━━━━━━━━━━━━━━━━
+
+📋 *TRIP DETAILS*
+- *Service:* ${summary.service}
+- *Date:* ${summary.date}
+- *Guests:* ${summary.adults} Adults, ${summary.children} Children
+
+👤 *GUEST INFORMATION*
+- *Lead Guest:* ${summary.name}
+- *Email:* ${summary.email}
+- *Phone:* ${summary.phone}
+- *Country:* ${summary.country}
+
+💰 *PAYMENT SUMMARY*
+- *Total:* € ${summary.total}
+
+━━━━━━━━━━━━━━━━━━━━
+_I need assistance regarding my payment or booking._`;
+
+  return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+function SummaryRow({
+  icon,
+  label,
+  value,
+  valueClass = 'font-semibold text-white text-right',
+  bordered = true,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  valueClass?: string;
+  bordered?: boolean;
+}) {
+  return (
+    <div className={`flex items-center justify-between gap-3 py-1.5 ${bordered ? 'border-b border-white/5' : ''}`}>
+      <span className="flex items-center gap-2 text-zinc-400">
+        {icon} {label}
+      </span>
+      <span className={valueClass}>{value}</span>
+    </div>
+  );
+}
+
 function CheckoutContent() {
   const params = useParams();
   const locale = (params?.locale as string) || 'en';
   const searchParams = useSearchParams();
 
-  const service = searchParams.get('service') || 'Diving Tour';
-  const date = searchParams.get('date') || 'Not specified';
-  const adults = searchParams.get('adults') || '1';
-  const children = searchParams.get('children') || '0';
-  const total = searchParams.get('total') || '0';
-  const name = searchParams.get('name') || 'Not specified';
-  const email = searchParams.get('email') || 'Not specified';
-  const phone = searchParams.get('phone') || 'Not specified';
-  const country = searchParams.get('country') || 'Not specified';
+  const summary: BookingSummaryData = {
+    locale,
+    service: searchParams.get('service') || 'Diving Tour',
+    date: searchParams.get('date') || 'Not specified',
+    adults: searchParams.get('adults') || '1',
+    children: searchParams.get('children') || '0',
+    total: searchParams.get('total') || '0',
+    name: searchParams.get('name') || 'Not specified',
+    email: searchParams.get('email') || 'Not specified',
+    phone: searchParams.get('phone') || 'Not specified',
+    country: searchParams.get('country') || 'Not specified',
+  };
 
   const [loadingPay, setLoadingPay] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -87,28 +160,7 @@ function CheckoutContent() {
     }
   }, []);
 
-  const whatsappMessage = `🌊 *BOOKING SUPPORT / INQUIRY* 🤿
-*The Light House Diving Center*
-━━━━━━━━━━━━━━━━━━━━
-
-📋 *TRIP DETAILS*
-- *Service:* ${service}
-- *Date:* ${date}
-- *Guests:* ${adults} Adults, ${children} Children
-
-👤 *GUEST INFORMATION*
-- *Lead Guest:* ${name}
-- *Email:* ${email}
-- *Phone:* ${phone}
-- *Country:* ${country}
-
-💰 *PAYMENT SUMMARY*
-- *Total:* € ${total}
-
-━━━━━━━━━━━━━━━━━━━━
-_I need assistance regarding my payment or booking._`;
-
-  const whatsappUrl = `https://wa.me/201036930803?text=${encodeURIComponent(whatsappMessage)}`;
+  const whatsappUrl = buildWhatsappSupportUrl(summary);
 
   const handleCardPayment = async () => {
     if (!agreeTerms) {
@@ -120,24 +172,24 @@ _I need assistance regarding my payment or booking._`;
       setLoadingPay(true);
       setErrorMessage('');
 
-      const numericTotal = parseFloat(total) || 20;
+      const numericTotal = Number.parseFloat(summary.total) || 20;
 
       const res = await fetch('/api/pay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: numericTotal,
-          description: `${service} (${date})`,
-          locale,
+          description: `${summary.service} (${summary.date})`,
+          locale: summary.locale,
           tokens: savedTokens,
           bookingType: 'Direct Tour Checkout',
-          customerName: name,
-          customerEmail: email,
-          customerWhatsapp: phone,
-          tripTitle: service,
-          tripDate: date,
-          guestsBreakdown: `${adults} Adults, ${children} Children`,
-          notes: `Country: ${country}`,
+          customerName: summary.name,
+          customerEmail: summary.email,
+          customerWhatsapp: summary.phone,
+          tripTitle: summary.service,
+          tripDate: summary.date,
+          guestsBreakdown: `${summary.adults} Adults, ${summary.children} Children`,
+          notes: `Country: ${summary.country}`,
         }),
       });
 
@@ -168,7 +220,11 @@ _I need assistance regarding my payment or booking._`;
   };
 
   return (
-    <main className="relative min-h-screen bg-[#040712] text-white pt-28 pb-32 px-4 sm:px-6 overflow-hidden">
+    <main
+      itemScope
+      itemType="https://schema.org/CheckoutPage"
+      className="relative min-h-screen bg-[#040712] text-white pt-28 pb-32 px-4 sm:px-6 overflow-hidden"
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[720px] h-[420px] rounded-full bg-blue-600/15 blur-3xl"
@@ -184,8 +240,8 @@ _I need assistance regarding my payment or booking._`;
             Complete Your Reservation
           </h1>
           <p className="text-zinc-400 text-sm mt-2 max-w-lg mx-auto">
-            Review your diving or safari booking details and complete payment securely through QNB
-            Network.
+            Review your diving or safari booking details with {BRAND_NAME} at Long Beach Resort,
+            Hurghada, and complete payment securely through QNB Network.
           </p>
         </div>
 
@@ -196,7 +252,7 @@ _I need assistance regarding my payment or booking._`;
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-lg font-bold text-white tracking-wide">Booking Summary</h2>
                 <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/25">
-                  The Light House
+                  {BRAND_NAME}
                 </span>
               </div>
 
@@ -204,53 +260,42 @@ _I need assistance regarding my payment or booking._`;
                 <span className="text-[11px] uppercase tracking-wider text-zinc-400 block mb-1">
                   Selected Experience
                 </span>
-                <p className="text-base font-bold text-white leading-snug">{service}</p>
+                <p className="text-base font-bold text-white leading-snug">{summary.service}</p>
               </div>
 
               <div className="space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
-                  <span className="flex items-center gap-2 text-zinc-400">
-                    <FaCalendarAlt className="text-blue-400 text-xs" /> Date
-                  </span>
-                  <span className="font-semibold text-white text-right">{date}</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
-                  <span className="flex items-center gap-2 text-zinc-400">
-                    <FaUsers className="text-blue-400 text-xs" /> Guests
-                  </span>
-                  <span className="font-semibold text-white text-right">
-                    {adults} Adults, {children} Children
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
-                  <span className="flex items-center gap-2 text-zinc-400">
-                    <FaUser className="text-blue-400 text-xs" /> Lead Guest
-                  </span>
-                  <span className="font-semibold text-white text-right">{name}</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
-                  <span className="flex items-center gap-2 text-zinc-400">
-                    <FaEnvelope className="text-blue-400 text-xs" /> Email
-                  </span>
-                  <span className="font-semibold text-white text-right break-all">{email}</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 py-1.5 border-b border-white/5">
-                  <span className="flex items-center gap-2 text-zinc-400">
-                    <FaPhoneAlt className="text-blue-400 text-xs" /> Phone
-                  </span>
-                  <span className="font-semibold text-white text-right">{phone}</span>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="flex items-center gap-2 text-zinc-400">
-                    <FaGlobe className="text-blue-400 text-xs" /> Country
-                  </span>
-                  <span className="font-semibold text-white text-right">{country}</span>
-                </div>
+                <SummaryRow
+                  icon={<FaCalendarAlt className="text-blue-400 text-xs" />}
+                  label="Date"
+                  value={summary.date}
+                />
+                <SummaryRow
+                  icon={<FaUsers className="text-blue-400 text-xs" />}
+                  label="Guests"
+                  value={`${summary.adults} Adults, ${summary.children} Children`}
+                />
+                <SummaryRow
+                  icon={<FaUser className="text-blue-400 text-xs" />}
+                  label="Lead Guest"
+                  value={summary.name}
+                />
+                <SummaryRow
+                  icon={<FaEnvelope className="text-blue-400 text-xs" />}
+                  label="Email"
+                  value={summary.email}
+                  valueClass="font-semibold text-white text-right break-all"
+                />
+                <SummaryRow
+                  icon={<FaPhoneAlt className="text-blue-400 text-xs" />}
+                  label="Phone"
+                  value={summary.phone}
+                />
+                <SummaryRow
+                  icon={<FaGlobe className="text-blue-400 text-xs" />}
+                  label="Country"
+                  value={summary.country}
+                  bordered={false}
+                />
               </div>
             </div>
 
@@ -258,7 +303,7 @@ _I need assistance regarding my payment or booking._`;
               <div className="flex items-baseline justify-between">
                 <span className="text-sm font-semibold text-zinc-300">Total Amount</span>
                 <span className="text-3xl font-extrabold text-amber-400 tracking-tight">
-                  € {total}
+                  € {summary.total}
                 </span>
               </div>
               <p className="text-[11px] text-zinc-400 mt-2 leading-relaxed">
@@ -301,29 +346,15 @@ _I need assistance regarding my payment or booking._`;
                 {/* الشعارات الرسمية المعتمدة من QNB */}
                 <div className="pt-3 border-t border-white/10">
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                    <div className="h-10 px-3 rounded-xl bg-white flex items-center justify-center shadow-sm">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/qnb-logo.png" alt="QNB" className="h-5 w-auto object-contain" />
-                    </div>
-
-                    <div className="h-10 px-3 rounded-xl bg-white flex items-center justify-center shadow-sm">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/visa-logo.png" alt="Visa" className="h-4 w-auto object-contain" />
-                    </div>
-
-                    <div className="h-10 px-3 rounded-xl bg-zinc-950 border border-white/15 flex items-center justify-center shadow-sm">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/mastercard-logo.png"
-                        alt="MasterCard"
-                        className="h-7 w-auto object-contain"
-                      />
-                    </div>
-
-                    <div className="h-10 px-3 rounded-xl bg-white flex items-center justify-center shadow-sm">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/meeza-logo.png" alt="Meeza" className="h-6 w-auto object-contain" />
-                    </div>
+                    {PAYMENT_LOGOS.map((logo) => (
+                      <div
+                        key={logo.alt}
+                        className={`h-10 px-3 rounded-xl flex items-center justify-center shadow-sm ${logo.boxClass}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={logo.src} alt={logo.alt} className={logo.imgClass} />
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -393,6 +424,7 @@ _I need assistance regarding my payment or booking._`;
                   type="button"
                   onClick={handleCardPayment}
                   disabled={!agreeTerms || loadingPay}
+                  aria-label={`Pay Now € ${summary.total}`}
                   className={`flex-1 flex items-center justify-center gap-2.5 py-4 px-6 font-extrabold rounded-2xl transition-all duration-200 text-base sm:text-lg ${
                     agreeTerms && !loadingPay
                       ? 'bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white shadow-[0_10px_30px_rgba(37,99,235,0.45)] cursor-pointer'
@@ -407,7 +439,7 @@ _I need assistance regarding my payment or booking._`;
                   ) : (
                     <>
                       <FaLock className="text-sm" />
-                      <span>Pay Now (€ {total})</span>
+                      <span>Pay Now (€ {summary.total})</span>
                     </>
                   )}
                 </button>
@@ -417,6 +449,7 @@ _I need assistance regarding my payment or booking._`;
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Contact Support on WhatsApp"
+                  aria-label="Contact Support on WhatsApp"
                   className="w-14 h-14 flex items-center justify-center shrink-0 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl transition-all duration-200 shadow-[0_8px_24px_rgba(16,185,129,0.35)]"
                 >
                   <FaWhatsapp className="text-2xl" />
