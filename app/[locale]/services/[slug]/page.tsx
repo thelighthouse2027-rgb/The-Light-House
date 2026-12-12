@@ -384,30 +384,22 @@ export async function generateMetadata({
 
 const portableTextComponents = {
   list: {
-    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-200">{children}</ul>,
+    bullet: ({ children }: any) => <ul className="space-y-2 my-3 text-slate-200">{children}</ul>,
     number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2 my-3 text-slate-200">{children}</ol>,
   },
   listItem: {
     bullet: ({ children }: any) => (
-      <li className="flex items-start gap-3 text-slate-100 leading-relaxed">
-        <span className="text-sky-400 font-bold mt-0.5 shrink-0">✓</span>
+      <li className="flex items-start gap-2.5 text-slate-100 leading-relaxed">
+        <span className="text-sky-400 font-bold mt-0.5 shrink-0">●</span>
         <span className="flex-1">{children}</span>
       </li>
     ),
     number: ({ children }: any) => <li className="leading-relaxed">{children}</li>,
   },
   block: {
-    h2: ({ children }: any) => (
-      <h2 className="text-lg md:text-xl font-bold text-white mt-5 mb-2">
-        {children}
-      </h2>
-    ),
-    h3: ({ children }: any) => (
-      <h3 className="text-sm uppercase tracking-wider font-bold text-sky-300 mt-5 mb-2.5">
-        {children}
-      </h3>
-    ),
-    normal: ({ children }: any) => <p className="mb-3 leading-relaxed text-slate-200">{children}</p>,
+    h2: ({ children }: any) => <h2 className="text-lg md:text-xl font-bold text-white mt-5 mb-2">{children}</h2>,
+    h3: ({ children }: any) => <h3 className="text-sm uppercase tracking-wider font-bold text-sky-300 mt-4 mb-2">{children}</h3>,
+    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-200">{children}</p>,
   },
   marks: {
     link: ({ value, children }: any) => {
@@ -494,12 +486,6 @@ export default async function ServiceDetailPage({
   const remainingSeats = typeof maxCap === 'number' ? Math.max(0, maxCap - bookedCap) : null;
   const utilizationPct =
     typeof maxCap === 'number' && maxCap > 0 ? Math.min(100, Math.round((bookedCap / maxCap) * 100)) : null;
-
-  const waPhone = pageData.whatsappMarketing?.whatsappPhone || LIGHTHOUSE_WHATSAPP;
-  const waCustomMsg =
-    pageData.whatsappMarketing?.customMessage ||
-    `Hello ${BRAND_NAME}! I want to book ${pageName}${basePriceEur ? ` (€${basePriceEur})` : ''}${vessel ? ` on ${vessel}` : ''}. Please confirm current seat availability.`;
-  const directWaLink = `https://wa.me/${waPhone}?text=${encodeURIComponent(waCustomMsg)}`;
 
   const shortDescContent = pageData.shortDescription?.[currentLang] || pageData.shortDescription?.en;
   const plainShortDescription =
@@ -649,19 +635,21 @@ export default async function ServiceDetailPage({
     });
   }
 
+  const useWideCardsLayout = Boolean(cardsSection) && !bookingSection;
+
   return (
-    <main className="min-h-screen pt-28 pb-24 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
+    <main className="min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphItems }) }}
       />
 
-      <div className="mb-4">
+      <div className="mb-3">
         <Link
           href={`/${currentLang}`}
           title={backText}
           aria-label={backText}
-          className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm"
+          className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-xs sm:text-sm"
         >
           <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
@@ -670,15 +658,15 @@ export default async function ServiceDetailPage({
         </Link>
       </div>
 
-      <header className="mb-6 text-start space-y-3">
-        <h1 className="text-2xl sm:text-4xl md:text-[42px] font-extrabold text-white leading-tight tracking-tight">
+      <header className="mb-5 text-start space-y-2">
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight">
           {pageName}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-300">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-300">
+          <span className="inline-flex items-center gap-1 font-semibold text-white">
             <span className="text-sky-400">★ 4.9</span>
-            <span className="text-slate-400">(182 verified reviews)</span>
+            <span className="text-slate-400">(182 reviews)</span>
           </span>
           <span className="text-slate-600">•</span>
           <span className="text-sky-300 font-semibold">PADI #7181 &amp; CDWS #101289</span>
@@ -688,7 +676,7 @@ export default async function ServiceDetailPage({
       </header>
 
       {pageData.mainCoverImageUrl && (
-        <div className="relative w-full h-[260px] sm:h-[380px] md:h-[470px] rounded-2xl overflow-hidden mb-10 border border-white/10 shadow-2xl">
+        <div className="relative w-full h-[240px] sm:h-[340px] md:h-[420px] rounded-2xl overflow-hidden mb-8 border border-white/10 shadow-xl">
           <Image
             src={pageData.mainCoverImageUrl}
             alt={`${pageName} - ${BRAND_NAME} Hurghada`}
@@ -701,84 +689,105 @@ export default async function ServiceDetailPage({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-8 space-y-10">
-          {hasQuickFacts && (
-            <section className="border-b border-white/10 pb-8 space-y-5">
-              <h2 className="text-xl sm:text-2xl font-bold text-white">About this activity</h2>
+      {/* الهايلايت والملخص في مستطيل مستقل تحت الصورة مباشرة */}
+      {shortDescContent && (
+        <section className="mb-8 bg-[#0b1526] border border-sky-400/25 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-3 pb-2.5 border-b border-white/10">
+            <h2 className="text-base sm:text-lg font-bold text-sky-300">
+              Highlights &amp; Overview
+            </h2>
+            <span className="text-xs text-slate-400">
+              {BRAND_NAME} • Hurghada
+            </span>
+          </div>
+          <div className="text-slate-200 text-sm leading-relaxed">
+            {Array.isArray(shortDescContent) ? (
+              <PortableText value={shortDescContent} components={portableTextComponents} />
+            ) : (
+              <p>{shortDescContent}</p>
+            )}
+          </div>
+        </section>
+      )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div className={`grid grid-cols-1 ${bookingSection && !useWideCardsLayout ? 'lg:grid-cols-12' : ''} gap-8 items-start`}>
+        <div className={`${bookingSection && !useWideCardsLayout ? 'lg:col-span-8' : 'w-full'} space-y-8`}>
+          {hasQuickFacts && (
+            <section className="border-b border-white/10 pb-6 space-y-4">
+              <h2 className="text-lg sm:text-xl font-bold text-white">About this activity</h2>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {durationFact && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
-                      🕒
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
+                      ●
                     </div>
                     <div>
                       <div className="font-semibold text-white text-sm">Duration &amp; Boat Schedule</div>
-                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{String(durationFact)}</div>
+                      <div className="text-slate-300 text-xs sm:text-sm">{String(durationFact)}</div>
                     </div>
                   </div>
                 )}
 
                 {divesCountFact && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
-                      🤿
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
+                      ●
                     </div>
                     <div>
                       <div className="font-semibold text-white text-sm">Guided Dives</div>
-                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{String(divesCountFact)}</div>
+                      <div className="text-slate-300 text-xs sm:text-sm">{String(divesCountFact)}</div>
                     </div>
                   </div>
                 )}
 
                 {skillLevelFact && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
-                      🪪
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
+                      ●
                     </div>
                     <div>
                       <div className="font-semibold text-white text-sm">Certification Level</div>
-                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{skillLevelFact}</div>
+                      <div className="text-slate-300 text-xs sm:text-sm">{skillLevelFact}</div>
                     </div>
                   </div>
                 )}
 
                 {departureFact && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
-                      🚐
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
+                      ●
                     </div>
                     <div>
                       <div className="font-semibold text-white text-sm">Pickup &amp; Departure</div>
-                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{String(departureFact)}</div>
+                      <div className="text-slate-300 text-xs sm:text-sm">{String(departureFact)}</div>
                     </div>
                   </div>
                 )}
 
                 {vessel && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
-                      🛥️
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
+                      ●
                     </div>
                     <div>
                       <div className="font-semibold text-white text-sm">Dive Boat</div>
-                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{vessel}</div>
+                      <div className="text-slate-300 text-xs sm:text-sm">{vessel}</div>
                     </div>
                   </div>
                 )}
 
                 {remainingSeats !== null && (
-                  <div className="flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center text-emerald-400 shrink-0 text-base">
-                      ✓
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
+                      ●
                     </div>
                     <div>
-                      <div className="font-semibold text-white text-sm">Live Availability</div>
-                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">
+                      <div className="font-semibold text-white text-sm">Availability</div>
+                      <div className="text-slate-300 text-xs sm:text-sm">
                         {remainingSeats <= 0
                           ? 'Fully Booked'
-                          : `${remainingSeats} seats open${typeof maxCap === 'number' && utilizationPct !== null ? ` (${bookedCap}/${maxCap} booked)` : ''}`}
+                          : `${remainingSeats} seats open${typeof maxCap === 'number' && utilizationPct !== null ? ` (${bookedCap}/${maxCap})` : ''}`}
                       </div>
                     </div>
                   </div>
@@ -787,26 +796,8 @@ export default async function ServiceDetailPage({
             </section>
           )}
 
-          {shortDescContent && (
-            <section className="border-b border-white/10 pb-8">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
-                <div className="md:col-span-3">
-                  <h2 className="text-base sm:text-lg font-bold text-white">Highlights &amp; Overview</h2>
-                  <p className="text-xs text-slate-400 mt-1">{BRAND_NAME} Diving Center</p>
-                </div>
-                <div className="md:col-span-9 bg-[#0b1322] border border-white/10 rounded-2xl p-5 sm:p-6 text-slate-200 text-sm sm:text-base leading-relaxed">
-                  {Array.isArray(shortDescContent) ? (
-                    <PortableText value={shortDescContent} components={portableTextComponents} />
-                  ) : (
-                    <p>{shortDescContent}</p>
-                  )}
-                </div>
-              </div>
-            </section>
-          )}
-
           {mainSections.length > 0 && (
-            <div className="space-y-10">
+            <div className="space-y-8">
               {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
             </div>
           )}
@@ -817,23 +808,21 @@ export default async function ServiceDetailPage({
           {renderFaqSection(validFaqs)}
         </div>
 
-        <aside id="booking" className="lg:col-span-4 lg:sticky lg:top-28 scroll-mt-28 space-y-4">
-          <div className="bg-[#0b1322] border border-sky-500/25 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
-            {basePriceEur && (
-              <div className="flex items-baseline justify-between border-b border-white/10 pb-4">
-                <div>
+        {bookingSection && !useWideCardsLayout && (
+          <aside id="booking" className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-24">
+            <div className="bg-[#0b1322] border border-sky-500/25 rounded-2xl p-4 shadow-xl space-y-3 text-xs [&_input]:py-2 [&_input]:text-xs [&_select]:py-2 [&_select]:text-xs [&_textarea]:py-1.5 [&_textarea]:text-xs [&_button[type='submit']]:py-2.5 [&_button[type='submit']]:text-xs">
+              {basePriceEur && (
+                <div className="flex items-baseline justify-between border-b border-white/10 pb-2.5">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-black text-white">€{basePriceEur}</span>
-                    <span className="text-xs text-slate-300">per person</span>
+                    <span className="text-2xl font-black text-white">€{basePriceEur}</span>
+                    <span className="text-[11px] text-slate-300">per person</span>
                   </div>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    Direct Rate
+                  </span>
                 </div>
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  Direct Booking Rate
-                </span>
-              </div>
-            )}
+              )}
 
-            {bookingSection && (
               <BookingForm
                 adultPrice={bookingSection.defaultAdultPrice ?? basePriceEur ?? 0}
                 childPrice={bookingSection.defaultChildPrice ?? basePriceEur ?? 0}
@@ -841,35 +830,13 @@ export default async function ServiceDetailPage({
                 serviceName={pageName}
                 formTitle={formTitleText}
               />
-            )}
-
-            <a
-              href={directWaLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={whatsappText}
-              className="w-full py-3.5 px-5 bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm cursor-pointer"
-            >
-              <WaIcon className="w-5 h-5" />
-              <span>{whatsappText}</span>
-            </a>
-
-            <div className="pt-2 space-y-2 text-xs text-slate-300 border-t border-white/10">
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-400 font-bold">✓</span>
-                <span>Free hotel pickup in Hurghada &amp; Sahl Hasheesh</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-emerald-400 font-bold">✓</span>
-                <span>Flexible diving days during your stay</span>
-              </div>
             </div>
-          </div>
-        </aside>
+          </aside>
+        )}
       </div>
 
       {internalLinksSection && (
-        <div className="mt-16">
+        <div className="mt-12">
           {renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
         </div>
       )}
@@ -895,19 +862,19 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
   if (!faqs || faqs.length === 0) return null;
 
   return (
-    <section className="pt-2 space-y-4">
-      <h2 className="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
-      <div className="space-y-3">
+    <section className="pt-2 space-y-3">
+      <h2 className="text-lg sm:text-xl font-bold text-white">Frequently Asked Questions</h2>
+      <div className="space-y-2.5">
         {faqs.map((item, idx) => (
           <details
             key={idx}
-            className="group bg-[#0b1322] border border-white/10 rounded-2xl p-4"
+            className="group bg-[#0b1322] border border-white/10 rounded-xl p-3.5"
           >
-            <summary className="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-3">
+            <summary className="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-3 text-sm">
               <span>{item.question}</span>
               <span className="text-sky-400 text-sm">+</span>
             </summary>
-            <p className="mt-2.5 text-slate-300 text-sm leading-relaxed">{item.answer}</p>
+            <p className="mt-2 text-slate-300 text-xs sm:text-sm leading-relaxed">{item.answer}</p>
           </details>
         ))}
       </div>
@@ -916,9 +883,9 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
 }
 
 function renderPricingBreakdown(includedContent: any, notIncludedContent: any, pricingDetailsContent: any, locale: string) {
-  const incTitle = locale === 'de' ? 'Inbegriffen' : locale === 'fr' ? 'Inclus' : locale === 'pl' ? 'W cenie' : 'Includes';
-  const notIncTitle = locale === 'de' ? 'Nicht inbegriffen' : locale === 'fr' ? 'Non inclus' : locale === 'pl' ? 'Nie zawarte' : 'Not suitable / Extras';
-  const detailsTitle = locale === 'de' ? 'Wichtige Informationen' : locale === 'fr' ? 'Informations importantes' : locale === 'pl' ? 'Ważne informacje' : 'Important information';
+  const incTitle = locale === 'de' ? 'Inbegriffen' : locale === 'fr' ? 'Inclus' : locale === 'pl' ? 'W cenie' : 'Included in Price';
+  const notIncTitle = locale === 'de' ? 'Nicht inbegriffen' : locale === 'fr' ? 'Non inclus' : locale === 'pl' ? 'Nie zawarte' : 'Not Included / Extras';
+  const detailsTitle = locale === 'de' ? 'Wichtige Informationen' : locale === 'fr' ? 'Informations importantes' : locale === 'pl' ? 'Ważne informacje' : 'Important Information';
 
   const extractItems = (content: any): string[] => {
     if (!content) return [];
@@ -937,16 +904,16 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
   const notIncludedItems = extractItems(notIncludedContent);
 
   return (
-    <div className="space-y-8 border-t border-white/10 pt-8">
+    <div className="space-y-6 border-t border-white/10 pt-6">
       {includedItems.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start border-b border-white/10 pb-8">
-          <div className="md:col-span-3">
-            <h3 className="text-base sm:text-lg font-bold text-white">{incTitle}</h3>
-          </div>
-          <div className="md:col-span-9 space-y-2.5">
+        <div className="bg-[#0b1322] border border-sky-500/20 rounded-2xl p-5 sm:p-6 space-y-3">
+          <h3 className="text-base sm:text-lg font-bold text-sky-300">{incTitle}</h3>
+          <div className="space-y-2.5">
             {includedItems.map((item, idx) => (
-              <div key={idx} className="flex items-start gap-3 text-slate-200 text-sm leading-relaxed">
-                <span className="text-emerald-400 font-bold mt-0.5 shrink-0">✓</span>
+              <div key={idx} className="flex items-start gap-3 text-slate-100 text-sm leading-relaxed">
+                <span className="w-5 h-5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
+                  ●
+                </span>
                 <span>{item}</span>
               </div>
             ))}
@@ -955,14 +922,14 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start border-b border-white/10 pb-8">
-          <div className="md:col-span-3">
-            <h3 className="text-base sm:text-lg font-bold text-white">{notIncTitle}</h3>
-          </div>
-          <div className="md:col-span-9 space-y-2.5">
+        <div className="bg-[#0b1120] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3">
+          <h3 className="text-base sm:text-lg font-bold text-slate-200">{notIncTitle}</h3>
+          <div className="space-y-2.5">
             {notIncludedItems.map((item, idx) => (
               <div key={idx} className="flex items-start gap-3 text-slate-300 text-sm leading-relaxed">
-                <span className="text-rose-400 font-bold mt-0.5 shrink-0">✕</span>
+                <span className="w-5 h-5 rounded-full bg-slate-800 border border-slate-600 text-slate-400 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
+                  ○
+                </span>
                 <span>{item}</span>
               </div>
             ))}
@@ -971,11 +938,9 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {pricingDetailsContent && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start border-b border-white/10 pb-8">
-          <div className="md:col-span-3">
-            <h3 className="text-base sm:text-lg font-bold text-white">{detailsTitle}</h3>
-          </div>
-          <div className="md:col-span-9 text-slate-200 text-sm leading-relaxed">
+        <div className="bg-[#0b1322] border border-sky-500/20 rounded-2xl p-5 sm:p-6 space-y-2">
+          <h3 className="text-base sm:text-lg font-bold text-sky-300">{detailsTitle}</h3>
+          <div className="text-slate-200 text-sm leading-relaxed">
             {Array.isArray(pricingDetailsContent) ? (
               <PortableText value={pricingDetailsContent} components={portableTextComponents} />
             ) : (
@@ -1088,7 +1053,7 @@ function renderSingleSection(
     return (
       <section
         key={index}
-        className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-lg"
+        className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-lg"
       >
         <div
           className={`md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950 ${
@@ -1147,7 +1112,7 @@ function renderSingleSection(
     const subtitleContent = section.subtitle?.[currentLang] || section.subtitle?.en;
 
     return (
-      <section key={index} className="bg-[#0b1322] border border-white/10 rounded-2xl p-6 sm:p-8 text-start shadow-lg space-y-4">
+      <section key={index} className="bg-[#0b1322] border border-white/10 rounded-2xl p-5 sm:p-6 text-start shadow-lg space-y-4">
         {heroBadge && (
           <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-400/30">
             {heroBadge}
@@ -1156,7 +1121,7 @@ function renderSingleSection(
         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
           {section.title?.[currentLang] || section.title?.en}
         </h2>
-        <div className="text-slate-200 max-w-none text-start text-sm sm:text-base leading-relaxed w-full">
+        <div className="text-slate-200 max-w-none text-start text-sm leading-relaxed w-full">
           {subtitleContent && <PortableText value={subtitleContent} components={portableTextComponents} />}
         </div>
         {heroBtnText && (
@@ -1177,7 +1142,7 @@ function renderSingleSection(
           </div>
         ) : resolvedHeroImage ? (
           <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3">
-            <Image src={resolvedHeroImage} alt={`${heroAltTitle} - ${BRAND_NAME} Hurghada`} title={heroAltTitle} fill sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" />
+            <Image src={resolvedHeroImage} alt={`${heroAltTitle} - ${BRAND_NAME} Hurghada`} title={heroAltTitle} fill sizes="100vw" className="object-cover" />
           </div>
         ) : null}
       </section>
@@ -1224,7 +1189,7 @@ function renderSingleSection(
         {(section.sectionTitle?.[currentLang] || section.sectionTitle?.en) && (
           <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{section.sectionTitle?.[currentLang] || section.sectionTitle?.en}</h2>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {section.cards?.map((card: any, cIdx: number) => {
             const resolvedTitle =
               card.linkedTitle?.[currentLang] ||
@@ -1264,7 +1229,7 @@ function renderSingleSection(
                         title={resolvedTitle}
                         fill
                         priority={cIdx === 0}
-                        sizes="(max-width: 768px) 100vw, 50vw"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     </div>
@@ -1276,13 +1241,14 @@ function renderSingleSection(
                   </div>
 
                   {displayPrice && (
-                    <p className="text-sm font-bold text-sky-300 mb-2">
-                      Price: {displayPrice} per person
-                    </p>
+                    <div className="flex items-baseline gap-1.5 mb-2">
+                      <span className="text-xl sm:text-2xl font-black text-sky-300">{displayPrice}</span>
+                      <span className="text-xs text-slate-400 font-medium">/ person</span>
+                    </div>
                   )}
 
                   {cardDescContent && (
-                    <div className="text-slate-300 text-sm mb-3 leading-relaxed">
+                    <div className="text-slate-300 text-xs sm:text-sm mb-3 leading-relaxed line-clamp-3">
                       {Array.isArray(cardDescContent) ? (
                         <PortableText value={cardDescContent} components={portableTextComponents} />
                       ) : (
