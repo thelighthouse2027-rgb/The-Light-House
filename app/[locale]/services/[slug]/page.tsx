@@ -21,7 +21,7 @@ const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
 const CARD_SURFACE_CLASS =
-  'bg-[#0b1322] border border-white/10 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/40';
+  'bg-black border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/45';
 const BTN_PRIMARY_CLASS =
   'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all duration-300 shadow text-sm cursor-pointer hover:scale-[1.02]';
 const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-bold text-start text-white';
@@ -716,7 +716,7 @@ export default async function ServiceDetailPage({
 
   if (!pageData) {
     return (
-      <main className="min-h-screen pt-40 text-center text-white">
+      <main className="min-h-screen pt-40 text-center text-white bg-black">
         <h1 className="text-3xl font-bold mb-4">Service Not Found</h1>
         <p className="text-slate-400 mb-6">Could not find service with slug: {slug}</p>
         <Link href={`/${locale}`} title="Back to Home" aria-label="Back to Home" className="text-sky-400 underline">
@@ -828,7 +828,7 @@ export default async function ServiceDetailPage({
   const mainColClass = bookingSection && !useWideCardsLayout ? 'lg:col-span-8' : 'w-full';
 
   return (
-    <main className="min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
+    <main className="min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white bg-black relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphItems }) }}
@@ -865,7 +865,7 @@ export default async function ServiceDetailPage({
         </div>
       </header>
 
-      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/10 bg-[#0b1322] shadow-2xl">
+      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl transition-all duration-500 hover:border-sky-400/45">
         <MediaFrame
           imageUrl={pageData.mainCoverImageUrl}
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
@@ -877,7 +877,7 @@ export default async function ServiceDetailPage({
       </div>
 
       {shortDescContent && (
-        <section className="mb-8 bg-[#0b1526] border border-sky-400/20 rounded-2xl p-5 sm:p-6 shadow-xl transition-all duration-500 hover:border-sky-400/40">
+        <section className="mb-8 bg-black border border-sky-400/25 rounded-2xl p-5 sm:p-6 shadow-xl transition-all duration-500 hover:border-sky-400/50">
           <h2 className="text-base sm:text-lg font-bold text-sky-300 mb-3 text-center">Overview</h2>
           <div className="text-slate-200 text-sm leading-relaxed text-center max-w-4xl mx-auto">
             <RichOrPlainText content={shortDescContent} />
@@ -925,7 +925,7 @@ export default async function ServiceDetailPage({
 
         {bookingSection && !useWideCardsLayout && (
           <aside id="booking" className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-24">
-            <div className="bg-[#0b1322] border border-sky-500/25 rounded-2xl p-4 shadow-xl space-y-3 text-xs [&_input]:py-2 [&_input]:text-xs [&_select]:py-2 [&_select]:text-xs [&_textarea]:py-1.5 [&_textarea]:text-xs [&_button[type='submit']]:py-2.5 [&_button[type='submit']]:text-xs">
+            <div className="bg-black border border-sky-500/30 rounded-2xl p-4 shadow-xl space-y-3 text-xs [&_input]:py-2 [&_input]:text-xs [&_select]:py-2 [&_select]:text-xs [&_textarea]:py-1.5 [&_textarea]:text-xs [&_button[type='submit']]:py-2.5 [&_button[type='submit']]:text-xs">
               {basePriceEur && (
                 <div className="flex items-baseline justify-between border-b border-white/10 pb-2.5">
                   <div className="flex items-baseline gap-1.5">
@@ -975,7 +975,7 @@ export default async function ServiceDetailPage({
 
 function QuickFactItem({ title, value }: { title: string; value: string }) {
   return (
-    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/60 border border-white/5 transition-colors hover:border-sky-400/30">
+    <div className="flex items-start gap-3 p-3 rounded-xl bg-black border border-white/10 transition-colors hover:border-sky-400/40">
       <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
         ●
       </div>
@@ -1038,7 +1038,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
   return (
     <div className="space-y-6 border-t border-white/10 pt-6">
       {includedItems.length > 0 && (
-        <div className={`${CARD_SURFACE_CLASS} border-sky-500/20 p-5 sm:p-6 space-y-3`}>
+        <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-3`}>
           <h3 className="text-base sm:text-lg font-bold text-sky-300">{incTitle}</h3>
           <div className="space-y-2.5">
             {includedItems.map((item) => (
@@ -1054,12 +1054,12 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className="bg-[#0b1120] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-white/20">
+        <div className="bg-black border border-white/15 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-sky-400/35">
           <h3 className="text-base sm:text-lg font-bold text-slate-200">{notIncTitle}</h3>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
               <div key={item} className="flex items-start gap-3 text-slate-300 text-sm leading-relaxed">
-                <span className="w-5 h-5 rounded-full bg-slate-800 border border-slate-600 text-slate-400 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
+                <span className="w-5 h-5 rounded-full bg-zinc-900 border border-white/15 text-slate-400 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
                   ○
                 </span>
                 <span>{item}</span>
@@ -1070,7 +1070,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {pricingDetailsContent && (
-        <div className={`${CARD_SURFACE_CLASS} border-sky-500/20 p-5 sm:p-6 space-y-2`}>
+        <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-2`}>
           <h3 className="text-base sm:text-lg font-bold text-sky-300">{detailsTitle}</h3>
           <div className="text-slate-200 text-sm leading-relaxed">
             <RichOrPlainText content={pricingDetailsContent} />
@@ -1138,7 +1138,7 @@ function renderCardActions(
       data-ai-trigger="true"
       title={aiGuideText}
       aria-label={aiGuideText}
-      className="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-sky-200 font-semibold rounded-xl transition-all text-center shadow text-xs flex items-center justify-center gap-1 border border-sky-500/20 cursor-pointer"
+      className="w-full py-2 px-3 bg-black hover:bg-zinc-900 text-sky-200 font-semibold rounded-xl transition-all text-center shadow text-xs flex items-center justify-center gap-1 border border-sky-500/25 cursor-pointer"
     >
       <span>✨</span>
       <span className="truncate">{aiGuideText}</span>
@@ -1173,7 +1173,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
       className={`${CARD_SURFACE_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
     >
       <div
-        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950 ${
+        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/15 bg-black ${
           isImageLeft ? 'md:order-1' : 'md:order-2'
         }`}
       >
@@ -1186,7 +1186,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
           wrapperClass="relative w-full h-full"
         />
         {!videoUrl && !resolvedImage && (
-          <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-400 text-sm">
+          <div className="w-full h-full bg-black flex items-center justify-center text-slate-400 text-sm">
             No Media Available
           </div>
         )}
@@ -1219,7 +1219,7 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
   return (
     <section key={key} className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 text-start space-y-4`}>
       {heroBadge && (
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-400/30">
+        <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-black text-sky-300 border border-sky-400/35">
           {heroBadge}
         </span>
       )}
@@ -1232,7 +1232,7 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
           <PrimaryCtaLink href={heroBtnUrl} label={heroBtnText} className="inline-flex items-center gap-2 px-6 py-3" />
         </div>
       )}
-      <div className="group rounded-xl overflow-hidden mt-3 bg-black border border-white/10">
+      <div className="group rounded-xl overflow-hidden mt-3 bg-black border border-white/15">
         <MediaFrame
           imageUrl={resolvedHeroImage}
           videoUrl={videoUrl}
@@ -1268,7 +1268,7 @@ function renderSliderSection(section: any, currentLang: SupportedLocale, formatU
                 wrapperClass="relative aspect-video w-full overflow-hidden"
               />
               {captionText && (
-                <div className="p-3.5 flex items-center justify-between">
+                <div className="p-3.5 flex items-center justify-between bg-black">
                   <span className="font-semibold text-white text-sm">{captionText}</span>
                   {slideHref && (
                     <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs text-sky-400 hover:underline">
@@ -1331,7 +1331,7 @@ function renderGridCardsSection(
           return (
             <div
               key={cardKey}
-              className="min-w-[85%] md:min-w-0 snap-center bg-[#0b1120] border border-white/10 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 hover:-translate-y-1 transition-all duration-300"
+              className="min-w-[85%] md:min-w-0 snap-center bg-black border border-white/15 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 hover:-translate-y-1 transition-all duration-300"
             >
               <input type="checkbox" id={modalId} className="peer hidden" />
               <div>
@@ -1341,7 +1341,7 @@ function renderGridCardsSection(
                   title={resolvedTitle}
                   priority={cIdx === 0}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5"
+                  wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5 border border-white/10"
                 />
 
                 <h3 className="text-lg font-bold text-white mb-1.5 leading-snug">{resolvedTitle}</h3>
@@ -1365,7 +1365,7 @@ function renderGridCardsSection(
                       feat?.featureText ? (
                         <div
                           key={feat._key || `${cardKey}-feat-${fIdx}`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 border border-white/10 rounded-lg text-[11px] font-medium text-slate-200"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black border border-white/15 rounded-lg text-[11px] font-medium text-slate-200"
                         >
                           {feat.emoji && <span className="text-sky-400 text-xs">{feat.emoji}</span>}
                           <span>{feat.featureText}</span>
@@ -1382,7 +1382,7 @@ function renderGridCardsSection(
               {showWa && (
                 <div className="hidden peer-checked:flex fixed inset-0 z-[99999] items-center justify-center p-4">
                   <label htmlFor={modalId} className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
-                  <div className="relative z-10 bg-[#0b1322] border border-sky-500/25 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
+                  <div className="relative z-10 bg-black border border-sky-500/35 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
                     <h3 className="text-base font-medium text-slate-100 mb-2">Select an app to open</h3>
                     <p className="text-[11px] text-slate-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
                     <div className="flex items-center justify-center gap-8 mb-6 w-full">
@@ -1397,7 +1397,7 @@ function renderGridCardsSection(
                             aria-label={`Chat with ${item.label}`}
                             className="flex flex-col items-center gap-2 group cursor-pointer"
                           >
-                            <div className="relative w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center border border-white/10 group-hover:border-[#22c55e] shadow-md">
+                            <div className="relative w-14 h-14 bg-black rounded-2xl flex items-center justify-center border border-white/15 group-hover:border-[#22c55e] shadow-md">
                               <WaIcon className="w-8 h-8 text-[#22c55e]" />
                             </div>
                             <span className="text-xs font-medium text-slate-300">{item.label}</span>
@@ -1443,10 +1443,10 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
                   alt={`${pageTitle} - ${BRAND_NAME}`}
                   title={pageTitle}
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  wrapperClass="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/5"
+                  wrapperClass="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/10"
                 />
                 {!page.imageUrl && (
-                  <div className="w-full h-32 bg-slate-800 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">
+                  <div className="w-full h-32 bg-black border border-white/10 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">
                     No Image Available
                   </div>
                 )}
