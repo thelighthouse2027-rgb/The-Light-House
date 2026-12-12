@@ -209,6 +209,38 @@ function extractSlugFromPath(rawPath: string | undefined | null): string {
   }
 }
 
+function extractKeyPoints(content: any, maxPoints = 3): string[] {
+  if (!content) return [];
+  const rawLines: string[] = [];
+
+  if (Array.isArray(content)) {
+    for (const block of content) {
+      if (typeof block === 'string') {
+        rawLines.push(block);
+      } else if (Array.isArray(block?.children)) {
+        rawLines.push(block.children.map((c: any) => c?.text || '').join(''));
+      }
+    }
+  } else if (typeof content === 'string') {
+    rawLines.push(...content.split(/\n+/));
+  }
+
+  const combined = rawLines.join(' ').replaceAll(/\s+/g, ' ').trim();
+  if (!combined) return [];
+
+  const sentences = combined
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 12);
+
+  const sourceList = sentences.length > 0 ? sentences : [combined];
+  return sourceList.slice(0, maxPoints).map((item) => {
+    const words = item.split(/\s+/).filter(Boolean);
+    if (words.length <= 14) return item;
+    return `${words.slice(0, 14).join(' ')}…`;
+  });
+}
+
 function makeOffer(price: number, validUntil: string, url: string, name: string, description: string, inStock: boolean) {
   return {
     '@type': 'Offer',
@@ -458,8 +490,8 @@ export async function generateMetadata({
 
 const portableTextComponents = {
   list: {
-    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-200 text-[15px] sm:text-base">{children}</ul>,
-    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2.5 my-3 text-slate-200 text-[15px] sm:text-base">{children}</ol>,
+    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-100 text-[15px] sm:text-base">{children}</ul>,
+    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2.5 my-3 text-slate-100 text-[15px] sm:text-base">{children}</ol>,
   },
   listItem: {
     bullet: ({ children }: any) => (
@@ -473,14 +505,14 @@ const portableTextComponents = {
   block: {
     h2: ({ children }: any) => <h2 className="text-lg sm:text-xl font-extrabold text-white mt-5 mb-2">{children}</h2>,
     h3: ({ children }: any) => <h3 className="text-sm sm:text-base uppercase tracking-wider font-extrabold text-sky-300 mt-4 mb-2">{children}</h3>,
-    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-200 text-[15px] sm:text-base">{children}</p>,
+    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-100 text-[15px] sm:text-base">{children}</p>,
   },
   marks: {
     link: ({ value, children }: any) => {
       const href = value?.href || '#';
       const linkTitle = typeof children === 'string' ? children : 'External Link';
       return (
-        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-400 hover:underline font-bold">
+        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-300 hover:underline font-bold">
           {children}
         </Link>
       );
@@ -493,7 +525,7 @@ function RichOrPlainText({ content }: { content: any }) {
   if (Array.isArray(content)) {
     return <PortableText value={content} components={portableTextComponents} />;
   }
-  return <p className="m-0 text-[15px] sm:text-base leading-relaxed">{String(content)}</p>;
+  return <p className="m-0 text-[15px] sm:text-base leading-relaxed text-slate-100">{String(content)}</p>;
 }
 
 function MediaFrame({
@@ -515,14 +547,14 @@ function MediaFrame({
 }) {
   if (videoUrl) {
     return (
-      <div className={wrapperClass}>
+      <div className={`${wrapperClass} shadow-[0_4px_12px_rgba(0,0,0,0.35)]`}>
         <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
       </div>
     );
   }
   if (imageUrl) {
     return (
-      <div className={wrapperClass}>
+      <div className={`${wrapperClass} shadow-[0_4px_12px_rgba(0,0,0,0.35)]`}>
         <Image
           src={imageUrl}
           alt={alt}
@@ -870,7 +902,7 @@ export default async function ServiceDetailPage({
         </div>
       </header>
 
-      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl transition-all duration-500 hover:border-sky-400/50">
+      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/15 bg-black shadow-[0_6px_18px_rgba(0,0,0,0.4)] transition-all duration-500 hover:border-sky-400/50">
         <MediaFrame
           imageUrl={pageData.mainCoverImageUrl}
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
@@ -1332,6 +1364,7 @@ function renderGridCardsSection(
           const cardBtnText = resolveLocalizedText(card.cardCtaText, currentLang, 'View Packages');
           const cardBtnUrl = formatUrl(resolveLocalizedText(card.cardCtaUrl, currentLang), card.linkedSlug || card.serviceSlug || '#');
           const cardDescContent = resolveMultiLangValue(card.cardDesc, currentLang);
+          const summaryPoints = extractKeyPoints(cardDescContent, 3);
           const livePrice = resolveCardLivePrice(card);
           const displayPrice = livePrice
             ? `€${livePrice}`
@@ -1372,10 +1405,15 @@ function renderGridCardsSection(
                   </div>
                 )}
 
-                {cardDescContent && (
-                  <div className="text-slate-300 text-sm mb-3 leading-relaxed line-clamp-3">
-                    <RichOrPlainText content={cardDescContent} />
-                  </div>
+                {summaryPoints.length > 0 && (
+                  <ul className="space-y-1.5 mb-3 text-slate-200 text-xs sm:text-sm leading-snug">
+                    {summaryPoints.map((point) => (
+                      <li key={point} className="flex items-start gap-2">
+                        <span className="text-sky-400 font-black mt-0.5 shrink-0">•</span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
 
                 {displayFeatures.length > 0 && (
