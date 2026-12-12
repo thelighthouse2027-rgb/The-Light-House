@@ -619,7 +619,7 @@ export default {
     },
 
     // ==========================================
-    // TAB 7: SEO & GEO Settings (مؤهلة لمحركات البحث والذكاء الاصطناعي)
+    // TAB 7: SEO & GEO Settings (مؤهلة لمحركات البحث والذكاء الاصطناعي بالترجمة التلقائية)
     // ==========================================
     {
       name: 'seo',
@@ -645,41 +645,36 @@ export default {
           'فقرة واضحة ومباشرة تلخص الخدمة والسعر والموقع والاعتماد لتسهيل اقتباسها في Google AI Overview و ChatGPT.',
       }
     ),
-    {
-      name: 'targetKeywords',
-      title: 'Target SEO & GEO Keywords (الكلمات المفتاحية المستهدفة)',
-      type: 'array',
-      of: [{ type: 'string' }],
-      options: { layout: 'tags' },
-      group: 'seo',
-      description: 'أضف الكلمات المفتاحية للرحلة أو الكورس أو المقال (مثال: 1 day diving hurghada, long beach resort diving)',
-    },
-    {
-      name: 'geoEntities',
-      title: '📍 GEO Dive Sites & Local Entities (مواقع الغوص والكيانات الجغرافية)',
-      type: 'array',
-      of: [{ type: 'string' }],
-      options: { layout: 'tags' },
-      group: 'seo',
-      description:
-        'مثال: Long Beach Resort Hurghada, Sahl Hasheesh, Ras Disha, Abu Hashish, Gotta Makadi, Sharm El Arab, PADI #7181, CDWS #101289',
-    },
+    createMultiLangField(
+      'targetKeywords',
+      'Target SEO & GEO Keywords (الكلمات المفتاحية المستهدفة باللغات الأربع)',
+      {
+        asTextarea: true,
+        rows: 2,
+        group: 'seo',
+        description:
+          'اكتب الكلمات المفتاحية مفصولة بفاصلة في EN واضغط Auto-Translate (مثال: 3 day diving package hurghada, 6 dives hurghada, long beach resort diving)',
+      }
+    ),
+    createMultiLangField(
+      'geoEntities',
+      '📍 GEO Dive Sites & Local Entities (مواقع الغوص والكيانات الجغرافية باللغات الأربع)',
+      {
+        asTextarea: true,
+        rows: 2,
+        group: 'seo',
+        description:
+          'مثال: Long Beach Resort Hurghada, Sahl Hasheesh, Ras Disha, Abu Hashish, Gotta Makadi, Sharm El Arab, PADI #7181, CDWS #101289',
+      }
+    ),
     {
       name: 'geoFacts',
       title: 'GEO Quick Facts (حقائق منظمة للذكاء الاصطناعي ومحركات البحث)',
       type: 'object',
       group: 'seo',
       fields: [
-        {
-          name: 'duration',
-          title: 'Duration / Schedule (المدة)',
-          type: 'string',
-        },
-        {
-          name: 'divesCount',
-          title: 'Dives Count (عدد الغطسات - إن وجد)',
-          type: 'string',
-        },
+        createMultiLangField('duration', 'Duration / Schedule (المدة باللغات الأربع)'),
+        createMultiLangField('divesCount', 'Dives Count (عدد الغطسات باللغات الأربع)'),
         {
           name: 'skillLevel',
           title: 'Skill Level / Audience (المستوى المناسب)',
@@ -693,12 +688,7 @@ export default {
             ],
           },
         },
-        {
-          name: 'departurePoint',
-          title: 'Departure / Location (نقطة الانطلاق)',
-          type: 'string',
-          initialValue: 'Long Beach Resort, Hurghada, Red Sea',
-        },
+        createMultiLangField('departurePoint', 'Departure / Location (نقطة الانطلاق باللغات الأربع)'),
       ],
     },
     {
