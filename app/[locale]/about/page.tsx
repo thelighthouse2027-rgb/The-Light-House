@@ -409,4 +409,163 @@ export default async function AboutPage({
             </div>
 
             {/* 2. PADI */}
-            <div className="bg-zinc-900/40 border border-
+            <div className="bg-zinc-900/40 border border-white/10 hover:border-sky-500/40 rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 shadow-xl group">
+              <div>
+                <div className="w-20 h-16 relative bg-white/10 backdrop-blur-md rounded-2xl p-2 mb-5 flex items-center justify-center border border-white/10 group-hover:scale-105 transition-transform">
+                  <Image
+                    src="/padi.webp"
+                    alt="PADI Dive Center Logo"
+                    fill
+                    className="object-contain p-1"
+                  />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">{currentContent.padiTitle}</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed mb-6">
+                  {currentContent.padiDesc}
+                </p>
+              </div>
+
+              <a
+                href={PADI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 px-4 rounded-xl bg-sky-500/15 hover:bg-sky-600 border border-sky-400/40 text-sky-300 hover:text-white text-xs font-bold transition-all duration-300 flex items-center justify-between shadow-md group/btn cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-lg bg-sky-500/20 flex items-center justify-center font-black text-[10px] text-sky-300 group-hover/btn:text-white tracking-tighter">
+                    PADI
+                  </span>
+                  <span>{currentContent.verifyLink}</span>
+                </div>
+                <FaExternalLinkAlt className="text-xs opacity-70 group-hover/btn:opacity-100" />
+              </a>
+            </div>
+
+            {/* 3. ISO */}
+            <div className="bg-zinc-900/40 border border-white/10 hover:border-emerald-500/40 rounded-3xl p-6 flex flex-col justify-between transition-all duration-300 shadow-xl group">
+              <div>
+                <div className="w-16 h-16 rounded-2xl bg-emerald-600/15 border border-emerald-500/30 flex items-center justify-center p-2 mb-5 group-hover:scale-105 transition-transform">
+                  <FaShieldAlt className="text-3xl text-emerald-400" />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">{currentContent.isoTitle}</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed mb-6">
+                  {currentContent.isoDesc}
+                </p>
+              </div>
+
+              <div className="w-full py-3 px-4 rounded-xl bg-emerald-600/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold flex items-center justify-center text-center">
+                <span>{currentContent.isoDesc}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* الكروت السابقة pp.webp */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-8">
+            <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-8 md:p-10 hover:border-sky-500/50 transition-all duration-300 shadow-xl">
+              <div className="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-sky-400 mb-6 font-bold text-xl">
+                01
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-4">{t('card1Title')}</h3>
+              <p className="text-zinc-300 text-sm md:text-base leading-relaxed font-light">
+                {t('card1Desc')}
+              </p>
+            </div>
+
+            <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-8 md:p-10 hover:border-sky-500/50 transition-all duration-300 shadow-xl">
+              <div className="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-center text-sky-400 mb-6 font-bold text-xl">
+                02
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-4">{t('card2Title')}</h3>
+              <p className="text-zinc-300 text-sm md:text-base leading-relaxed font-light">
+                {t('card2Desc')}
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 relative h-[450px] lg:h-[580px] rounded-[2.5rem] overflow-hidden border border-white/10 shadow-2xl group">
+            <Image
+              src="/pp.webp"
+              alt="The Light House Experience"
+              title="The Light House Experience"
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+          </div>
+        </div>
+
+        {/* قسم السلامة والأمان */}
+        <div className="relative rounded-[2.5rem] overflow-hidden bg-gradient-to-r from-blue-950/50 via-zinc-900/60 to-black border border-sky-500/30 p-8 md:p-14 shadow-2xl">
+          <div className="relative z-10 max-w-3xl">
+            <h3 className="text-3xl md:text-4xl font-extrabold text-white mb-6">{t('safetyTitle')}</h3>
+            <p className="text-zinc-300 text-base md:text-lg leading-relaxed font-light">
+              {t('safetyDesc')}
+            </p>
+          </div>
+        </div>
+
+        {/* معرض الصور */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-8 md:p-10 flex flex-col justify-between">
+            <div>
+              <h3 className="text-2xl font-bold text-white mb-4">{t('discoverTitle')}</h3>
+              <p className="text-zinc-300 text-sm md:text-base leading-relaxed font-light mb-6">
+                {t('discoverDesc')}
+              </p>
+            </div>
+            <div className="relative h-64 rounded-2xl overflow-hidden border border-white/10">
+              <Image
+                src="/ppp.webp"
+                alt="Red Sea Diving"
+                title="Red Sea Diving"
+                fill
+                className="object-cover hover:scale-105 transition-transform duration-500"
+              />
+            </div>
+          </div>
+
+          <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-8 md:p-10 flex flex-col justify-between">
+            <div>
+              <h3 className="text-2xl font-bold text-white mb-4">{t('levelTitle')}</h3>
+              <p className="text-zinc-300 text-sm md:text-base leading-relaxed font-light mb-6">
+                {t('levelDesc')}
+              </p>
+            </div>
+            <div className="relative h-64 rounded-2xl overflow-hidden border border-white/10">
+              <Image
+                src="/pppp.webp"
+                alt="Diving Experience"
+                title="Diving Experience"
+                fill
+                className="object-cover hover:scale-105 transition-transform duration-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* زر التواصل */}
+        <div className="text-center max-w-3xl mx-auto space-y-8 pt-10">
+          <h3 className="text-3xl md:text-4xl font-extrabold text-white">
+            {t('passionTitle')}
+          </h3>
+          <p className="text-zinc-300 text-base md:text-lg leading-relaxed font-light">
+            {t('passionDesc')}
+          </p>
+
+          <div className="pt-6">
+            <Link
+              href={`/${lang}/contact`}
+              title={t('ctaBtn')}
+              aria-label={t('ctaBtn')}
+              className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-bold rounded-2xl transition-all shadow-[0_0_25px_rgba(37,99,235,0.45)] hover:scale-105 cursor-pointer"
+            >
+              {t('ctaBtn')}
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
