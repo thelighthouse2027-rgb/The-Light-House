@@ -20,9 +20,10 @@ type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
-const CARD_SURFACE_CLASS = 'bg-[#0b1322] border border-white/10 rounded-2xl shadow-lg';
+const CARD_SURFACE_CLASS =
+  'bg-[#0b1322] border border-white/10 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/40';
 const BTN_PRIMARY_CLASS =
-  'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow text-sm cursor-pointer';
+  'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all duration-300 shadow text-sm cursor-pointer hover:scale-[1.02]';
 const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-bold text-start text-white';
 const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
 
@@ -40,6 +41,41 @@ function toTitleCase(rawTitle: string): string {
       return lower.charAt(0).toUpperCase() + lower.slice(1);
     })
     .join(' ');
+}
+
+function formatCleanDisplayTitle(rawTitle: string): string {
+  const clean = String(rawTitle || '').trim();
+  if (!clean) return BRAND_NAME;
+
+  const withoutParentheses = clean.replaceAll(/\([^)]*\)/g, '').trim();
+  const beforeColon = withoutParentheses.split(':')[0]?.trim() || withoutParentheses;
+  const trimmedLocation = beforeColon
+    .replace(/\s+(?:in|at|from)\s+(?:Hurghada|Long Beach Resort|Sahl Hasheesh).*$/i, '')
+    .trim();
+
+  const candidate = trimmedLocation.length >= 6 ? trimmedLocation : beforeColon;
+  const words = candidate.split(/\s+/).filter(Boolean);
+  const compact = words.length > 6 ? words.slice(0, 6).join(' ') : candidate;
+  return toTitleCase(compact);
+}
+
+function resolveSectionHeading(
+  rawSectionTitle: any,
+  currentLang: SupportedLocale,
+  pageName: string,
+  fallbackLabel: string
+): string {
+  const resolved = resolveLocalizedText(rawSectionTitle, currentLang).trim();
+  if (!resolved) return fallbackLabel;
+
+  const normSection = resolved.toLowerCase().replaceAll(/[^a-z0-9\s]/g, '').trim();
+  const normPage = String(pageName || '').toLowerCase().replaceAll(/[^a-z0-9\s]/g, '').trim();
+
+  if (!normSection || normSection === normPage || normSection.includes(normPage) || normPage.includes(normSection)) {
+    return fallbackLabel;
+  }
+
+  return toTitleCase(resolved);
 }
 
 const PROFILES = [
@@ -105,7 +141,7 @@ const SKILL_LEVEL_LABELS: Record<string, string> = {
 };
 
 const WaIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 24 24">
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
     <path d={WA_PATH} />
   </svg>
 );
@@ -159,8 +195,8 @@ function extractSlugFromPath(rawPath: string | undefined | null): string {
   if (!rawPath) return '';
   const withoutQuery = String(rawPath).split('?')[0].split('#')[0].trim();
   const segments = withoutQuery.split('/').filter(Boolean);
-  if (segments.length === 0) return '';
   const lastSeg = segments.at(-1) || '';
+  if (!lastSeg) return '';
   try {
     return decodeURIComponent(lastSeg).toLowerCase();
   } catch {
@@ -489,7 +525,7 @@ function MediaFrame({
           fill
           priority={priority}
           sizes={sizes}
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
         />
       </div>
     );
@@ -692,6 +728,7 @@ export default async function ServiceDetailPage({
 
   const { currentLang, pageName, canonicalUrl: canonicalPageUrl } = buildRouteInfo(locale, slug, pageData);
   const mainImage = pageData.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
+  const displayHeading = formatCleanDisplayTitle(pageName);
   const backText = getBackText(locale);
   const aiGuideText = 'Ask AI Guide';
   const whatsappText = getWhatsappText(locale);
@@ -797,53 +834,52 @@ export default async function ServiceDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphItems }) }}
       />
 
-      <div className="mb-3">
+      <div className="mb-4 flex items-center justify-between">
         <Link
           href={`/${currentLang}`}
           title={backText}
           aria-label={backText}
           className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-xs sm:text-sm"
         >
-          <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
           </svg>
           <span>{backText}</span>
         </Link>
       </div>
 
-      <header className="mb-5 text-start space-y-2">
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight">
-          {toTitleCase(pageName)}
+      <header className="mb-6 text-center space-y-2.5 max-w-4xl mx-auto">
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
+          {displayHeading}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-300">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-300">
           <span className="inline-flex items-center gap-1 font-semibold text-white">
             <span className="text-sky-400">★ 4.9</span>
-            <span className="text-slate-400">(182 reviews)</span>
+            <span className="text-slate-400">(182)</span>
           </span>
           <span className="text-slate-600">•</span>
-          <span className="text-sky-300 font-semibold">PADI #7181 &amp; CDWS #101289</span>
+          <span className="text-sky-300 font-semibold">PADI #7181</span>
           <span className="text-slate-600">•</span>
-          <span>Long Beach Resort, Hurghada</span>
+          <span>Long Beach, Hurghada</span>
         </div>
       </header>
 
-      <MediaFrame
-        imageUrl={pageData.mainCoverImageUrl}
-        alt={`${pageName} - ${BRAND_NAME} Hurghada`}
-        title={pageName}
-        sizes="100vw"
-        priority
-        wrapperClass="relative w-full h-[240px] sm:h-[340px] md:h-[420px] rounded-2xl overflow-hidden mb-8 border border-white/10 shadow-xl"
-      />
+      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/10 bg-[#0b1322] shadow-2xl">
+        <MediaFrame
+          imageUrl={pageData.mainCoverImageUrl}
+          alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
+          title={displayHeading}
+          sizes="100vw"
+          priority
+          wrapperClass="relative w-full h-[260px] sm:h-[380px] md:h-[460px] overflow-hidden"
+        />
+      </div>
 
       {shortDescContent && (
-        <section className="mb-8 bg-[#0b1526] border border-sky-400/25 rounded-2xl p-5 sm:p-6 shadow-xl">
-          <div className="flex items-center justify-between flex-wrap gap-2 mb-3 pb-2.5 border-b border-white/10">
-            <h2 className="text-base sm:text-lg font-bold text-sky-300">Highlights &amp; Overview</h2>
-            <span className="text-xs text-slate-400">{BRAND_NAME} • Hurghada</span>
-          </div>
-          <div className="text-slate-200 text-sm leading-relaxed">
+        <section className="mb-8 bg-[#0b1526] border border-sky-400/20 rounded-2xl p-5 sm:p-6 shadow-xl transition-all duration-500 hover:border-sky-400/40">
+          <h2 className="text-base sm:text-lg font-bold text-sky-300 mb-3 text-center">Overview</h2>
+          <div className="text-slate-200 text-sm leading-relaxed text-center max-w-4xl mx-auto">
             <RichOrPlainText content={shortDescContent} />
           </div>
         </section>
@@ -851,9 +887,20 @@ export default async function ServiceDetailPage({
 
       <div className={`grid grid-cols-1 ${layoutColsClass} gap-8 items-start`}>
         <div className={`${mainColClass} space-y-8`}>
+          {mainSections.length > 0 && (
+            <div className="space-y-8">
+              {renderSections(mainSections, currentLang, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
+            </div>
+          )}
+
+          {hasPricingBreakdown &&
+            renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
+
+          {renderFaqSection(validFaqs)}
+
           {hasQuickFacts && (
-            <section className="border-b border-white/10 pb-6 space-y-4">
-              <h2 className="text-lg sm:text-xl font-bold text-white">About this activity</h2>
+            <section className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 space-y-4`}>
+              <h2 className="text-lg sm:text-xl font-bold text-white text-center">About this activity</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {durationFact && <QuickFactItem title="Duration & Boat Schedule" value={String(durationFact)} />}
@@ -874,17 +921,6 @@ export default async function ServiceDetailPage({
               </div>
             </section>
           )}
-
-          {mainSections.length > 0 && (
-            <div className="space-y-8">
-              {renderSections(mainSections, currentLang, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
-            </div>
-          )}
-
-          {hasPricingBreakdown &&
-            renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
-
-          {renderFaqSection(validFaqs)}
         </div>
 
         {bookingSection && !useWideCardsLayout && (
@@ -939,7 +975,7 @@ export default async function ServiceDetailPage({
 
 function QuickFactItem({ title, value }: { title: string; value: string }) {
   return (
-    <div className="flex items-start gap-3">
+    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/60 border border-white/5 transition-colors hover:border-sky-400/30">
       <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
         ●
       </div>
@@ -962,7 +998,7 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
           <details key={item.question} className={`group ${CARD_SURFACE_CLASS} rounded-xl p-3.5`}>
             <summary className="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-3 text-sm">
               <span>{item.question}</span>
-              <span className="text-sky-400 text-sm">+</span>
+              <span className="text-sky-400 text-sm transition-transform duration-300 group-open:rotate-45">+</span>
             </summary>
             <p className="mt-2 text-slate-300 text-xs sm:text-sm leading-relaxed">{item.answer}</p>
           </details>
@@ -1018,7 +1054,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className="bg-[#0b1120] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg">
+        <div className="bg-[#0b1120] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-white/20">
           <h3 className="text-base sm:text-lg font-bold text-slate-200">{notIncTitle}</h3>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
@@ -1128,7 +1164,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
   const buttonUrl = formatUrl(resolveLocalizedText(section.ctaUrl, currentLang), '#booking');
   const resolvedImage = section.imageUrl || section.bgImageUrl;
   const videoUrl = section.bgVideoUrl || section.videoUrl;
-  const sectionTitle = resolveLocalizedText(section.title, currentLang, pageName);
+  const sectionTitle = resolveSectionHeading(section.title, currentLang, pageName, 'Experience Highlights');
   const descContent = resolveMultiLangValue(section.description, currentLang);
 
   return (
@@ -1137,7 +1173,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
       className={`${CARD_SURFACE_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
     >
       <div
-        className={`md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950 ${
+        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950 ${
           isImageLeft ? 'md:order-1' : 'md:order-2'
         }`}
       >
@@ -1176,7 +1212,7 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
   const videoUrl = section.bgVideoUrl;
   const heroBtnText = resolveLocalizedText(section.ctaText, currentLang);
   const heroBtnUrl = formatUrl(resolveLocalizedText(section.ctaUrl, currentLang), '#booking');
-  const heroTitle = resolveLocalizedText(section.title, currentLang, pageName);
+  const heroTitle = resolveSectionHeading(section.title, currentLang, pageName, 'Trip & Dive Details');
   const heroBadge = resolveLocalizedText(section.badge, currentLang);
   const subtitleContent = resolveMultiLangValue(section.subtitle, currentLang);
 
@@ -1187,7 +1223,7 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
           {heroBadge}
         </span>
       )}
-      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">{heroTitle}</h2>
+      <h2 className="text-xl sm:text-2xl font-bold text-white">{heroTitle}</h2>
       <div className="text-slate-200 max-w-none text-start text-sm leading-relaxed w-full">
         <RichOrPlainText content={subtitleContent} />
       </div>
@@ -1196,14 +1232,16 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
           <PrimaryCtaLink href={heroBtnUrl} label={heroBtnText} className="inline-flex items-center gap-2 px-6 py-3" />
         </div>
       )}
-      <MediaFrame
-        imageUrl={resolvedHeroImage}
-        videoUrl={videoUrl}
-        alt={`${heroTitle} - ${BRAND_NAME} Hurghada`}
-        title={heroTitle}
-        sizes="100vw"
-        wrapperClass="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3 bg-black"
-      />
+      <div className="group rounded-xl overflow-hidden mt-3 bg-black border border-white/10">
+        <MediaFrame
+          imageUrl={resolvedHeroImage}
+          videoUrl={videoUrl}
+          alt={`${heroTitle} - ${BRAND_NAME} Hurghada`}
+          title={heroTitle}
+          sizes="100vw"
+          wrapperClass="relative w-full h-[240px] sm:h-[340px] overflow-hidden"
+        />
+      </div>
     </section>
   );
 }
@@ -1213,12 +1251,15 @@ function renderSliderSection(section: any, currentLang: SupportedLocale, formatU
   return (
     <div key={key} className="space-y-4">
       {sliderTitle && <h2 className={SECTION_TITLE_CLASS}>{sliderTitle}</h2>}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 sm:grid sm:grid-cols-2 md:grid-cols-3 sm:overflow-visible sm:pb-0">
         {section.slides?.map((slide: any, sIdx: number) => {
           const captionText = resolveLocalizedText(slide.caption, currentLang, pageName);
           const slideHref = resolveLocalizedText(slide.slideUrl, currentLang);
           return (
-            <div key={slide._key || `${key}-slide-${sIdx}`} className={`${CARD_SURFACE_CLASS} overflow-hidden group`}>
+            <div
+              key={slide._key || `${key}-slide-${sIdx}`}
+              className={`${CARD_SURFACE_CLASS} min-w-[82%] sm:min-w-0 snap-center overflow-hidden group hover:-translate-y-1`}
+            >
               <MediaFrame
                 imageUrl={slide.imageUrl}
                 alt={`${captionText} - ${BRAND_NAME}`}
@@ -1261,13 +1302,14 @@ function renderGridCardsSection(
   return (
     <div key={key} className="space-y-5">
       {gridHeading && <h2 className={SECTION_TITLE_CLASS}>{gridHeading}</h2>}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-5 pb-2 md:grid md:grid-cols-2 lg:grid-cols-3 md:overflow-visible md:pb-0">
         {section.cards?.map((card: any, cIdx: number) => {
-          const resolvedTitle =
+          const resolvedTitle = formatCleanDisplayTitle(
             resolveLocalizedText(card.linkedTitle, currentLang) ||
-            resolveLocalizedText(card.cardTitle, currentLang) ||
-            pageName ||
-            `${BRAND_NAME} Hurghada`;
+              resolveLocalizedText(card.cardTitle, currentLang) ||
+              pageName ||
+              BRAND_NAME
+          );
           const cardBtnText = resolveLocalizedText(card.cardCtaText, currentLang, 'View Packages');
           const cardBtnUrl = formatUrl(resolveLocalizedText(card.cardCtaUrl, currentLang), card.linkedSlug || card.serviceSlug || '#');
           const cardDescContent = resolveMultiLangValue(card.cardDesc, currentLang);
@@ -1289,7 +1331,7 @@ function renderGridCardsSection(
           return (
             <div
               key={cardKey}
-              className="bg-[#0b1120] border border-white/10 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 transition-all duration-300"
+              className="min-w-[85%] md:min-w-0 snap-center bg-[#0b1120] border border-white/10 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 hover:-translate-y-1 transition-all duration-300"
             >
               <input type="checkbox" id={modalId} className="peer hidden" />
               <div>
@@ -1302,10 +1344,7 @@ function renderGridCardsSection(
                   wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5"
                 />
 
-                <h2 className="text-lg font-bold text-white mb-1 leading-snug">{resolvedTitle}</h2>
-                <div className="flex items-center gap-1.5 text-sky-400 text-xs font-medium mb-2 w-max">
-                  <span>{BRAND_NAME}</span>
-                </div>
+                <h3 className="text-lg font-bold text-white mb-1.5 leading-snug">{resolvedTitle}</h3>
 
                 {displayPrice && (
                   <div className="flex items-baseline gap-1.5 mb-2">
@@ -1389,7 +1428,7 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
         {section.pages?.map((page: any) => {
           if (!page?.slug) return null;
           const pageUrl = `/${currentLang}/services/${page.slug}`;
-          const pageTitle = resolveLocalizedText(page.title, currentLang, 'Service');
+          const pageTitle = formatCleanDisplayTitle(resolveLocalizedText(page.title, currentLang, 'Service'));
           return (
             <Link
               key={page.slug}
