@@ -822,7 +822,6 @@ export default async function ServiceDetailPage({
   const hasHeroImage = mainSections.some(
     (s: any) => s._type === 'heroSection' && (s.imageUrl || s.bgImageUrl)
   );
-  const hasCardsSection = mainSections.some((s: any) => s._type === 'gridCardsSection');
 
   const basePriceEur =
     typeof pageData.basePriceEur === 'number' && pageData.basePriceEur > 0 ? pageData.basePriceEur : null;
@@ -922,7 +921,7 @@ export default async function ServiceDetailPage({
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
           title={displayHeading}
           sizes="(max-width: 1024px) 100vw, 80vw"
-          priority={!hasHeroImage && !hasCardsSection}
+          priority={!hasHeroImage}
           wrapperClass="relative w-full h-[260px] sm:h-[380px] md:h-[460px] overflow-hidden"
         />
       </div>
@@ -1401,8 +1400,7 @@ function renderGridCardsSection(
   aiGuideText: string,
   whatsappText: string,
   basePriceEur: number | null,
-  resolveCardLivePrice: PriceResolver,
-  hasHeroImage: boolean
+  resolveCardLivePrice: PriceResolver
 ) {
   const gridHeading = resolveLocalizedText(section.sectionTitle, currentLang);
 
@@ -1447,13 +1445,12 @@ function renderGridCardsSection(
                   imageUrl={card.cardImageUrl}
                   alt={`${resolvedTitle} - ${BRAND_NAME} Hurghada`}
                   title={resolvedTitle}
-                  priority={!hasHeroImage && index === 0 && cIdx === 0}
-                  sizes="(max-width: 640px) 520px, (max-width: 1024px) 50vw, 33vw"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5 border border-white/10"
                   fadeBottom
                 />
 
-                <p className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</p>
+                <h3 className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</h3>
 
                 {displayPrice && (
                   <div className="flex items-baseline gap-1.5 mb-2.5">
@@ -1600,19 +1597,7 @@ function renderSingleSection(
     case 'sliderSection':
       return renderSliderSection(section, currentLang, formatUrl, key, pageName);
     case 'gridCardsSection':
-      return renderGridCardsSection(
-        section,
-        currentLang,
-        formatUrl,
-        key,
-        index,
-        pageName,
-        aiGuideText,
-        whatsappText,
-        basePriceEur,
-        resolveCardLivePrice,
-        hasHeroImage
-      );
+      return renderGridCardsSection(section, currentLang, formatUrl, key, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice);
     case 'customHtmlSection': {
       const customTitle = resolveLocalizedText(section.sectionTitle, currentLang);
       return (
