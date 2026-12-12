@@ -18,43 +18,56 @@ const LANGUAGES = [
   { code: 'de', title: 'DE' },
   { code: 'fr', title: 'FR' },
   { code: 'pl', title: 'PL' },
-];
+] as const;
 
-const createLangFields = (asTextarea: boolean = false, rows: number = 3) =>
-  LANGUAGES.map((lang) => ({
-    name: lang.code,
-    title: lang.title,
-    type: asTextarea ? 'text' : 'string',
-    ...(asTextarea ? { rows } : {}),
-  }));
+type LangCode = (typeof LANGUAGES)[number]['code'];
+
+interface CreateMultiLangFieldOptions {
+  isArray?: boolean;
+  group?: string;
+  asTextarea?: boolean;
+  rows?: number;
+  description?: string;
+}
 
 const createMultiLangField = (
   name: string,
   title: string,
-  isArray: boolean = false,
-  group?: string
-) => ({
-  name,
-  title,
-  type: 'object',
-  ...(group ? { group } : {}),
-  components: {
-    input: AutoTranslateInput,
-  },
-  fields: LANGUAGES.map((lang) => ({
-    name: lang.code,
-    title: lang.title,
-    type: isArray ? 'array' : 'string',
-    ...(isArray
-      ? {
-          of: [
-            { type: 'block' },
-            { type: 'image', options: { hotspot: true } },
-          ],
-        }
-      : {}),
-  })),
-});
+  options: CreateMultiLangFieldOptions = {}
+) => {
+  const {
+    isArray = false,
+    group,
+    asTextarea = false,
+    rows = 3,
+    description,
+  } = options;
+
+  return {
+    name,
+    title,
+    type: 'object',
+    ...(group ? { group } : {}),
+    ...(description ? { description } : {}),
+    components: {
+      input: AutoTranslateInput,
+    },
+    fields: LANGUAGES.map((lang: { code: LangCode; title: string }) => ({
+      name: lang.code,
+      title: lang.title,
+      type: isArray ? 'array' : asTextarea ? 'text' : 'string',
+      ...(asTextarea && !isArray ? { rows } : {}),
+      ...(isArray
+        ? {
+            of: [
+              { type: 'block' },
+              { type: 'image', options: { hotspot: true } },
+            ],
+          }
+        : {}),
+    })),
+  };
+};
 
 // دالة مشتركة لأزرار الـ CTA والروابط
 const createCtaFields = () => [
@@ -120,23 +133,26 @@ export default {
       },
       initialValue: 'general',
     },
-    {
-      ...createMultiLangField('pageTitle', 'Trip / Page / Article Title باللغات الأربع (AutoTranslate Pro)', false, 'main'),
-    },
+    createMultiLangField(
+      'pageTitle',
+      'Trip / Page / Article Title باللغات الأربع (AutoTranslate Pro)',
+      { group: 'main' }
+    ),
     {
       name: 'slug',
       title: 'رابط الصفحة (Slug)',
       type: 'slug',
       group: 'main',
       options: {
-        source: (doc: any) => doc.pageTitle?.en || 'page',
+        source: (doc: { pageTitle?: { en?: string } }) => doc?.pageTitle?.en || 'page',
         maxLength: 96,
       },
     },
-    {
-      // تم تفعيل isArray: true ليدعم التنسيق الكامل + الترجمة التلقائية
-      ...createMultiLangField('shortDescription', 'Trip / Article Summary & Description (يدعم التنسيق + الترجمة التلقائية)', true, 'main'),
-    },
+    createMultiLangField(
+      'shortDescription',
+      'Trip / Article Summary & Description (يدعم التنسيق + الترجمة التلقائية)',
+      { isArray: true, group: 'main' }
+    ),
 
     // ==========================================
     // TAB 2: Pricing & Currency (FX Live Sync + Rich Text & AutoTranslate)
@@ -150,18 +166,21 @@ export default {
         input: PriceFxInput,
       },
     },
-    {
-      // يدعم التنسيق (نقاط، قوائم، عريض) + الترجمة التلقائية للغات الأربع
-      ...createMultiLangField('includedInPrice', '✅ Included in Price (ما يشمله السعر - يدعم التنسيق والنقاط والترجمة التلقائية)', true, 'pricing'),
-    },
-    {
-      // يدعم التنسيق (نقاط، قوائم، عريض) + الترجمة التلقائية للغات الأربع
-      ...createMultiLangField('notIncludedInPrice', '❌ Not Included / Extra Fees (غير مشمول في السعر - يدعم التنسيق والنقاط والترجمة التلقائية)', true, 'pricing'),
-    },
-    {
-      // حقل إضافي لكتابة أي محتوى أو جداول أو تفاصيل أسعار منسقة
-      ...createMultiLangField('pricingDetails', '📋 Additional Pricing Details & Content (محتوى وتفاصيل إضافية للأسعار والباقات - يدعم التنسيق والترجمة)', true, 'pricing'),
-    },
+    createMultiLangField(
+      'includedInPrice',
+      '✅ Included in Price (ما يشمله السعر - يدعم التنسيق والنقاط والترجمة التلقائية)',
+      { isArray: true, group: 'pricing' }
+    ),
+    createMultiLangField(
+      'notIncludedInPrice',
+      '❌ Not Included / Extra Fees (غير مشمول في السعر - يدعم التنسيق والنقاط والترجمة التلقائية)',
+      { isArray: true, group: 'pricing' }
+    ),
+    createMultiLangField(
+      'pricingDetails',
+      '📋 Additional Pricing Details & Content (محتوى وتفاصيل إضافية للأسعار والباقات - يدعم التنسيق والترجمة)',
+      { isArray: true, group: 'pricing' }
+    ),
 
     // ==========================================
     // TAB 3: Capacity & Ops
@@ -280,7 +299,9 @@ export default {
           fields: [
             createMultiLangField('badge', 'الشارة العليا (Badge)'),
             createMultiLangField('title', 'العنوان الرئيسي'),
-            createMultiLangField('subtitle', 'الوصف أو العنوان الفرعي (يدعم التنسيق والترجمة التلقائية)', true),
+            createMultiLangField('subtitle', 'الوصف أو العنوان الفرعي (يدعم التنسيق والترجمة التلقائية)', {
+              isArray: true,
+            }),
             {
               name: 'bgImage',
               title: 'صورة الخلفية',
@@ -340,23 +361,25 @@ export default {
               title: 'الصورة',
               type: 'image',
               options: { hotspot: true },
-              hidden: ({ parent }: { parent?: any }) => parent?.mediaType !== 'image',
+              hidden: ({ parent }: { parent?: { mediaType?: string } }) => parent?.mediaType !== 'image',
             },
             {
               name: 'videoFile',
               title: 'ملف الفيديو المرفوع',
               type: 'file',
               options: { accept: 'video/*' },
-              hidden: ({ parent }: { parent?: any }) => parent?.mediaType !== 'videoFile',
+              hidden: ({ parent }: { parent?: { mediaType?: string } }) => parent?.mediaType !== 'videoFile',
             },
             {
               name: 'videoUrl',
               title: 'رابط الفيديو الخارجي',
               type: 'url',
-              hidden: ({ parent }: { parent?: any }) => parent?.mediaType !== 'videoUrl',
+              hidden: ({ parent }: { parent?: { mediaType?: string } }) => parent?.mediaType !== 'videoUrl',
             },
             createMultiLangField('title', 'العنوان'),
-            createMultiLangField('description', 'الوصف (يدعم التنسيق والتنقيط والترجمة التلقائية)', true),
+            createMultiLangField('description', 'الوصف (يدعم التنسيق والتنقيط والترجمة التلقائية)', {
+              isArray: true,
+            }),
             ...createCtaFields(),
           ],
         },
@@ -403,7 +426,9 @@ export default {
                   title: 'كارت / خدمة',
                   fields: [
                     createMultiLangField('cardTitle', 'عنوان الكارت / الخدمة'),
-                    createMultiLangField('cardDesc', 'وصف الكارت / نبذة مختصرة (يدعم التنسيق والترجمة التلقائية)', true),
+                    createMultiLangField('cardDesc', 'وصف الكارت / نبذة مختصرة (يدعم التنسيق والترجمة التلقائية)', {
+                      isArray: true,
+                    }),
                     {
                       name: 'cardImage',
                       title: 'صورة الكارت',
@@ -501,7 +526,7 @@ export default {
                         layout: 'radio',
                       },
                       initialValue: LIGHTHOUSE_WHATSAPP,
-                      hidden: ({ parent }: { parent?: any }) => !parent?.showWhatsApp,
+                      hidden: ({ parent }: { parent?: { showWhatsApp?: boolean } }) => !parent?.showWhatsApp,
                     },
                     {
                       name: 'hasMiniSlider',
@@ -514,7 +539,7 @@ export default {
                       title: 'صور السلايدر المصغر',
                       type: 'array',
                       of: [{ type: 'image' }],
-                      hidden: ({ parent }: { parent?: any }) => !parent?.hasMiniSlider,
+                      hidden: ({ parent }: { parent?: { hasMiniSlider?: boolean } }) => !parent?.hasMiniSlider,
                     },
                   ],
                 },
@@ -594,7 +619,7 @@ export default {
     },
 
     // ==========================================
-    // TAB 7: SEO & GEO Settings
+    // TAB 7: SEO & GEO Settings (مؤهلة لمحركات البحث والذكاء الاصطناعي)
     // ==========================================
     {
       name: 'seo',
@@ -603,9 +628,23 @@ export default {
       group: 'seo',
       fields: [
         createMultiLangField('metaTitle', 'عنوان الصفحة لمحركات البحث (Meta Title)'),
-        createMultiLangField('metaDescription', 'وصف الصفحة لمحركات البحث (Meta Description)'),
+        createMultiLangField('metaDescription', 'وصف الصفحة لمحركات البحث (Meta Description)', {
+          asTextarea: true,
+          rows: 3,
+        }),
       ],
     },
+    createMultiLangField(
+      'aiAnswerSummary',
+      '🤖 AI Direct Answer Summary (ملخص إجابة مباشر للذكاء الاصطناعي GEO)',
+      {
+        asTextarea: true,
+        rows: 4,
+        group: 'seo',
+        description:
+          'فقرة واضحة ومباشرة تلخص الخدمة والسعر والموقع والاعتماد لتسهيل اقتباسها في Google AI Overview و ChatGPT.',
+      }
+    ),
     {
       name: 'targetKeywords',
       title: 'Target SEO & GEO Keywords (الكلمات المفتاحية المستهدفة)',
@@ -613,7 +652,17 @@ export default {
       of: [{ type: 'string' }],
       options: { layout: 'tags' },
       group: 'seo',
-      description: 'أضف الكلمات المفتاحية للرحلة أو الكورس أو المقال (مثال: scuba diving hurghada, padi course hurghada)',
+      description: 'أضف الكلمات المفتاحية للرحلة أو الكورس أو المقال (مثال: 1 day diving hurghada, long beach resort diving)',
+    },
+    {
+      name: 'geoEntities',
+      title: '📍 GEO Dive Sites & Local Entities (مواقع الغوص والكيانات الجغرافية)',
+      type: 'array',
+      of: [{ type: 'string' }],
+      options: { layout: 'tags' },
+      group: 'seo',
+      description:
+        'مثال: Long Beach Resort Hurghada, Sahl Hasheesh, Ras Disha, Abu Hashish, Gotta Makadi, Sharm El Arab, PADI #7181, CDWS #101289',
     },
     {
       name: 'geoFacts',
@@ -663,18 +712,11 @@ export default {
           name: 'faqItem',
           title: 'FAQ Item',
           fields: [
-            {
-              name: 'question',
-              title: 'Question (EN / DE / FR / PL)',
-              type: 'object',
-              fields: createLangFields(false),
-            },
-            {
-              name: 'answer',
-              title: 'Answer (EN / DE / FR / PL)',
-              type: 'object',
-              fields: createLangFields(true, 3),
-            },
+            createMultiLangField('question', 'Question (EN / DE / FR / PL)'),
+            createMultiLangField('answer', 'Answer (EN / DE / FR / PL)', {
+              asTextarea: true,
+              rows: 3,
+            }),
           ],
           preview: {
             select: {
@@ -697,7 +739,23 @@ export default {
       max: 'capacityOps.maxCapacity',
       media: 'mainCoverImage',
     },
-    prepare({ title, slug, price, isActive, booked, max, media }: any) {
+    prepare({
+      title,
+      slug,
+      price,
+      isActive,
+      booked,
+      max,
+      media,
+    }: {
+      title?: string;
+      slug?: string;
+      price?: number;
+      isActive?: boolean;
+      booked?: number;
+      max?: number;
+      media?: unknown;
+    }) {
       const statusDot = isActive === false ? '⚪' : '🟢';
       const priceTag = price ? `€${price}` : '';
       const seatsTag = booked !== undefined && max ? ` • ${booked}/${max} seats` : '';
