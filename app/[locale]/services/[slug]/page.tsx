@@ -160,7 +160,7 @@ function extractSlugFromPath(rawPath: string | undefined | null): string {
   const withoutQuery = String(rawPath).split('?')[0].split('#')[0].trim();
   const segments = withoutQuery.split('/').filter(Boolean);
   if (segments.length === 0) return '';
-  const lastSeg = segments[segments.length - 1];
+  const lastSeg = segments.at(-1) || '';
   try {
     return decodeURIComponent(lastSeg).toLowerCase();
   } catch {
@@ -690,7 +690,8 @@ export default async function ServiceDetailPage({
     );
   }
 
-  const { currentLang, safeSlug, pageName, canonicalUrl: canonicalPageUrl, mainImage } = buildRouteInfo(locale, slug, pageData);
+  const { currentLang, pageName, canonicalUrl: canonicalPageUrl } = buildRouteInfo(locale, slug, pageData);
+  const mainImage = pageData.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
   const backText = getBackText(locale);
   const aiGuideText = 'Ask AI Guide';
   const whatsappText = getWhatsappText(locale);
