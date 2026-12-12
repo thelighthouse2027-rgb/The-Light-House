@@ -20,10 +20,14 @@ type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
+const CARD_SURFACE_CLASS = 'bg-[#0b1322] border border-white/10 rounded-2xl shadow-lg';
+const BTN_PRIMARY_CLASS =
+  'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow text-sm cursor-pointer';
+const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-bold text-start text-white';
+const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
+
 type UrlFormatter = (rawUrl: string | undefined, defaultSlug: string) => string;
 type PriceResolver = (card: any) => number | null;
-
-const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
 
 function toTitleCase(rawTitle: string): string {
   const clean = String(rawTitle || '').trim();
@@ -32,9 +36,7 @@ function toTitleCase(rawTitle: string): string {
     .split(/\s+/)
     .map((word, idx) => {
       const lower = word.toLowerCase();
-      if (idx > 0 && MINOR_TITLE_WORDS.has(lower)) {
-        return lower;
-      }
+      if (idx > 0 && MINOR_TITLE_WORDS.has(lower)) return lower;
       return lower.charAt(0).toUpperCase() + lower.slice(1);
     })
     .join(' ');
@@ -53,59 +55,38 @@ const PROFILES = [
 
 const ALT_NAMES = [
   'The Lighthouse', 'The Lighthouse Hurghada', 'The Lighthouse Diving', 'The Lighthouse Diving Center',
-  'The Lighthouse Diving Centre', 'The Lighthouse Diving Hurghada', 'The Lighthouse Diving Center Hurghada',
-  'The Lighthouse Dive Center', 'The Lighthouse Dive Center Hurghada', 'The Light House Hurghada',
-  'The Light House Diving', 'The Light House Diving Center', 'The Light House Diving Center Hurghada',
-  'The Light House Dive Center Hurghada', 'The Lighthouse Center', 'The Light House Center',
-  'Center Lighthouse', 'Centre Lighthouse', 'Dive Center Lighthouse', 'Diving Center Lighthouse',
-  'Light diver Hurghada', 'light Hurghada', 'lighthouse', 'lighthouse diving', 'lighthouse Hurghada',
-  'Hurghada lighthouse', 'Diving lighthouse', 'lighthouse diving Hurghada', 'the lighthouse diving',
-  'the lighthouse diving Hurghada', 'lighthouse diving center', 'the lighthouse diving center',
-  'the light house diving center', 'diving center Hurghada lighthouse', 'Hurghada diving center lighthouse',
-  'Dahab lighthouse center', 'The Light House Tauchbasis Hurghada', 'lighthouse Tauchbasis Hurghada',
-  'The Light House Centre de Plongée Hurghada', 'lighthouse Centre de Plongée Hurghada',
-  'The Light House Centrum Nurkowe Hurghada', 'lighthouse Centrum Nurkowe Hurghada',
+  'The Lighthouse Diving Centre', 'The Lighthouse Dive Center', 'The Light House Hurghada',
+  'The Light House Diving', 'The Light House Diving Center', 'The Light House Dive Center',
+  'The Lighthouse Center', 'The Light House Center', 'Center Lighthouse', 'Dive Center Lighthouse',
+  'Diving Center Lighthouse', 'Light diver Hurghada', 'light Hurghada', 'lighthouse',
+  'lighthouse diving', 'lighthouse Hurghada', 'Hurghada lighthouse', 'Diving lighthouse',
+  'lighthouse diving center', 'the lighthouse diving center', 'the light house diving center',
+  'diving center Hurghada lighthouse', 'Dahab lighthouse center',
+  'The Light House Tauchbasis Hurghada', 'The Light House Centre de Plongée Hurghada',
+  'The Light House Centrum Nurkowe Hurghada',
 ];
 
 const KW = [
   'lighthouse', 'the lighthouse', 'the light house', 'light Hurghada', 'light diver Hurghada',
-  'lighthouse Hurghada', 'Hurghada lighthouse', 'the lighthouse Hurghada', 'the light house Hurghada',
-  'lighthouse diving', 'diving lighthouse', 'lighthouse diving Hurghada', 'the lighthouse diving',
-  'the lighthouse diving Hurghada', 'the light house diving', 'the light house diving Hurghada',
-  'lighthouse diving center', 'lighthouse diving centre', 'the lighthouse diving center',
-  'the light house diving center', 'the lighthouse center', 'the light house center',
-  'center lighthouse', 'centre lighthouse', 'dive center lighthouse', 'diving center lighthouse',
-  'the lighthouse diving center Hurghada', 'the light house diving center Hurghada',
-  'diving center Hurghada lighthouse', 'Hurghada diving center lighthouse', 'Dahab lighthouse center',
-  'diving in Hurghada', 'diving Hurghada', 'scuba diving Hurghada', 'scuba diving in Hurghada',
-  'diving center', 'diving center Hurghada', 'diving centre Hurghada', 'dive center Hurghada',
-  'best diving center in Hurghada', 'PADI diving center Hurghada', 'PADI dive center Hurghada',
+  'lighthouse Hurghada', 'Hurghada lighthouse', 'lighthouse diving', 'diving lighthouse',
+  'lighthouse diving center', 'the lighthouse diving center', 'the light house diving center',
+  'the lighthouse center', 'the light house center', 'dive center lighthouse', 'diving center lighthouse',
+  'diving in Hurghada', 'diving Hurghada', 'scuba diving Hurghada', 'diving center',
+  'diving center Hurghada', 'best diving center in Hurghada', 'PADI diving center Hurghada',
   'CDWS diving center Hurghada', 'Red Sea diving Hurghada', 'PADI courses Hurghada',
   'PADI Open Water Hurghada', 'PADI Advanced Open Water Hurghada', 'PADI Divemaster Hurghada',
-  'daily boat diving Hurghada', 'introductory dive Hurghada', 'beginner diving Hurghada',
-  'house reef diving Hurghada', 'Long Beach Resort Hurghada diving', 'Long Beach Resort diving center',
-  'Sahl Hasheesh diving', 'diving in Sahl Hasheesh', 'Sahl Hasheesh diving center',
-  'Dolphin House Hurghada', 'Dolphin House snorkeling Hurghada', 'snorkeling trips Hurghada',
-  'wreck diving Hurghada', 'SS Thistlegorm wreck diving', 'Abu Nuhas wreck diving',
-  'Red Sea sea safari Hurghada',
-  'Tauchen in Hurghada', 'Tauchen Hurghada', 'Tauchbasis Hurghada', 'Tauchcenter Hurghada',
-  'Tauchschule Hurghada', 'Beste Tauchbasis Hurghada', 'PADI Tauchbasis Hurghada',
-  'PADI Tauchkurse Hurghada', 'lighthouse Tauchen Hurghada', 'Hurghada lighthouse Tauchen',
-  'light Hurghada Tauchen', 'The Lighthouse Tauchbasis Hurghada', 'Long Beach Resort Hurghada Tauchen',
+  'daily boat diving Hurghada', 'introductory dive Hurghada', 'house reef diving Hurghada',
+  'Long Beach Resort Hurghada diving', 'Sahl Hasheesh diving', 'Dolphin House Hurghada',
+  'snorkeling trips Hurghada', 'wreck diving Hurghada', 'SS Thistlegorm wreck diving',
+  'Abu Nuhas wreck diving', 'Red Sea sea safari Hurghada',
+  'Tauchen in Hurghada', 'Tauchen Hurghada', 'Tauchbasis Hurghada', 'PADI Tauchbasis Hurghada',
+  'PADI Tauchkurse Hurghada', 'lighthouse Tauchen Hurghada', 'Long Beach Resort Hurghada Tauchen',
   'Sahl Hasheesh Tauchen', 'Schnuppertauchen Hurghada', 'Dolphin House Hurghada Schnorcheln',
-  'Wracktauchen Hurghada Thistlegorm',
-  'plongée à Hurghada', 'plongée Hurghada', 'plongée sous-marine Hurghada',
-  'centre de plongée Hurghada', 'club de plongée Hurghada', 'école de plongée Hurghada',
-  'centre PADI Hurghada', 'cours PADI Hurghada', 'lighthouse plongée Hurghada',
-  'Hurghada lighthouse plongée', 'light Hurghada plongée', 'The Lighthouse Centre de Plongée Hurghada',
-  'Long Beach Resort Hurghada Plongée', 'Sahl Hasheesh Plongée', 'baptême de plongée Hurghada',
-  'Dolphin House Hurghada Snorkeling', 'plongée épaves Mer Rouge Thistlegorm',
+  'plongée à Hurghada', 'plongée Hurghada', 'centre de plongée Hurghada', 'centre PADI Hurghada',
+  'cours PADI Hurghada', 'lighthouse plongée Hurghada', 'baptême de plongée Hurghada',
   'nurkowanie w Hurghadzie', 'nurkowanie Hurghada', 'centrum nurkowe Hurghada',
-  'baza nurkowa Hurghada', 'szkoła nurkowania Hurghada', 'centrum nurkowe PADI Hurghada',
-  'kursy PADI Hurghada', 'lighthouse nurkowanie Hurghada', 'Hurghada lighthouse nurkowanie',
-  'light Hurghada nurkowanie', 'The Lighthouse Centrum Nurkowe Hurghada',
-  'Long Beach Resort Hurghada Nurkowanie', 'Sahl Hasheesh Nurkowanie', 'nurkowanie próbne Hurghada',
-  'Dolphin House Hurghada Snorkeling', 'nurkowanie wrakowe Thistlegorm',
+  'centrum nurkowe PADI Hurghada', 'kursy PADI Hurghada', 'lighthouse nurkowanie Hurghada',
+  'nurkowanie próbne Hurghada', 'nurkowanie wrakowe Thistlegorm',
 ];
 
 const WA_LINES = [
@@ -116,6 +97,13 @@ const WA_LINES = [
 const WA_PATH =
   'M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z';
 
+const SKILL_LEVEL_LABELS: Record<string, string> = {
+  certified: 'Certified Divers Only',
+  'all-levels': 'All Levels / Beginners Welcome',
+  beginner: 'Beginners (No License Needed)',
+  snorkelers: 'Snorkelers & Non-Divers',
+};
+
 const WaIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24">
     <path d={WA_PATH} />
@@ -125,6 +113,18 @@ const WaIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
 const normalizeLocale = (locale: string): SupportedLocale =>
   (SUPPORTED_LOCALES as readonly string[]).includes(locale) ? (locale as SupportedLocale) : 'en';
 
+function resolveLocalizedText(value: any, currentLang: SupportedLocale, fallback = ''): string {
+  if (!value) return fallback;
+  if (typeof value === 'string') return value;
+  return value[currentLang] || value.en || fallback;
+}
+
+function resolveMultiLangValue(field: any, currentLang: SupportedLocale): any {
+  if (!field) return null;
+  if (typeof field === 'string' || Array.isArray(field)) return field;
+  return field[currentLang] || field.en || null;
+}
+
 function parsePrice(raw: unknown, fallback: number): number {
   if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) return raw;
   if (typeof raw === 'string') {
@@ -132,12 +132,6 @@ function parsePrice(raw: unknown, fallback: number): number {
     if (Number.isFinite(num) && num > 0) return num;
   }
   return fallback;
-}
-
-function resolveMultiLangValue(field: any, currentLang: SupportedLocale): any {
-  if (!field) return null;
-  if (typeof field === 'string' || Array.isArray(field)) return field;
-  return field[currentLang] || field.en || null;
 }
 
 function formatBoatSchedule(rawDuration: any): string {
@@ -149,23 +143,14 @@ function formatBoatSchedule(rawDuration: any): string {
 function formatSkillLevelLabel(rawLevel: any): string {
   const val = String(rawLevel || '').trim().toLowerCase();
   if (!val) return '';
-  if (val === 'certified') return 'Certified Divers Only';
-  if (val === 'all-levels') return 'All Levels / Beginners Welcome';
-  if (val === 'beginner') return 'Beginners (No License Needed)';
-  if (val === 'snorkelers') return 'Snorkelers & Non-Divers';
-  return String(rawLevel);
+  return SKILL_LEVEL_LABELS[val] || String(rawLevel);
 }
 
 function normalizeKeywords(rawKeywords: any, currentLang: SupportedLocale): string[] {
   const resolved = resolveMultiLangValue(rawKeywords, currentLang);
-  if (Array.isArray(resolved)) {
-    return resolved.map((k) => String(k).trim()).filter(Boolean);
-  }
+  if (Array.isArray(resolved)) return resolved.map((k) => String(k).trim()).filter(Boolean);
   if (typeof resolved === 'string' && resolved.trim()) {
-    return resolved
-      .split(/[,،]/)
-      .map((k) => k.trim())
-      .filter(Boolean);
+    return resolved.split(/[,،]/).map((k) => k.trim()).filter(Boolean);
   }
   return [];
 }
@@ -361,6 +346,15 @@ async function getFlexiblePage(slug: string, locale: string) {
   };
 }
 
+function buildRouteInfo(locale: string, slug: string, pageData: any) {
+  const currentLang = normalizeLocale(locale);
+  const safeSlug = encodeURIComponent(decodeURIComponent(slug).trim());
+  const pageName = resolveLocalizedText(pageData?.name, currentLang, BRAND_NAME);
+  const canonicalUrl = `${SITE_URL}/${currentLang}/services/${safeSlug}`;
+  const mainImage = pageData?.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
+  return { currentLang, safeSlug, pageName, canonicalUrl, mainImage };
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -368,26 +362,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const pageData = await getFlexiblePage(slug, locale);
+  const { currentLang, safeSlug, pageName, canonicalUrl, mainImage } = buildRouteInfo(locale, slug, pageData);
 
-  const currentLang = normalizeLocale(locale);
-  const safeSlug = encodeURIComponent(decodeURIComponent(slug).trim());
-
-  const fallbackTitle =
-    typeof pageData?.name === 'object'
-      ? pageData.name?.[currentLang] || pageData.name?.en || BRAND_NAME
-      : pageData?.name || BRAND_NAME;
-
-  const canonicalUrl = `${SITE_URL}/${currentLang}/services/${safeSlug}`;
   const metaDescription =
     pageData?.metaDescription ||
-    `Diving in Hurghada — Explore ${fallbackTitle} with ${BRAND_NAME} (The Lighthouse / Hurghada lighthouse / lighthouse diving / The Lighthouse Center) at Long Beach Resort, Sahl Hasheesh Road, Hurghada (PADI #7181 & CDWS #101289).`;
-  const ogImage = pageData?.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
+    `Diving in Hurghada — Explore ${pageName} with ${BRAND_NAME} (The Lighthouse / Hurghada lighthouse / lighthouse diving / The Lighthouse Center) at Long Beach Resort, Sahl Hasheesh Road, Hurghada (PADI #7181 & CDWS #101289).`;
   const isIndexable = Boolean(pageData);
   const pageKeywords = normalizeKeywords(pageData?.targetKeywords, currentLang);
   const resolvedKeywords = pageKeywords.length > 0 ? Array.from(new Set([...pageKeywords, ...KW])) : KW;
 
   return {
-    title: pageData?.metaTitle || `${fallbackTitle} | ${BRAND_NAME}, Hurghada Lighthouse & Dive Center Lighthouse`,
+    title: pageData?.metaTitle || `${pageName} | ${BRAND_NAME}, Hurghada Lighthouse & Dive Center Lighthouse`,
     description: metaDescription,
     keywords: resolvedKeywords,
     robots: {
@@ -413,19 +398,19 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: pageData?.metaTitle || fallbackTitle,
+      title: pageData?.metaTitle || pageName,
       description: metaDescription,
       url: canonicalUrl,
       siteName: `${BRAND_NAME} Diving Center Hurghada`,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: `${fallbackTitle} - ${BRAND_NAME} Hurghada` }],
+      images: [{ url: mainImage, width: 1200, height: 630, alt: `${pageName} - ${BRAND_NAME} Hurghada` }],
       locale: currentLang,
       type: pageData?.pageCategory === 'articles' ? 'article' : 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: pageData?.metaTitle || fallbackTitle,
+      title: pageData?.metaTitle || pageName,
       description: metaDescription,
-      images: [ogImage],
+      images: [mainImage],
     },
   };
 }
@@ -462,6 +447,64 @@ const portableTextComponents = {
   },
 };
 
+function RichOrPlainText({ content }: { content: any }) {
+  if (!content) return null;
+  if (Array.isArray(content)) {
+    return <PortableText value={content} components={portableTextComponents} />;
+  }
+  return <p className="m-0">{String(content)}</p>;
+}
+
+function MediaFrame({
+  imageUrl,
+  videoUrl,
+  alt,
+  title,
+  sizes,
+  wrapperClass,
+  priority = false,
+}: {
+  imageUrl?: string;
+  videoUrl?: string;
+  alt: string;
+  title: string;
+  sizes: string;
+  wrapperClass: string;
+  priority?: boolean;
+}) {
+  if (videoUrl) {
+    return (
+      <div className={wrapperClass}>
+        <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
+      </div>
+    );
+  }
+  if (imageUrl) {
+    return (
+      <div className={wrapperClass}>
+        <Image
+          src={imageUrl}
+          alt={alt}
+          title={title}
+          fill
+          priority={priority}
+          sizes={sizes}
+          className="object-cover group-hover:scale-105 transition-transform duration-500"
+        />
+      </div>
+    );
+  }
+  return null;
+}
+
+function PrimaryCtaLink({ href, label, className = '' }: { href: string; label: string; className?: string }) {
+  return (
+    <Link href={href} title={label} aria-label={label} className={`${BTN_PRIMARY_CLASS} ${className}`.trim()}>
+      <span>{label}</span>
+    </Link>
+  );
+}
+
 function getBackText(locale: string): string {
   if (locale === 'ar') return 'العودة للرئيسية';
   if (locale === 'de') return 'Zurück zur Startseite';
@@ -476,139 +519,49 @@ function getWhatsappText(locale: string): string {
   return 'Book via WhatsApp';
 }
 
-export default async function ServiceDetailPage({
-  params,
-}: {
-  params: Promise<{ locale: string; slug: string }>;
+function buildGraphItems(params: {
+  currentLang: SupportedLocale;
+  pageData: any;
+  pageName: string;
+  canonicalPageUrl: string;
+  mainImage: string;
+  plainShortDescription: string;
+  durationFact: string | null;
+  departureFact: string | null;
+  pageKeywords: string[];
+  numericPrice: number;
+  priceValidUntil: string;
+  remainingSeats: number | null;
+  formatUrl: UrlFormatter;
+  resolveCardLivePrice: PriceResolver;
 }) {
-  const { locale, slug } = await params;
-  const pageData = await getFlexiblePage(slug, locale);
-
-  if (!pageData) {
-    return (
-      <main className="min-h-screen pt-40 text-center text-white">
-        <h1 className="text-3xl font-bold mb-4">Service Not Found</h1>
-        <p className="text-slate-400 mb-6">Could not find service with slug: {slug}</p>
-        <Link href={`/${locale}`} title="Back to Home" aria-label="Back to Home" className="text-sky-400 underline">
-          Back to Home
-        </Link>
-      </main>
-    );
-  }
-
-  const currentLang = normalizeLocale(locale);
-  const safeSlug = encodeURIComponent(decodeURIComponent(slug).trim());
-  const backText = getBackText(locale);
-  const aiGuideText = 'Ask AI Guide';
-  const whatsappText = getWhatsappText(locale);
-
-  const pageName =
-    typeof pageData.name === 'object'
-      ? pageData.name?.[currentLang] || pageData.name?.en || 'Service'
-      : pageData.name;
-
-  const priceMap = new Map<string, number>();
-  for (const item of pageData.livePrices || []) {
-    if (item?.slug && typeof item?.price === 'number' && item.price > 0) {
-      priceMap.set(String(item.slug).trim().toLowerCase(), item.price);
-    }
-  }
-
-  const resolveCardLivePrice: PriceResolver = (card: any) => {
-    if (typeof card?.linkedPrice === 'number' && card.linkedPrice > 0) {
-      return card.linkedPrice;
-    }
-    const candidateSlugs = [
-      card?.linkedSlug,
-      card?.serviceSlug,
-      extractSlugFromPath(card?.cardCtaUrl?.[currentLang]),
-      extractSlugFromPath(card?.cardCtaUrl?.en),
-    ]
-      .map((s) => String(s || '').trim().toLowerCase())
-      .filter(Boolean);
-
-    for (const candidate of candidateSlugs) {
-      const found = priceMap.get(candidate);
-      if (typeof found === 'number' && found > 0) {
-        return found;
-      }
-    }
-    return null;
-  };
-
-  const formatUrl: UrlFormatter = (rawUrl, defaultSlug) => {
-    const target = rawUrl || defaultSlug;
-    if (!target) return `/${currentLang}`;
-    if (target.startsWith('http') || target.startsWith('#')) return target;
-    const cleanPath = target.startsWith('/') ? target : `/${target}`;
-    if (cleanPath.startsWith(`/${currentLang}/`)) return cleanPath;
-    return `/${currentLang}${cleanPath}`;
-  };
-
-  const mainSections =
-    pageData.sections?.filter((s: any) => s._type !== 'bookingFormSection' && s._type !== 'internalLinksSection') || [];
-  const internalLinksSection = pageData.sections?.find((s: any) => s._type === 'internalLinksSection');
-  const bookingSection = pageData.sections?.find((s: any) => s._type === 'bookingFormSection');
-
-  const formTitleText = bookingSection?.formTitle
-    ? bookingSection.formTitle[currentLang] || bookingSection.formTitle.en
-    : null;
-
-  const basePriceEur =
-    typeof pageData.basePriceEur === 'number' && pageData.basePriceEur > 0 ? pageData.basePriceEur : null;
-
-  const vessel = pageData.capacityOps?.vessel;
-  const maxCap = pageData.capacityOps?.maxCapacity;
-  const bookedCap = pageData.capacityOps?.bookedCapacity ?? 0;
-  const remainingSeats = typeof maxCap === 'number' ? Math.max(0, maxCap - bookedCap) : null;
-  const utilizationPct =
-    typeof maxCap === 'number' && maxCap > 0 ? Math.min(100, Math.round((bookedCap / maxCap) * 100)) : null;
-
-  const shortDescContent = pageData.shortDescription?.[currentLang] || pageData.shortDescription?.en;
-  const plainShortDescription =
-    typeof shortDescContent === 'string'
-      ? shortDescContent
-      : `${pageName} package with ${BRAND_NAME} (The Lighthouse Hurghada) in Hurghada, Red Sea.`;
-
-  const includedContent = pageData.includedInPrice?.[currentLang] || pageData.includedInPrice?.en;
-  const notIncludedContent = pageData.notIncludedInPrice?.[currentLang] || pageData.notIncludedInPrice?.en;
-  const pricingDetailsContent = pageData.pricingDetails?.[currentLang] || pageData.pricingDetails?.en;
-
-  const rawDurationFact = resolveMultiLangValue(pageData.geoFacts?.duration, currentLang);
-  const durationFact = rawDurationFact ? formatBoatSchedule(rawDurationFact) : null;
-  const divesCountFact = resolveMultiLangValue(pageData.geoFacts?.divesCount, currentLang);
-  const departureFact = resolveMultiLangValue(pageData.geoFacts?.departurePoint, currentLang);
-  const skillLevelFact = formatSkillLevelLabel(pageData.geoFacts?.skillLevel);
-  const pageKeywords = normalizeKeywords(pageData?.targetKeywords, currentLang);
-
-  const hasQuickFacts = Boolean(durationFact || divesCountFact || departureFact || skillLevelFact || vessel || remainingSeats !== null);
-  const hasPricingBreakdown = Boolean(includedContent || notIncludedContent || pricingDetailsContent);
-
-  const validFaqs = Array.isArray(pageData.faqs)
-    ? pageData.faqs.filter((item: any) => item?.question && item?.answer)
-    : [];
-
-  const canonicalPageUrl = `${SITE_URL}/${currentLang}/services/${safeSlug}`;
-  const mainImage = pageData.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
-  const numericPrice = parsePrice(basePriceEur ?? bookingSection?.defaultAdultPrice, 0);
-  const priceValidUntil = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const {
+    currentLang,
+    pageData,
+    pageName,
+    canonicalPageUrl,
+    mainImage,
+    plainShortDescription,
+    durationFact,
+    departureFact,
+    pageKeywords,
+    numericPrice,
+    priceValidUntil,
+    remainingSeats,
+    formatUrl,
+    resolveCardLivePrice,
+  } = params;
 
   const cardsSection = pageData.sections?.find((s: any) => s._type === 'gridCardsSection');
   const schemaItems =
     cardsSection?.cards?.map((card: any, idx: number) => {
-      const cardTitle =
-        card.linkedTitle?.[currentLang] ||
-        card.linkedTitle?.en ||
-        card.cardTitle?.[currentLang] ||
-        card.cardTitle?.en ||
-        pageName;
+      const cardTitle = resolveLocalizedText(card.linkedTitle, currentLang) || resolveLocalizedText(card.cardTitle, currentLang, pageName);
       const liveCardPrice = resolveCardLivePrice(card);
-      const parsedCardPrice = parsePrice(liveCardPrice ?? card.servicePrice ?? basePriceEur ?? card.priceText, numericPrice);
-      const cardUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '');
+      const parsedCardPrice = parsePrice(liveCardPrice ?? card.servicePrice ?? pageData.basePriceEur ?? card.priceText, numericPrice);
+      const cardUrl = formatUrl(resolveLocalizedText(card.cardCtaUrl, currentLang), card.linkedSlug || card.serviceSlug || '');
       const cardImg = card.cardImageUrl || mainImage;
       const fullCardUrl = `${SITE_URL}${cardUrl}`;
-      const cardDescText =
-        typeof card.cardDesc === 'string' ? card.cardDesc : `${cardTitle} with ${BRAND_NAME} in Hurghada, Red Sea.`;
+      const cardDescText = typeof card.cardDesc === 'string' ? card.cardDesc : `${cardTitle} with ${BRAND_NAME} in Hurghada, Red Sea.`;
 
       return {
         '@type': 'ListItem',
@@ -649,16 +602,16 @@ export default async function ServiceDetailPage({
         image: [mainImage],
         url: canonicalPageUrl,
         inLanguage: currentLang,
-        ...(typeof durationFact === 'string' && durationFact ? { duration: durationFact } : {}),
-        ...(typeof departureFact === 'string' && departureFact
-          ? {
-              itinerary: {
-                '@type': 'Place',
-                name: departureFact,
-              },
-            }
-          : {}),
-        offers: makeOffer(numericPrice, priceValidUntil, canonicalPageUrl, pageName, plainShortDescription, remainingSeats === null || remainingSeats > 0),
+        ...(durationFact ? { duration: durationFact } : {}),
+        ...(departureFact ? { itinerary: { '@type': 'Place', name: departureFact } } : {}),
+        offers: makeOffer(
+          numericPrice,
+          priceValidUntil,
+          canonicalPageUrl,
+          pageName,
+          plainShortDescription,
+          remainingSeats === null || remainingSeats > 0
+        ),
         provider: { '@id': PROVIDER_ID },
       };
 
@@ -687,6 +640,10 @@ export default async function ServiceDetailPage({
     },
   ];
 
+  const validFaqs = Array.isArray(pageData.faqs)
+    ? pageData.faqs.filter((item: any) => item?.question && item?.answer)
+    : [];
+
   if (validFaqs.length > 0) {
     graphItems.push({
       '@type': 'FAQPage',
@@ -695,10 +652,7 @@ export default async function ServiceDetailPage({
       mainEntity: validFaqs.map((faq: any) => ({
         '@type': 'Question',
         name: faq.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.answer,
-        },
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
       })),
     });
   }
@@ -713,7 +667,127 @@ export default async function ServiceDetailPage({
     });
   }
 
+  return { graphItems, validFaqs, cardsSection };
+}
+
+export default async function ServiceDetailPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  const pageData = await getFlexiblePage(slug, locale);
+
+  if (!pageData) {
+    return (
+      <main className="min-h-screen pt-40 text-center text-white">
+        <h1 className="text-3xl font-bold mb-4">Service Not Found</h1>
+        <p className="text-slate-400 mb-6">Could not find service with slug: {slug}</p>
+        <Link href={`/${locale}`} title="Back to Home" aria-label="Back to Home" className="text-sky-400 underline">
+          Back to Home
+        </Link>
+      </main>
+    );
+  }
+
+  const { currentLang, safeSlug, pageName, canonicalUrl: canonicalPageUrl, mainImage } = buildRouteInfo(locale, slug, pageData);
+  const backText = getBackText(locale);
+  const aiGuideText = 'Ask AI Guide';
+  const whatsappText = getWhatsappText(locale);
+
+  const priceMap = new Map<string, number>();
+  for (const item of pageData.livePrices || []) {
+    if (item?.slug && typeof item?.price === 'number' && item.price > 0) {
+      priceMap.set(String(item.slug).trim().toLowerCase(), item.price);
+    }
+  }
+
+  const resolveCardLivePrice: PriceResolver = (card: any) => {
+    if (typeof card?.linkedPrice === 'number' && card.linkedPrice > 0) return card.linkedPrice;
+    const candidates = [
+      card?.linkedSlug,
+      card?.serviceSlug,
+      extractSlugFromPath(resolveLocalizedText(card?.cardCtaUrl, currentLang)),
+      extractSlugFromPath(card?.cardCtaUrl?.en),
+    ]
+      .map((s) => String(s || '').trim().toLowerCase())
+      .filter(Boolean);
+
+    for (const candidate of candidates) {
+      const found = priceMap.get(candidate);
+      if (typeof found === 'number' && found > 0) return found;
+    }
+    return null;
+  };
+
+  const formatUrl: UrlFormatter = (rawUrl, defaultSlug) => {
+    const target = rawUrl || defaultSlug;
+    if (!target) return `/${currentLang}`;
+    if (target.startsWith('http') || target.startsWith('#')) return target;
+    const cleanPath = target.startsWith('/') ? target : `/${target}`;
+    if (cleanPath.startsWith(`/${currentLang}/`)) return cleanPath;
+    return `/${currentLang}${cleanPath}`;
+  };
+
+  const mainSections =
+    pageData.sections?.filter((s: any) => s._type !== 'bookingFormSection' && s._type !== 'internalLinksSection') || [];
+  const internalLinksSection = pageData.sections?.find((s: any) => s._type === 'internalLinksSection');
+  const bookingSection = pageData.sections?.find((s: any) => s._type === 'bookingFormSection');
+  const formTitleText = resolveLocalizedText(bookingSection?.formTitle, currentLang) || null;
+
+  const basePriceEur =
+    typeof pageData.basePriceEur === 'number' && pageData.basePriceEur > 0 ? pageData.basePriceEur : null;
+
+  const vessel = pageData.capacityOps?.vessel;
+  const maxCap = pageData.capacityOps?.maxCapacity;
+  const bookedCap = pageData.capacityOps?.bookedCapacity ?? 0;
+  const remainingSeats = typeof maxCap === 'number' ? Math.max(0, maxCap - bookedCap) : null;
+  const utilizationPct =
+    typeof maxCap === 'number' && maxCap > 0 ? Math.min(100, Math.round((bookedCap / maxCap) * 100)) : null;
+
+  const shortDescContent = resolveMultiLangValue(pageData.shortDescription, currentLang);
+  const plainShortDescription =
+    typeof shortDescContent === 'string'
+      ? shortDescContent
+      : `${pageName} package with ${BRAND_NAME} (The Lighthouse Hurghada) in Hurghada, Red Sea.`;
+
+  const includedContent = resolveMultiLangValue(pageData.includedInPrice, currentLang);
+  const notIncludedContent = resolveMultiLangValue(pageData.notIncludedInPrice, currentLang);
+  const pricingDetailsContent = resolveMultiLangValue(pageData.pricingDetails, currentLang);
+
+  const rawDurationFact = resolveMultiLangValue(pageData.geoFacts?.duration, currentLang);
+  const durationFact = rawDurationFact ? formatBoatSchedule(rawDurationFact) : null;
+  const divesCountFact = resolveMultiLangValue(pageData.geoFacts?.divesCount, currentLang);
+  const departureFact = resolveMultiLangValue(pageData.geoFacts?.departurePoint, currentLang);
+  const skillLevelFact = formatSkillLevelLabel(pageData.geoFacts?.skillLevel);
+  const pageKeywords = normalizeKeywords(pageData?.targetKeywords, currentLang);
+
+  const hasQuickFacts = Boolean(durationFact || divesCountFact || departureFact || skillLevelFact || vessel || remainingSeats !== null);
+  const hasPricingBreakdown = Boolean(includedContent || notIncludedContent || pricingDetailsContent);
+
+  const numericPrice = parsePrice(basePriceEur ?? bookingSection?.defaultAdultPrice, 0);
+  const priceValidUntil = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+  const { graphItems, validFaqs, cardsSection } = buildGraphItems({
+    currentLang,
+    pageData,
+    pageName,
+    canonicalPageUrl,
+    mainImage,
+    plainShortDescription,
+    durationFact,
+    departureFact,
+    pageKeywords,
+    numericPrice,
+    priceValidUntil,
+    remainingSeats,
+    formatUrl,
+    resolveCardLivePrice,
+  });
+
   const useWideCardsLayout = Boolean(cardsSection) && !bookingSection;
+  const layoutColsClass = bookingSection && !useWideCardsLayout ? 'lg:grid-cols-12' : '';
+  const mainColClass = bookingSection && !useWideCardsLayout ? 'lg:col-span-8' : 'w-full';
 
   return (
     <main className="min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
@@ -753,62 +827,39 @@ export default async function ServiceDetailPage({
         </div>
       </header>
 
-      {pageData.mainCoverImageUrl && (
-        <div className="relative w-full h-[240px] sm:h-[340px] md:h-[420px] rounded-2xl overflow-hidden mb-8 border border-white/10 shadow-xl">
-          <Image
-            src={pageData.mainCoverImageUrl}
-            alt={`${pageName} - ${BRAND_NAME} Hurghada`}
-            title={pageName}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
-      )}
+      <MediaFrame
+        imageUrl={pageData.mainCoverImageUrl}
+        alt={`${pageName} - ${BRAND_NAME} Hurghada`}
+        title={pageName}
+        sizes="100vw"
+        priority
+        wrapperClass="relative w-full h-[240px] sm:h-[340px] md:h-[420px] rounded-2xl overflow-hidden mb-8 border border-white/10 shadow-xl"
+      />
 
       {shortDescContent && (
         <section className="mb-8 bg-[#0b1526] border border-sky-400/25 rounded-2xl p-5 sm:p-6 shadow-xl">
           <div className="flex items-center justify-between flex-wrap gap-2 mb-3 pb-2.5 border-b border-white/10">
-            <h2 className="text-base sm:text-lg font-bold text-sky-300">
-              Highlights &amp; Overview
-            </h2>
-            <span className="text-xs text-slate-400">
-              {BRAND_NAME} • Hurghada
-            </span>
+            <h2 className="text-base sm:text-lg font-bold text-sky-300">Highlights &amp; Overview</h2>
+            <span className="text-xs text-slate-400">{BRAND_NAME} • Hurghada</span>
           </div>
           <div className="text-slate-200 text-sm leading-relaxed">
-            {Array.isArray(shortDescContent) ? (
-              <PortableText value={shortDescContent} components={portableTextComponents} />
-            ) : (
-              <p>{shortDescContent}</p>
-            )}
+            <RichOrPlainText content={shortDescContent} />
           </div>
         </section>
       )}
 
-      <div className={`grid grid-cols-1 ${bookingSection && !useWideCardsLayout ? 'lg:grid-cols-12' : ''} gap-8 items-start`}>
-        <div className={`${bookingSection && !useWideCardsLayout ? 'lg:col-span-8' : 'w-full'} space-y-8`}>
+      <div className={`grid grid-cols-1 ${layoutColsClass} gap-8 items-start`}>
+        <div className={`${mainColClass} space-y-8`}>
           {hasQuickFacts && (
             <section className="border-b border-white/10 pb-6 space-y-4">
               <h2 className="text-lg sm:text-xl font-bold text-white">About this activity</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {durationFact && (
-                  <QuickFactItem title="Duration & Boat Schedule" value={String(durationFact)} />
-                )}
-                {divesCountFact && (
-                  <QuickFactItem title="Guided Dives" value={String(divesCountFact)} />
-                )}
-                {skillLevelFact && (
-                  <QuickFactItem title="Certification Level" value={skillLevelFact} />
-                )}
-                {departureFact && (
-                  <QuickFactItem title="Pickup & Departure" value={String(departureFact)} />
-                )}
-                {vessel && (
-                  <QuickFactItem title="Dive Boat" value={vessel} />
-                )}
+                {durationFact && <QuickFactItem title="Duration & Boat Schedule" value={String(durationFact)} />}
+                {divesCountFact && <QuickFactItem title="Guided Dives" value={String(divesCountFact)} />}
+                {skillLevelFact && <QuickFactItem title="Certification Level" value={skillLevelFact} />}
+                {departureFact && <QuickFactItem title="Pickup & Departure" value={String(departureFact)} />}
+                {vessel && <QuickFactItem title="Dive Boat" value={vessel} />}
                 {remainingSeats !== null && (
                   <QuickFactItem
                     title="Availability"
@@ -907,10 +958,7 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
       <h2 className="text-lg sm:text-xl font-bold text-white">Frequently Asked Questions</h2>
       <div className="space-y-2.5">
         {faqs.map((item) => (
-          <details
-            key={item.question}
-            className="group bg-[#0b1322] border border-white/10 rounded-xl p-3.5"
-          >
+          <details key={item.question} className={`group ${CARD_SURFACE_CLASS} rounded-xl p-3.5`}>
             <summary className="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-3 text-sm">
               <span>{item.question}</span>
               <span className="text-sky-400 text-sm">+</span>
@@ -937,10 +985,7 @@ function extractItems(content: any): string[] {
       .filter(Boolean);
   }
   if (typeof content === 'string') {
-    return content
-      .split('\n')
-      .map((s) => s.trim().replace(/^[•\-*]\s*/, ''))
-      .filter(Boolean);
+    return content.split('\n').map((s) => s.trim().replace(/^[•\-*]\s*/, '')).filter(Boolean);
   }
   return [];
 }
@@ -956,7 +1001,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
   return (
     <div className="space-y-6 border-t border-white/10 pt-6">
       {includedItems.length > 0 && (
-        <div className="bg-[#0b1322] border border-sky-500/20 rounded-2xl p-5 sm:p-6 space-y-3">
+        <div className={`${CARD_SURFACE_CLASS} border-sky-500/20 p-5 sm:p-6 space-y-3`}>
           <h3 className="text-base sm:text-lg font-bold text-sky-300">{incTitle}</h3>
           <div className="space-y-2.5">
             {includedItems.map((item) => (
@@ -972,7 +1017,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className="bg-[#0b1120] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3">
+        <div className="bg-[#0b1120] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg">
           <h3 className="text-base sm:text-lg font-bold text-slate-200">{notIncTitle}</h3>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
@@ -988,14 +1033,10 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {pricingDetailsContent && (
-        <div className="bg-[#0b1322] border border-sky-500/20 rounded-2xl p-5 sm:p-6 space-y-2">
+        <div className={`${CARD_SURFACE_CLASS} border-sky-500/20 p-5 sm:p-6 space-y-2`}>
           <h3 className="text-base sm:text-lg font-bold text-sky-300">{detailsTitle}</h3>
           <div className="text-slate-200 text-sm leading-relaxed">
-            {Array.isArray(pricingDetailsContent) ? (
-              <PortableText value={pricingDetailsContent} components={portableTextComponents} />
-            ) : (
-              <p>{String(pricingDetailsContent)}</p>
-            )}
+            <RichOrPlainText content={pricingDetailsContent} />
           </div>
         </div>
       )}
@@ -1005,7 +1046,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
 
 function renderSections(
   sections: any[],
-  currentLang: string,
+  currentLang: SupportedLocale,
   formatUrl: UrlFormatter,
   pageName: string,
   aiGuideText: string,
@@ -1080,37 +1121,34 @@ function renderCardActions(
   );
 }
 
-function renderSplitSection(section: any, currentLang: string, formatUrl: UrlFormatter, key: string, pageName: string) {
+function renderSplitSection(section: any, currentLang: SupportedLocale, formatUrl: UrlFormatter, key: string, pageName: string) {
   const isImageLeft = section.layoutDirection === 'imageLeft';
-  const buttonText = section.ctaText?.[currentLang] || section.ctaText?.en || 'Book Now';
-  const buttonUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, '#booking');
+  const buttonText = resolveLocalizedText(section.ctaText, currentLang, 'Book Now');
+  const buttonUrl = formatUrl(resolveLocalizedText(section.ctaUrl, currentLang), '#booking');
   const resolvedImage = section.imageUrl || section.bgImageUrl;
   const videoUrl = section.bgVideoUrl || section.videoUrl;
-  const imageAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
-  const descContent = section.description?.[currentLang] || section.description?.en;
+  const sectionTitle = resolveLocalizedText(section.title, currentLang, pageName);
+  const descContent = resolveMultiLangValue(section.description, currentLang);
 
   return (
     <section
       key={key}
-      className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-lg"
+      className={`${CARD_SURFACE_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
     >
       <div
         className={`md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950 ${
           isImageLeft ? 'md:order-1' : 'md:order-2'
         }`}
       >
-        {videoUrl ? (
-          <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
-        ) : resolvedImage ? (
-          <Image
-            src={resolvedImage}
-            alt={`${imageAltTitle} - ${BRAND_NAME}`}
-            title={imageAltTitle}
-            fill
-            sizes="(max-width: 768px) 100vw, 45vw"
-            className="object-cover"
-          />
-        ) : (
+        <MediaFrame
+          imageUrl={resolvedImage}
+          videoUrl={videoUrl}
+          alt={`${sectionTitle} - ${BRAND_NAME}`}
+          title={sectionTitle}
+          sizes="(max-width: 768px) 100vw, 45vw"
+          wrapperClass="relative w-full h-full"
+        />
+        {!videoUrl && !resolvedImage && (
           <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-400 text-sm">
             No Media Available
           </div>
@@ -1122,88 +1160,71 @@ function renderSplitSection(section: any, currentLang: string, formatUrl: UrlFor
           isImageLeft ? 'md:order-2' : 'md:order-1'
         }`}
       >
-        <h2 className="text-xl md:text-2xl font-bold text-white leading-snug">
-          {section.title?.[currentLang] || section.title?.en}
-        </h2>
+        <h2 className="text-xl md:text-2xl font-bold text-white leading-snug">{sectionTitle}</h2>
         <div className="max-w-none text-slate-200 text-sm leading-relaxed text-start w-full">
-          {descContent && <PortableText value={descContent} components={portableTextComponents} />}
+          <RichOrPlainText content={descContent} />
         </div>
-        <Link
-          href={buttonUrl}
-          title={buttonText}
-          aria-label={buttonText}
-          className="mt-2 px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow flex items-center gap-2 text-sm cursor-pointer w-max"
-        >
-          <span>{buttonText}</span>
-        </Link>
+        <PrimaryCtaLink href={buttonUrl} label={buttonText} className="mt-2 flex items-center gap-2 w-max" />
       </div>
     </section>
   );
 }
 
-function renderHeroSection(section: any, currentLang: string, formatUrl: UrlFormatter, key: string, pageName: string) {
+function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl: UrlFormatter, key: string, pageName: string) {
   const resolvedHeroImage = section.imageUrl || section.bgImageUrl;
   const videoUrl = section.bgVideoUrl;
-  const heroBtnText = section.ctaText?.[currentLang] || section.ctaText?.en;
-  const heroBtnUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, '#booking');
-  const heroAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
-  const heroBadge = section.badge?.[currentLang] || section.badge?.en;
-  const subtitleContent = section.subtitle?.[currentLang] || section.subtitle?.en;
+  const heroBtnText = resolveLocalizedText(section.ctaText, currentLang);
+  const heroBtnUrl = formatUrl(resolveLocalizedText(section.ctaUrl, currentLang), '#booking');
+  const heroTitle = resolveLocalizedText(section.title, currentLang, pageName);
+  const heroBadge = resolveLocalizedText(section.badge, currentLang);
+  const subtitleContent = resolveMultiLangValue(section.subtitle, currentLang);
 
   return (
-    <section key={key} className="bg-[#0b1322] border border-white/10 rounded-2xl p-5 sm:p-6 text-start shadow-lg space-y-4">
+    <section key={key} className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 text-start space-y-4`}>
       {heroBadge && (
         <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-400/30">
           {heroBadge}
         </span>
       )}
-      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
-        {section.title?.[currentLang] || section.title?.en}
-      </h2>
+      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">{heroTitle}</h2>
       <div className="text-slate-200 max-w-none text-start text-sm leading-relaxed w-full">
-        {subtitleContent && <PortableText value={subtitleContent} components={portableTextComponents} />}
+        <RichOrPlainText content={subtitleContent} />
       </div>
       {heroBtnText && (
         <div className="pt-1">
-          <Link
-            href={heroBtnUrl}
-            title={heroBtnText}
-            aria-label={heroBtnText}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow cursor-pointer text-sm"
-          >
-            <span>{heroBtnText}</span>
-          </Link>
+          <PrimaryCtaLink href={heroBtnUrl} label={heroBtnText} className="inline-flex items-center gap-2 px-6 py-3" />
         </div>
       )}
-      {videoUrl ? (
-        <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3 bg-black">
-          <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
-        </div>
-      ) : resolvedHeroImage ? (
-        <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3">
-          <Image src={resolvedHeroImage} alt={`${heroAltTitle} - ${BRAND_NAME} Hurghada`} title={heroAltTitle} fill sizes="100vw" className="object-cover" />
-        </div>
-      ) : null}
+      <MediaFrame
+        imageUrl={resolvedHeroImage}
+        videoUrl={videoUrl}
+        alt={`${heroTitle} - ${BRAND_NAME} Hurghada`}
+        title={heroTitle}
+        sizes="100vw"
+        wrapperClass="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3 bg-black"
+      />
     </section>
   );
 }
 
-function renderSliderSection(section: any, currentLang: string, formatUrl: UrlFormatter, key: string, pageName: string) {
-  const sliderTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
+function renderSliderSection(section: any, currentLang: SupportedLocale, formatUrl: UrlFormatter, key: string, pageName: string) {
+  const sliderTitle = resolveLocalizedText(section.sectionTitle, currentLang);
   return (
     <div key={key} className="space-y-4">
-      {sliderTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{sliderTitle}</h2>}
+      {sliderTitle && <h2 className={SECTION_TITLE_CLASS}>{sliderTitle}</h2>}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {section.slides?.map((slide: any, sIdx: number) => {
-          const captionText = slide.caption?.[currentLang] || slide.caption?.en || pageName;
-          const slideHref = slide.slideUrl?.[currentLang] || slide.slideUrl?.en;
+          const captionText = resolveLocalizedText(slide.caption, currentLang, pageName);
+          const slideHref = resolveLocalizedText(slide.slideUrl, currentLang);
           return (
-            <div key={slide._key || `${key}-slide-${sIdx}`} className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden shadow group">
-              {slide.imageUrl && (
-                <div className="relative aspect-video w-full overflow-hidden">
-                  <Image src={slide.imageUrl} alt={`${captionText} - ${BRAND_NAME}`} title={captionText} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
-                </div>
-              )}
+            <div key={slide._key || `${key}-slide-${sIdx}`} className={`${CARD_SURFACE_CLASS} overflow-hidden group`}>
+              <MediaFrame
+                imageUrl={slide.imageUrl}
+                alt={`${captionText} - ${BRAND_NAME}`}
+                title={captionText}
+                sizes="(max-width: 768px) 100vw, 33vw"
+                wrapperClass="relative aspect-video w-full overflow-hidden"
+              />
               {captionText && (
                 <div className="p-3.5 flex items-center justify-between">
                   <span className="font-semibold text-white text-sm">{captionText}</span>
@@ -1224,7 +1245,7 @@ function renderSliderSection(section: any, currentLang: string, formatUrl: UrlFo
 
 function renderGridCardsSection(
   section: any,
-  currentLang: string,
+  currentLang: SupportedLocale,
   formatUrl: UrlFormatter,
   key: string,
   index: number,
@@ -1234,23 +1255,21 @@ function renderGridCardsSection(
   basePriceEur: number | null,
   resolveCardLivePrice: PriceResolver
 ) {
+  const gridHeading = resolveLocalizedText(section.sectionTitle, currentLang);
+
   return (
     <div key={key} className="space-y-5">
-      {(section.sectionTitle?.[currentLang] || section.sectionTitle?.en) && (
-        <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{section.sectionTitle?.[currentLang] || section.sectionTitle?.en}</h2>
-      )}
+      {gridHeading && <h2 className={SECTION_TITLE_CLASS}>{gridHeading}</h2>}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {section.cards?.map((card: any, cIdx: number) => {
           const resolvedTitle =
-            card.linkedTitle?.[currentLang] ||
-            card.linkedTitle?.en ||
-            card.cardTitle?.[currentLang] ||
-            card.cardTitle?.en ||
+            resolveLocalizedText(card.linkedTitle, currentLang) ||
+            resolveLocalizedText(card.cardTitle, currentLang) ||
             pageName ||
             `${BRAND_NAME} Hurghada`;
-          const cardBtnText = card.cardCtaText?.[currentLang] || card.cardCtaText?.en || 'View Packages';
-          const cardBtnUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '#');
-          const cardDescContent = card.cardDesc?.[currentLang] || card.cardDesc?.en;
+          const cardBtnText = resolveLocalizedText(card.cardCtaText, currentLang, 'View Packages');
+          const cardBtnUrl = formatUrl(resolveLocalizedText(card.cardCtaUrl, currentLang), card.linkedSlug || card.serviceSlug || '#');
+          const cardDescContent = resolveMultiLangValue(card.cardDesc, currentLang);
           const livePrice = resolveCardLivePrice(card);
           const displayPrice = livePrice
             ? `€${livePrice}`
@@ -1273,19 +1292,14 @@ function renderGridCardsSection(
             >
               <input type="checkbox" id={modalId} className="peer hidden" />
               <div>
-                {card.cardImageUrl && (
-                  <div className="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5">
-                    <Image
-                      src={card.cardImageUrl}
-                      alt={`${resolvedTitle} - ${BRAND_NAME} Hurghada`}
-                      title={resolvedTitle}
-                      fill
-                      priority={cIdx === 0}
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                )}
+                <MediaFrame
+                  imageUrl={card.cardImageUrl}
+                  alt={`${resolvedTitle} - ${BRAND_NAME} Hurghada`}
+                  title={resolvedTitle}
+                  priority={cIdx === 0}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5"
+                />
 
                 <h2 className="text-lg font-bold text-white mb-1 leading-snug">{resolvedTitle}</h2>
                 <div className="flex items-center gap-1.5 text-sky-400 text-xs font-medium mb-2 w-max">
@@ -1301,11 +1315,7 @@ function renderGridCardsSection(
 
                 {cardDescContent && (
                   <div className="text-slate-300 text-xs sm:text-sm mb-3 leading-relaxed line-clamp-3">
-                    {Array.isArray(cardDescContent) ? (
-                      <PortableText value={cardDescContent} components={portableTextComponents} />
-                    ) : (
-                      <p className="m-0">{String(cardDescContent)}</p>
-                    )}
+                    <RichOrPlainText content={cardDescContent} />
                   </div>
                 )}
 
@@ -1369,31 +1379,36 @@ function renderGridCardsSection(
   );
 }
 
-function renderInternalLinksSection(section: any, currentLang: string, key: string) {
-  const internalTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
+function renderInternalLinksSection(section: any, currentLang: SupportedLocale, key: string) {
+  const internalTitle = resolveLocalizedText(section.sectionTitle, currentLang);
   return (
     <div key={key} className="space-y-6 pt-10 border-t border-white/10 w-full">
-      {internalTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{internalTitle}</h2>}
+      {internalTitle && <h2 className={SECTION_TITLE_CLASS}>{internalTitle}</h2>}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {section.pages?.map((page: any) => {
           if (!page?.slug) return null;
           const pageUrl = `/${currentLang}/services/${page.slug}`;
-          const pageTitle = typeof page.title === 'object' ? page.title?.[currentLang] || page.title?.en || 'Service' : page.title;
+          const pageTitle = resolveLocalizedText(page.title, currentLang, 'Service');
           return (
             <Link
               key={page.slug}
               href={pageUrl}
               title={pageTitle}
               aria-label={pageTitle}
-              className="group bg-[#0b1322] border border-white/10 hover:border-sky-400 rounded-2xl overflow-hidden p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg cursor-pointer"
+              className={`group ${CARD_SURFACE_CLASS} hover:border-sky-400 p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 cursor-pointer`}
             >
               <div>
-                {page.imageUrl ? (
-                  <div className="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/5">
-                    <Image src={page.imageUrl} alt={`${pageTitle} - ${BRAND_NAME}`} title={pageTitle} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                <MediaFrame
+                  imageUrl={page.imageUrl}
+                  alt={`${pageTitle} - ${BRAND_NAME}`}
+                  title={pageTitle}
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  wrapperClass="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/5"
+                />
+                {!page.imageUrl && (
+                  <div className="w-full h-32 bg-slate-800 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">
+                    No Image Available
                   </div>
-                ) : (
-                  <div className="w-full h-32 bg-slate-800 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">No Image Available</div>
                 )}
                 <h3 className="text-lg font-bold text-white mb-1 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
               </div>
@@ -1410,7 +1425,7 @@ function renderInternalLinksSection(section: any, currentLang: string, key: stri
 
 function renderSingleSection(
   section: any,
-  currentLang: string,
+  currentLang: SupportedLocale,
   formatUrl: UrlFormatter,
   index: number,
   pageName: string,
@@ -1421,29 +1436,27 @@ function renderSingleSection(
 ) {
   const key = section._key || `section-${section._type}-${index}`;
 
-  if (section._type === 'splitSection') {
-    return renderSplitSection(section, currentLang, formatUrl, key, pageName);
+  switch (section._type) {
+    case 'splitSection':
+      return renderSplitSection(section, currentLang, formatUrl, key, pageName);
+    case 'heroSection':
+      return renderHeroSection(section, currentLang, formatUrl, key, pageName);
+    case 'sliderSection':
+      return renderSliderSection(section, currentLang, formatUrl, key, pageName);
+    case 'gridCardsSection':
+      return renderGridCardsSection(section, currentLang, formatUrl, key, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice);
+    case 'customHtmlSection': {
+      const customTitle = resolveLocalizedText(section.sectionTitle, currentLang);
+      return (
+        <div key={key} className="space-y-6 w-full pt-4">
+          {customTitle && <h2 className={SECTION_TITLE_CLASS}>{customTitle}</h2>}
+          {section.htmlCode && <div className="w-full custom-html-wrapper" dangerouslySetInnerHTML={{ __html: section.htmlCode }} />}
+        </div>
+      );
+    }
+    case 'internalLinksSection':
+      return renderInternalLinksSection(section, currentLang, key);
+    default:
+      return null;
   }
-  if (section._type === 'heroSection') {
-    return renderHeroSection(section, currentLang, formatUrl, key, pageName);
-  }
-  if (section._type === 'sliderSection') {
-    return renderSliderSection(section, currentLang, formatUrl, key, pageName);
-  }
-  if (section._type === 'gridCardsSection') {
-    return renderGridCardsSection(section, currentLang, formatUrl, key, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice);
-  }
-  if (section._type === 'customHtmlSection') {
-    const customTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
-    return (
-      <div key={key} className="space-y-6 w-full pt-4">
-        {customTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{customTitle}</h2>}
-        {section.htmlCode && <div className="w-full custom-html-wrapper" dangerouslySetInnerHTML={{ __html: section.htmlCode }} />}
-      </div>
-    );
-  }
-  if (section._type === 'internalLinksSection') {
-    return renderInternalLinksSection(section, currentLang, key);
-  }
-  return null;
 }
