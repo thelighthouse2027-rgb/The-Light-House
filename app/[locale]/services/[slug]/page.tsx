@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { client } from '@/sanity/lib/client';
+import Link from 'next/link';
 import Image from 'next/image';
 import Script from 'next/script';
 import { PortableText } from '@portabletext/react';
