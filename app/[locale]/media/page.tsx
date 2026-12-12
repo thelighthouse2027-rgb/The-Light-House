@@ -78,6 +78,12 @@ const UI_TEXT: Record<string, LocalizedText> = {
     fr: 'Lire la vidéo',
     pl: 'Odtwórz wideo',
   },
+  closePreviewLabel: {
+    en: 'Close preview',
+    de: 'Vorschau schließen',
+    fr: 'Fermer l’aperçu',
+    pl: 'Zamknij podgląd',
+  },
 };
 
 const PHOTO_DATA: Array<[string, string]> = [
@@ -210,6 +216,7 @@ export default function MediaPage() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [playingVideoSrc, setPlayingVideoSrc] = useState<string | null>(null);
   const activeVideoRef = useRef<HTMLVideoElement | null>(null);
+  const lightboxRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
     if (activeTab !== 'videos') {
@@ -218,14 +225,17 @@ export default function MediaPage() {
   }, [activeTab]);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setSelectedImage(null);
+    const dialog = lightboxRef.current;
+    if (!dialog) return;
+
+    if (selectedImage) {
+      if (!dialog.open) {
+        dialog.showModal();
       }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [selectedImage]);
 
   const visibleItems = MEDIA_ITEMS.filter((item) =>
     activeTab === 'photos' ? item.kind === 'photo' : item.kind === 'video'
@@ -293,10 +303,12 @@ export default function MediaPage() {
           {visibleItems.map((item) => {
             if (item.kind === 'photo') {
               return (
-                <div
+                <button
                   key={item.src}
+                  type="button"
                   onClick={() => setSelectedImage(item.src)}
-                  className="group relative h-80 rounded-3xl overflow-hidden bg-neutral-900 border border-neutral-800 cursor-pointer shadow-xl transition-all duration-500 hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(37,99,235,0.2)]"
+                  aria-label={`${pickText(UI_TEXT.expandHint, lang)}: ${item.title}`}
+                  className="group relative h-80 w-full rounded-3xl overflow-hidden bg-neutral-900 border border-neutral-800 cursor-pointer shadow-xl transition-all duration-500 hover:border-blue-500/50 hover:shadow-[0_0_30px_rgba(37,99,235,0.2)] text-left"
                 >
                   <Image
                     src={item.src}
@@ -308,14 +320,14 @@ export default function MediaPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
 
                   <div className="absolute inset-0 p-6 flex flex-col justify-end z-10">
-                    <h3 className="text-white font-bold text-lg translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                    <span className="text-white font-bold text-lg block translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                       {item.title}
-                    </h3>
-                    <span className="text-blue-400 text-xs font-mono mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    </span>
+                    <span className="text-blue-400 text-xs font-mono mt-1 block opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       {pickText(UI_TEXT.expandHint, lang)}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             }
 
@@ -369,12 +381,19 @@ export default function MediaPage() {
           })}
         </div>
 
-        {selectedImage && (
-          <div
-            onClick={() => setSelectedImage(null)}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
-          >
-            <div className="relative w-full max-w-5xl h-[80vh] flex items-center justify-center">
+        <dialog
+          ref={lightboxRef}
+          onClose={() => setSelectedImage(null)}
+          onClick={(event) => {
+            if (event.target === lightboxRef.current) {
+              setSelectedImage(null);
+            }
+          }}
+          aria-label={pickText(UI_TEXT.closePreviewLabel, lang)}
+          className="m-auto max-w-5xl w-[95vw] h-[82vh] bg-black/95 text-white border border-white/15 rounded-3xl p-4 backdrop-blur-md open:flex open:items-center open:justify-center"
+        >
+          {selectedImage && (
+            <div className="relative w-full h-full flex items-center justify-center">
               <Image
                 src={selectedImage}
                 alt="Expanded Preview — The Light House Diving Center Hurghada"
@@ -384,13 +403,14 @@ export default function MediaPage() {
               <button
                 type="button"
                 onClick={() => setSelectedImage(null)}
-                className="absolute top-4 right-4 bg-white/10 hover:bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold transition border border-white/20 cursor-pointer"
+                aria-label={pickText(UI_TEXT.closePreviewLabel, lang)}
+                className="absolute top-3 right-3 bg-white/10 hover:bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold transition border border-white/20 cursor-pointer"
               >
                 ✕
               </button>
             </div>
-          </div>
-        )}
+          )}
+        </dialog>
       </div>
     </main>
   );
