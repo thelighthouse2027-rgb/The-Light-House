@@ -20,6 +20,30 @@ const MAPS_URL = 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7';
 const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'pl'] as const;
 type LocaleCode = (typeof SUPPORTED_LOCALES)[number];
 
+const CONTACT_INFO = {
+  primaryPhone: '+201289562737',
+  secondaryPhone: '+201036930803',
+  secondaryWaUrl: 'https://wa.me/201036930803',
+  email: 'therighthouse2027@gmail.com',
+  languages: ['English', 'German', 'French', 'Polish', 'Arabic'],
+} as const;
+
+const LOCATION_INFO = {
+  streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
+  addressLocality: 'Hurghada',
+  addressRegion: 'Red Sea Governorate',
+  postalCode: '84511',
+  addressCountry: 'EG',
+  latitude: 27.0831464,
+  longitude: 33.8600943,
+  areas: [
+    'Hurghada, Red Sea, Egypt',
+    'Long Beach Resort, Hurghada, Egypt',
+    'Sahl Hasheesh, Hurghada, Egypt',
+    'Makadi Bay, Hurghada, Egypt',
+  ],
+} as const;
+
 const PROFILES = [
   MAPS_URL,
   'https://g.page/r/Ce5BwiKcBEpPEBM/review',
@@ -32,7 +56,6 @@ const PROFILES = [
 ];
 
 const KW = [
-  // Core brand & Lighthouse variations
   'lighthouse', 'the lighthouse', 'the light house', 'lighthouse Hurghada', 'Hurghada lighthouse',
   'the lighthouse Hurghada', 'the light house Hurghada', 'light Hurghada', 'light diver Hurghada',
   'lighthouse diving', 'diving lighthouse', 'lighthouse diving Hurghada', 'the lighthouse diving',
@@ -44,31 +67,23 @@ const KW = [
   'dive center lighthouse', 'diving center lighthouse', 'diving center Hurghada lighthouse',
   'Hurghada diving center lighthouse', 'lighthouse dive center Hurghada',
   'lighthouse scuba diving Hurghada', 'Dahab lighthouse center',
-
-  // Core Hurghada diving & center queries
   'diving in Hurghada', 'diving Hurghada', 'scuba diving Hurghada', 'scuba diving in Hurghada',
   'diving center', 'diving centre', 'diving center Hurghada', 'diving centre Hurghada',
   'dive center Hurghada', 'dive centre Hurghada', 'best diving center in Hurghada',
   'best dive center Hurghada', 'top diving center Hurghada', 'certified diving center Hurghada',
   'PADI diving center Hurghada', 'PADI dive center Hurghada', 'CDWS diving center Hurghada',
   'Red Sea diving Hurghada', 'Red Sea scuba diving Hurghada', 'Egypt Red Sea diving Hurghada',
-
-  // Location-specific (Long Beach Resort, Sahl Hasheesh, Makadi Bay)
   'Long Beach Resort Hurghada diving', 'Long Beach Resort diving center',
   'diving at Long Beach Resort Hurghada', 'Long Beach Resort house reef diving',
   'Sahl Hasheesh diving', 'diving in Sahl Hasheesh', 'Sahl Hasheesh diving center',
   'Sahl Hasheesh scuba diving', 'Sahl Hasheesh snorkeling trips',
   'Makadi Bay diving', 'diving near Makadi Bay Hurghada', 'Hurghada beachfront diving center',
-
-  // Courses & certifications
   'PADI courses Hurghada', 'scuba diving courses Hurghada', 'learn to dive Hurghada',
   'PADI Open Water Diver Hurghada', 'PADI Open Water course Hurghada',
   'PADI Advanced Open Water Hurghada', 'PADI Rescue Diver Hurghada',
   'PADI Divemaster Hurghada', 'PADI Discover Scuba Diving Hurghada',
   'introductory dive Hurghada', 'try dive Hurghada', 'beginner scuba diving Hurghada',
   'refresh dive Hurghada', 'night dive Hurghada', 'deep dive specialty Hurghada',
-
-  // Trips, snorkeling, safaris & wrecks
   'daily boat diving Hurghada', 'daily diving packages Hurghada', '2 dives boat trip Hurghada',
   'house reef shore diving Hurghada', 'private diving boat Hurghada',
   'Dolphin House Hurghada', 'Dolphin House snorkeling Hurghada', 'swim with dolphins Hurghada',
@@ -78,8 +93,6 @@ const KW = [
   'wreck diving Hurghada', 'Red Sea wreck diving', 'SS Thistlegorm wreck diving Hurghada',
   'Salem Express wreck dive', 'Abu Nuhas wreck diving', 'Giannis D wreck dive',
   'Carnatic wreck dive', 'Abu Ramada diving Hurghada', 'Small Giftun diving', 'Umm Gamar diving',
-
-  // German (DE)
   'Tauchen in Hurghada', 'Tauchen Hurghada', 'Tauchbasis Hurghada', 'Tauchcenter Hurghada',
   'Tauchschule Hurghada', 'Beste Tauchbasis Hurghada', 'PADI Tauchbasis Hurghada',
   'PADI Tauchkurse Hurghada', 'PADI Open Water Hurghada', 'Tauchpaket Hurghada',
@@ -90,9 +103,7 @@ const KW = [
   'Sahl Hasheesh Tauchen', 'Sahl Hasheesh Tauchbasis', 'Rotes Meer Tauchen Hurghada',
   'Dolphin House Hurghada Schnorcheln', 'Schnorchelausflug Hurghada',
   'Wracktauchen Hurghada', 'SS Thistlegorm Wracktauchen', 'Abu Nuhas Wracktauchen',
-
-  // French (FR)
-  'plongée à Hurghada', 'plongée Hurghada', 'plongée sous-marine Hurghada',
+  'plongée à Hurghada', 'plongée Hurghada', 'centre de plongée Hurghada',
   'centre de plongée Hurghada', 'club de plongée Hurghada', 'école de plongée Hurghada',
   'meilleur centre de plongée Hurghada', 'centre PADI Hurghada', 'cours PADI Hurghada',
   'formation plongée Hurghada', 'Open Water Hurghada', 'forfait plongée Hurghada',
@@ -103,8 +114,6 @@ const KW = [
   'Sahl Hasheesh Plongée', 'plongée mer Rouge Hurghada',
   'Dolphin House Hurghada Snorkeling', 'excursion snorkeling Hurghada',
   'plongée épaves Mer Rouge', 'plongée épave Thistlegorm Hurghada',
-
-  // Polish (PL)
   'nurkowanie w Hurghadzie', 'nurkowanie Hurghada', 'centrum nurkowe Hurghada',
   'baza nurkowa Hurghada', 'szkoła nurkowania Hurghada', 'najlepsze centrum nurkowe Hurghada',
   'centrum nurkowe PADI Hurghada', 'kursy PADI Hurghada', 'kurs nurkowania Hurghada',
@@ -226,21 +235,25 @@ function buildGraph(locale: LocaleCode, pageTitle: string, description: string, 
         logo: `${SITE_URL}/logo.png`,
         image: [`${SITE_URL}/diving.webp`, `${SITE_URL}/images/hero-bg.jpg`],
         description,
-        telephone: '+201289562737',
-        email: 'therighthouse2027@gmail.com',
+        telephone: CONTACT_INFO.primaryPhone,
+        email: CONTACT_INFO.email,
         priceRange: '€€',
         paymentAccepted: 'Cash, Credit Card, Debit Card, NFC Mobile Payment',
         currenciesAccepted: 'EUR, USD, EGP',
         hasMap: MAPS_URL,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
-          addressLocality: 'Hurghada',
-          addressRegion: 'Red Sea Governorate',
-          postalCode: '84511',
-          addressCountry: 'EG',
+          streetAddress: LOCATION_INFO.streetAddress,
+          addressLocality: LOCATION_INFO.addressLocality,
+          addressRegion: LOCATION_INFO.addressRegion,
+          postalCode: LOCATION_INFO.postalCode,
+          addressCountry: LOCATION_INFO.addressCountry,
         },
-        geo: { '@type': 'GeoCoordinates', latitude: 27.0831464, longitude: 33.8600943 },
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: LOCATION_INFO.latitude,
+          longitude: LOCATION_INFO.longitude,
+        },
         openingHoursSpecification: [{
           '@type': 'OpeningHoursSpecification',
           dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
@@ -249,12 +262,43 @@ function buildGraph(locale: LocaleCode, pageTitle: string, description: string, 
         }],
         aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', reviewCount: '182', bestRating: '5' },
         contactPoint: [
-          { '@type': 'ContactPoint', telephone: '+201289562737', contactType: 'customer service', availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'] },
-          { '@type': 'ContactPoint', telephone: '+201036930803', contactType: 'reservations', url: 'https://wa.me/201036930803', availableLanguage: ['English', 'German', 'French', 'Polish', 'Arabic'] },
+          {
+            '@type': 'ContactPoint',
+            telephone: CONTACT_INFO.primaryPhone,
+            contactType: 'customer service',
+            availableLanguage: CONTACT_INFO.languages,
+          },
+          {
+            '@type': 'ContactPoint',
+            telephone: CONTACT_INFO.secondaryPhone,
+            contactType: 'reservations',
+            url: CONTACT_INFO.secondaryWaUrl,
+            availableLanguage: CONTACT_INFO.languages,
+          },
         ],
         hasCredential: [
-          { '@type': 'EducationalOccupationalCredential', credentialCategory: 'Diving Center Accreditation', name: 'PADI Dive Center #7181', identifier: '7181', recognizedBy: { '@type': 'Organization', name: 'PADI', url: 'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/' } },
-          { '@type': 'EducationalOccupationalCredential', credentialCategory: 'Marine & Diving Safety Accreditation', name: 'CDWS Accredited Center (#101289 / #7181)', identifier: '101289', recognizedBy: { '@type': 'Organization', name: 'CDWS', url: 'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181' } },
+          {
+            '@type': 'EducationalOccupationalCredential',
+            credentialCategory: 'Diving Center Accreditation',
+            name: 'PADI Dive Center #7181',
+            identifier: '7181',
+            recognizedBy: {
+              '@type': 'Organization',
+              name: 'PADI',
+              url: 'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
+            },
+          },
+          {
+            '@type': 'EducationalOccupationalCredential',
+            credentialCategory: 'Marine & Diving Safety Accreditation',
+            name: 'CDWS Accredited Center (#101289 / #7181)',
+            identifier: '101289',
+            recognizedBy: {
+              '@type': 'Organization',
+              name: 'CDWS',
+              url: 'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
+            },
+          },
         ],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
@@ -266,7 +310,7 @@ function buildGraph(locale: LocaleCode, pageTitle: string, description: string, 
         },
         knowsAbout: mergedKeywords,
         sameAs: PROFILES,
-        areaServed: ['Hurghada, Red Sea, Egypt', 'Long Beach Resort, Hurghada, Egypt', 'Sahl Hasheesh, Hurghada, Egypt', 'Makadi Bay, Hurghada, Egypt'].map((name) => ({ '@type': 'Place', name })),
+        areaServed: LOCATION_INFO.areas.map((name) => ({ '@type': 'Place', name })),
       },
       {
         '@type': 'FAQPage',
