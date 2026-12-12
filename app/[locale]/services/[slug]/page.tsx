@@ -286,7 +286,8 @@ async function getFlexiblePage(slug: string, locale: string) {
       cards[]{
         "linkedPrice": coalesce(
           linkedTrip->basePriceEur,
-          *[_type == "flexiblePage" && lower(slug.current) == lower(^.serviceSlug)][0].basePriceEur
+          *[_type == "flexiblePage" && lower(slug.current) == lower(^.serviceSlug)][0].basePriceEur,
+          *[_type == "flexiblePage" && lower(slug.current) == lower(string::split(coalesce(^.cardCtaUrl.en, ^.cardCtaUrl[$currentLang], ""), "/")[count(string::split(coalesce(^.cardCtaUrl.en, ^.cardCtaUrl[$currentLang], ""), "/")) - 1])][0].basePriceEur
         ),
         "linkedSlug": linkedTrip->slug.current,
         "linkedTitle": linkedTrip->pageTitle,
