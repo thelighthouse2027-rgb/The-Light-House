@@ -561,6 +561,8 @@ function MediaFrame({
           title={title}
           fill
           priority={priority}
+          loading={priority ? 'eager' : undefined}
+          fetchPriority={priority ? 'high' : undefined}
           sizes={sizes}
           className="object-cover brightness-105 contrast-105 group-hover:scale-105 transition-transform duration-700 ease-out"
         />
@@ -809,6 +811,9 @@ export default async function ServiceDetailPage({
   const internalLinksSection = pageData.sections?.find((s: any) => s._type === 'internalLinksSection');
   const bookingSection = pageData.sections?.find((s: any) => s._type === 'bookingFormSection');
   const formTitleText = resolveLocalizedText(bookingSection?.formTitle, currentLang) || null;
+  const hasHeroImage = mainSections.some(
+    (s: any) => s._type === 'heroSection' && (s.imageUrl || s.bgImageUrl)
+  );
 
   const basePriceEur =
     typeof pageData.basePriceEur === 'number' && pageData.basePriceEur > 0 ? pageData.basePriceEur : null;
@@ -907,8 +912,8 @@ export default async function ServiceDetailPage({
           imageUrl={pageData.mainCoverImageUrl}
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
           title={displayHeading}
-          sizes="100vw"
-          priority
+          sizes="(max-width: 1024px) 100vw, 80vw"
+          priority={!hasHeroImage}
           wrapperClass="relative w-full h-[260px] sm:h-[380px] md:h-[460px] overflow-hidden"
         />
       </div>
@@ -917,7 +922,17 @@ export default async function ServiceDetailPage({
         <div className={`${mainColClass} space-y-8`}>
           {mainSections.length > 0 && (
             <div className="space-y-8">
-              {renderSections(mainSections, currentLang, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
+              {renderSections(
+                mainSections,
+                currentLang,
+                formatUrl,
+                pageName,
+                aiGuideText,
+                whatsappText,
+                basePriceEur,
+                resolveCardLivePrice,
+                hasHeroImage
+              )}
             </div>
           )}
 
@@ -1003,7 +1018,18 @@ export default async function ServiceDetailPage({
 
       {internalLinksSection && (
         <div className="mt-12">
-          {renderSingleSection(internalLinksSection, currentLang, formatUrl, 0, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
+          {renderSingleSection(
+            internalLinksSection,
+            currentLang,
+            formatUrl,
+            0,
+            pageName,
+            aiGuideText,
+            whatsappText,
+            basePriceEur,
+            resolveCardLivePrice,
+            false
+          )}
         </div>
       )}
 
@@ -1140,10 +1166,22 @@ function renderSections(
   aiGuideText: string,
   whatsappText: string,
   basePriceEur: number | null,
-  resolveCardLivePrice: PriceResolver
+  resolveCardLivePrice: PriceResolver,
+  hasHeroImage: boolean
 ) {
   return sections.map((section: any, index: number) =>
-    renderSingleSection(section, currentLang, formatUrl, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)
+    renderSingleSection(
+      section,
+      currentLang,
+      formatUrl,
+      index,
+      pageName,
+      aiGuideText,
+      whatsappText,
+      basePriceEur,
+      resolveCardLivePrice,
+      hasHeroImage
+    )
   );
 }
 
@@ -1233,7 +1271,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
           videoUrl={videoUrl}
           alt={`${sectionTitle} - ${BRAND_NAME}`}
           title={sectionTitle}
-          sizes="(max-width: 768px) 100vw, 45vw"
+          sizes="(max-width: 768px) 100vw, 40vw"
           wrapperClass="relative w-full h-full"
         />
         {!videoUrl && !resolvedImage && (
@@ -1258,7 +1296,14 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
   );
 }
 
-function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl: UrlFormatter, key: string, pageName: string) {
+function renderHeroSection(
+  section: any,
+  currentLang: SupportedLocale,
+  formatUrl: UrlFormatter,
+  key: string,
+  pageName: string,
+  isPrimaryHero: boolean
+) {
   const resolvedHeroImage = section.imageUrl || section.bgImageUrl;
   const videoUrl = section.bgVideoUrl;
   const heroBtnText = resolveLocalizedText(section.ctaText, currentLang);
@@ -1289,7 +1334,8 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
           videoUrl={videoUrl}
           alt={`${heroTitle} - ${BRAND_NAME} Hurghada`}
           title={heroTitle}
-          sizes="100vw"
+          sizes="(max-width: 1024px) 100vw, 66vw"
+          priority={isPrimaryHero}
           wrapperClass="relative w-full h-[240px] sm:h-[340px] overflow-hidden"
         />
       </div>
@@ -1391,7 +1437,6 @@ function renderGridCardsSection(
                   imageUrl={card.cardImageUrl}
                   alt={`${resolvedTitle} - ${BRAND_NAME} Hurghada`}
                   title={resolvedTitle}
-                  priority={cIdx === 0}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5 border border-white/10"
                 />
@@ -1529,15 +1574,17 @@ function renderSingleSection(
   aiGuideText: string,
   whatsappText: string,
   basePriceEur: number | null,
-  resolveCardLivePrice: PriceResolver
+  resolveCardLivePrice: PriceResolver,
+  hasHeroImage: boolean
 ) {
   const key = section._key || `section-${section._type}-${index}`;
+  const isPrimaryHero = hasHeroImage && index === mainSectionsFirstHeroIndex(section);
 
   switch (section._type) {
     case 'splitSection':
       return renderSplitSection(section, currentLang, formatUrl, key, pageName);
     case 'heroSection':
-      return renderHeroSection(section, currentLang, formatUrl, key, pageName);
+      return renderHeroSection(section, currentLang, formatUrl, key, pageName, isPrimaryHero || index === 0);
     case 'sliderSection':
       return renderSliderSection(section, currentLang, formatUrl, key, pageName);
     case 'gridCardsSection':
@@ -1556,4 +1603,8 @@ function renderSingleSection(
     default:
       return null;
   }
+}
+
+function mainSectionsFirstHeroIndex(section: any): number {
+  return section?._type === 'heroSection' && (section?.imageUrl || section?.bgImageUrl) ? 0 : -1;
 }
