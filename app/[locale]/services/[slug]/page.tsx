@@ -22,8 +22,8 @@ const SECONDARY_WHATSAPP = '201036930803';
 
 const CARD_SURFACE_CLASS =
   'bg-black border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/50';
-const SOFT_PURPLE_DESC_CLASS =
-  'bg-indigo-950/15 border border-indigo-500/20 rounded-2xl shadow-lg transition-all duration-500 hover:border-indigo-400/35';
+const LONG_DESC_BOX_CLASS =
+  'bg-indigo-950/20 border border-indigo-400/25 rounded-2xl shadow-lg transition-all duration-500 hover:border-indigo-400/40';
 const BTN_PRIMARY_CLASS =
   'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-extrabold rounded-xl transition-all duration-300 shadow text-sm cursor-pointer hover:scale-[1.02]';
 const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-extrabold text-start text-white';
@@ -490,8 +490,8 @@ export async function generateMetadata({
 
 const portableTextComponents = {
   list: {
-    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-100 text-[15px] sm:text-base">{children}</ul>,
-    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2.5 my-3 text-slate-100 text-[15px] sm:text-base">{children}</ol>,
+    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-200 text-[15px] sm:text-base">{children}</ul>,
+    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2.5 my-3 text-slate-200 text-[15px] sm:text-base">{children}</ol>,
   },
   listItem: {
     bullet: ({ children }: any) => (
@@ -505,14 +505,14 @@ const portableTextComponents = {
   block: {
     h2: ({ children }: any) => <h2 className="text-lg sm:text-xl font-extrabold text-white mt-5 mb-2">{children}</h2>,
     h3: ({ children }: any) => <h3 className="text-sm sm:text-base uppercase tracking-wider font-extrabold text-sky-300 mt-4 mb-2">{children}</h3>,
-    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-100 text-[15px] sm:text-base">{children}</p>,
+    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-200 text-[15px] sm:text-base">{children}</p>,
   },
   marks: {
     link: ({ value, children }: any) => {
       const href = value?.href || '#';
       const linkTitle = typeof children === 'string' ? children : 'External Link';
       return (
-        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-300 hover:underline font-bold">
+        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-400 hover:underline font-bold">
           {children}
         </Link>
       );
@@ -525,7 +525,7 @@ function RichOrPlainText({ content }: { content: any }) {
   if (Array.isArray(content)) {
     return <PortableText value={content} components={portableTextComponents} />;
   }
-  return <p className="m-0 text-[15px] sm:text-base leading-relaxed text-slate-100">{String(content)}</p>;
+  return <p className="m-0 text-[15px] sm:text-base leading-relaxed">{String(content)}</p>;
 }
 
 function MediaFrame({
@@ -928,7 +928,7 @@ export default async function ServiceDetailPage({
 
           <div className="space-y-6 pt-2">
             {shortDescContent && (
-              <section className={`${SOFT_PURPLE_DESC_CLASS} p-6 sm:p-7 space-y-3`}>
+              <section className={`${LONG_DESC_BOX_CLASS} p-6 sm:p-7 space-y-3`}>
                 <h2 className="text-lg sm:text-xl font-extrabold text-indigo-200">Overview</h2>
                 <div className="text-slate-100 text-[15px] sm:text-base leading-relaxed">
                   <RichOrPlainText content={shortDescContent} />
@@ -936,7 +936,7 @@ export default async function ServiceDetailPage({
               </section>
             )}
 
-            <section className={`${SOFT_PURPLE_DESC_CLASS} p-6 sm:p-7 space-y-3`}>
+            <section className={`${LONG_DESC_BOX_CLASS} p-6 sm:p-7 space-y-3`}>
               <h2 className="text-lg sm:text-xl font-extrabold text-indigo-200">Highlights</h2>
               <p className="text-slate-100 text-[15px] sm:text-base leading-relaxed">
                 Guided Red Sea sessions with {BRAND_NAME} at Long Beach Resort, Hurghada under PADI (#7181) and CDWS (#101289) safety standards, featuring small-group guidance, well-maintained equipment, and direct resort beach &amp; boat access.
@@ -1089,12 +1089,12 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
   return (
     <div className="space-y-6 border-t border-white/10 pt-6">
       {includedItems.length > 0 && (
-        <div className={`${SOFT_PURPLE_DESC_CLASS} p-5 sm:p-6 space-y-3`}>
-          <h3 className="text-base sm:text-lg font-extrabold text-indigo-200">{incTitle}</h3>
+        <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-3`}>
+          <h3 className="text-base sm:text-lg font-extrabold text-sky-300">{incTitle}</h3>
           <div className="space-y-2.5">
             {includedItems.map((item) => (
               <div key={item} className="flex items-start gap-3 text-slate-100 text-[15px] sm:text-base leading-relaxed">
-                <span className="w-5 h-5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 flex items-center justify-center text-[10px] font-extrabold mt-1 shrink-0">
+                <span className="w-5 h-5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-extrabold mt-1 shrink-0">
                   ●
                 </span>
                 <span>{item}</span>
@@ -1105,11 +1105,11 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className={`${SOFT_PURPLE_DESC_CLASS} p-5 sm:p-6 space-y-3`}>
+        <div className="bg-black border border-red-500/25 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-red-400/45">
           <h3 className="text-base sm:text-lg font-extrabold text-red-400">{excludedTitle}</h3>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
-              <div key={item} className="flex items-start gap-3 text-slate-200 text-[15px] sm:text-base leading-relaxed">
+              <div key={item} className="flex items-start gap-3 text-slate-300 text-[15px] sm:text-base leading-relaxed">
                 <span className="w-5 h-5 rounded-full bg-red-950/80 border border-red-500/50 text-red-400 flex items-center justify-center text-[11px] font-extrabold mt-1 shrink-0">
                   ✕
                 </span>
@@ -1121,9 +1121,9 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {pricingDetailsContent && (
-        <div className={`${SOFT_PURPLE_DESC_CLASS} p-5 sm:p-6 space-y-2`}>
-          <h3 className="text-base sm:text-lg font-extrabold text-indigo-200">{detailsTitle}</h3>
-          <div className="text-slate-100 text-[15px] sm:text-base leading-relaxed">
+        <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-2`}>
+          <h3 className="text-base sm:text-lg font-extrabold text-sky-300">{detailsTitle}</h3>
+          <div className="text-slate-200 text-[15px] sm:text-base leading-relaxed">
             <RichOrPlainText content={pricingDetailsContent} />
           </div>
         </div>
@@ -1221,7 +1221,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
   return (
     <section
       key={key}
-      className={`${CARD_SURFACE_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
+      className={`${LONG_DESC_BOX_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
     >
       <div
         className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/15 bg-black ${
@@ -1249,7 +1249,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
         }`}
       >
         <h2 className="text-xl md:text-2xl font-extrabold text-white leading-snug">{sectionTitle}</h2>
-        <div className="max-w-none text-slate-200 text-[15px] sm:text-base leading-relaxed text-start w-full">
+        <div className="max-w-none text-slate-100 text-[15px] sm:text-base leading-relaxed text-start w-full">
           <RichOrPlainText content={descContent} />
         </div>
         <PrimaryCtaLink href={buttonUrl} label={buttonText} className="mt-2 flex items-center gap-2 w-max" />
@@ -1268,14 +1268,14 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
   const subtitleContent = resolveMultiLangValue(section.subtitle, currentLang);
 
   return (
-    <section key={key} className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 text-start space-y-4`}>
+    <section key={key} className={`${LONG_DESC_BOX_CLASS} p-5 sm:p-6 text-start space-y-4`}>
       {heroBadge && (
         <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-black text-sky-300 border border-sky-400/35">
           {heroBadge}
         </span>
       )}
       <h2 className="text-xl sm:text-2xl font-extrabold text-white">{heroTitle}</h2>
-      <div className="text-slate-200 max-w-none text-start text-[15px] sm:text-base leading-relaxed w-full">
+      <div className="text-slate-100 max-w-none text-start text-[15px] sm:text-base leading-relaxed w-full">
         <RichOrPlainText content={subtitleContent} />
       </div>
       {heroBtnText && (
@@ -1399,7 +1399,7 @@ function renderGridCardsSection(
                 <h3 className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</h3>
 
                 {displayPrice && (
-                  <div className="inline-flex items-baseline gap-1.5 mb-3 px-3 py-1 rounded-xl bg-sky-950/80 border border-sky-400/45 shadow-sm">
+                  <div className="inline-flex items-baseline gap-1.5 mb-3 px-3 py-1 rounded-xl bg-black border border-sky-400/40 shadow-sm">
                     <span className="text-2xl sm:text-3xl font-black text-sky-300">{displayPrice}</span>
                     <span className="text-xs sm:text-sm text-sky-100 font-extrabold">/ person</span>
                   </div>
