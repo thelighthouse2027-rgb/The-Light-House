@@ -167,6 +167,13 @@ function normalizeKeywords(rawKeywords: any, currentLang: SupportedLocale): stri
   return [];
 }
 
+function extractSlugFromPath(rawPath: string | undefined | null): string {
+  if (!rawPath) return '';
+  const withoutQuery = String(rawPath).split('?')[0].split('#')[0].trim();
+  const segments = withoutQuery.split('/').filter(Boolean);
+  return segments.length > 0 ? decodeURIComponent(segments[segments.length - 1]).toLowerCase() : '';
+}
+
 function makeOffer(price: number, validUntil: string, url: string, name: string, description: string, inStock: boolean) {
   return {
     '@type': 'Offer',
@@ -247,91 +254,100 @@ async function getFlexiblePage(slug: string, locale: string) {
   const cleanSlug = decodeURIComponent(slug).trim();
   const currentLang = normalizeLocale(locale);
 
-  const query = `*[_type == "flexiblePage" && lower(slug.current) == lower($cleanSlug) && isActive != false][0]{
-    "name": pageTitle,
-    "slug": slug.current,
-    isActive,
-    pageCategory,
-    shortDescription,
-    basePriceEur,
-    includedInPrice,
-    notIncludedInPrice,
-    pricingDetails,
-    capacityOps,
-    whatsappMarketing,
-    "mainCoverImageUrl": mainCoverImage.asset->url,
-    "metaTitle": seo.metaTitle[$currentLang],
-    "metaDescription": seo.metaDescription[$currentLang],
-    targetKeywords,
-    geoFacts,
-    "faqs": faqs[]{
-      "question": coalesce(question[$currentLang], question.en),
-      "answer": coalesce(answer[$currentLang], answer.en)
-    },
-    sections[]{
-      _type,
-      badge,
-      title,
-      subtitle,
-      description,
-      "imageUrl": image.asset->url,
-      "bgImageUrl": bgImage.asset->url,
-      "bgVideoUrl": coalesce(bgVideoUrl, video.asset->url, bgVideo.asset->url, file.asset->url, videoUrl, bgVideoFile.asset->url),
-      layoutDirection,
-      mediaType,
-      ctaText,
-      ctaUrl,
-      sectionTitle,
-      slides[]{ "imageUrl": image.asset->url, caption, slideUrl },
-      cards[]{
-        "linkedPrice": coalesce(
-          linkedTrip->basePriceEur,
-          *[_type == "flexiblePage" && lower(slug.current) == lower(^.serviceSlug)][0].basePriceEur,
-          *[_type == "flexiblePage" && lower(slug.current) == lower(string::split(coalesce(^.cardCtaUrl.en, ^.cardCtaUrl[$currentLang], ""), "/")[count(string::split(coalesce(^.cardCtaUrl.en, ^.cardCtaUrl[$currentLang], ""), "/")) - 1])][0].basePriceEur
-        ),
-        "linkedSlug": linkedTrip->slug.current,
-        "linkedTitle": linkedTrip->pageTitle,
-        cardTitle,
-        cardDesc,
-        "cardImageUrl": cardImage.asset->url,
-        priceText,
-        "badgeText": badgeText[$currentLang],
-        badgeEmoji,
-        "locationText": locationText[$currentLang],
-        locationMapUrl,
-        servicePrice,
-        serviceSlug,
-        features[]{ "featureText": featureText[$currentLang], emoji },
-        cardCtaText,
-        cardCtaUrl,
-        showAiGuide,
-        showWhatsApp,
-        whatsappNumber,
-        hasMiniSlider,
-        "miniSliderUrls": miniSliderImages[].asset->url
+  const query = `{
+    "page": *[_type == "flexiblePage" && lower(slug.current) == lower($cleanSlug) && isActive != false][0]{
+      "name": pageTitle,
+      "slug": slug.current,
+      isActive,
+      pageCategory,
+      shortDescription,
+      basePriceEur,
+      includedInPrice,
+      notIncludedInPrice,
+      pricingDetails,
+      capacityOps,
+      whatsappMarketing,
+      "mainCoverImageUrl": mainCoverImage.asset->url,
+      "metaTitle": seo.metaTitle[$currentLang],
+      "metaDescription": seo.metaDescription[$currentLang],
+      targetKeywords,
+      geoFacts,
+      "faqs": faqs[]{
+        "question": coalesce(question[$currentLang], question.en),
+        "answer": coalesce(answer[$currentLang], answer.en)
       },
-      formTitle,
-      defaultAdultPrice,
-      defaultChildPrice,
-      htmlCode,
-      pages[]->{
-        "title": pageTitle,
-        "slug": slug.current,
-        "imageUrl": coalesce(
-          mainCoverImage.asset->url,
-          sections[_type == "heroSection"][0].image.asset->url,
-          sections[_type == "heroSection"][0].bgImage.asset->url,
-          sections[_type == "splitSection"][0].image.asset->url,
-          sections[_type == "splitSection"][0].bgImage.asset->url
-        )
+      sections[]{
+        _type,
+        badge,
+        title,
+        subtitle,
+        description,
+        "imageUrl": image.asset->url,
+        "bgImageUrl": bgImage.asset->url,
+        "bgVideoUrl": coalesce(bgVideoUrl, video.asset->url, bgVideo.asset->url, file.asset->url, videoUrl, bgVideoFile.asset->url),
+        layoutDirection,
+        mediaType,
+        ctaText,
+        ctaUrl,
+        sectionTitle,
+        slides[]{ "imageUrl": image.asset->url, caption, slideUrl },
+        cards[]{
+          "linkedPrice": linkedTrip->basePriceEur,
+          "linkedSlug": linkedTrip->slug.current,
+          "linkedTitle": linkedTrip->pageTitle,
+          cardTitle,
+          cardDesc,
+          "cardImageUrl": cardImage.asset->url,
+          priceText,
+          "badgeText": badgeText[$currentLang],
+          badgeEmoji,
+          "locationText": locationText[$currentLang],
+          locationMapUrl,
+          servicePrice,
+          serviceSlug,
+          features[]{ "featureText": featureText[$currentLang], emoji },
+          cardCtaText,
+          cardCtaUrl,
+          showAiGuide,
+          showWhatsApp,
+          whatsappNumber,
+          hasMiniSlider,
+          "miniSliderUrls": miniSliderImages[].asset->url
+        },
+        formTitle,
+        defaultAdultPrice,
+        defaultChildPrice,
+        htmlCode,
+        pages[]->{
+          "title": pageTitle,
+          "slug": slug.current,
+          "imageUrl": coalesce(
+            mainCoverImage.asset->url,
+            sections[_type == "heroSection"][0].image.asset->url,
+            sections[_type == "heroSection"][0].bgImage.asset->url,
+            sections[_type == "splitSection"][0].image.asset->url,
+            sections[_type == "splitSection"][0].bgImage.asset->url
+          )
+        }
       }
+    },
+    "livePrices": *[_type == "flexiblePage" && isActive != false && defined(basePriceEur) && basePriceEur > 0]{
+      "slug": lower(slug.current),
+      "price": basePriceEur
     }
   }`;
-  return await client.fetch(
+
+  const res = await client.fetch(
     query,
     { cleanSlug, currentLang },
     { cache: 'no-store', next: { revalidate: 0 } }
   );
+
+  if (!res?.page) return null;
+  return {
+    ...res.page,
+    livePrices: Array.isArray(res.livePrices) ? res.livePrices : [],
+  };
 }
 
 export async function generateMetadata({
@@ -480,6 +496,35 @@ export default async function ServiceDetailPage({
       ? pageData.name?.[currentLang] || pageData.name?.en || 'Service'
       : pageData.name;
 
+  const priceMap = new Map<string, number>();
+  for (const item of pageData.livePrices || []) {
+    if (item?.slug && typeof item?.price === 'number' && item.price > 0) {
+      priceMap.set(String(item.slug).trim().toLowerCase(), item.price);
+    }
+  }
+
+  const resolveCardLivePrice = (card: any): number | null => {
+    if (typeof card?.linkedPrice === 'number' && card.linkedPrice > 0) {
+      return card.linkedPrice;
+    }
+    const candidateSlugs = [
+      card?.linkedSlug,
+      card?.serviceSlug,
+      extractSlugFromPath(card?.cardCtaUrl?.[currentLang]),
+      extractSlugFromPath(card?.cardCtaUrl?.en),
+    ]
+      .map((s) => String(s || '').trim().toLowerCase())
+      .filter(Boolean);
+
+    for (const candidate of candidateSlugs) {
+      const found = priceMap.get(candidate);
+      if (typeof found === 'number' && found > 0) {
+        return found;
+      }
+    }
+    return null;
+  };
+
   const formatUrl = (rawUrl: string | undefined, defaultSlug: string) => {
     const target = rawUrl || defaultSlug;
     if (!target) return `/${currentLang}`;
@@ -546,7 +591,8 @@ export default async function ServiceDetailPage({
         card.cardTitle?.[currentLang] ||
         card.cardTitle?.en ||
         pageName;
-      const parsedCardPrice = parsePrice(card.linkedPrice ?? card.servicePrice ?? basePriceEur ?? card.priceText, numericPrice);
+      const liveCardPrice = resolveCardLivePrice(card);
+      const parsedCardPrice = parsePrice(liveCardPrice ?? card.servicePrice ?? basePriceEur ?? card.priceText, numericPrice);
       const cardUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '');
       const cardImg = card.cardImageUrl || mainImage;
       const fullCardUrl = `${SITE_URL}${cardUrl}`;
@@ -818,7 +864,7 @@ export default async function ServiceDetailPage({
 
           {mainSections.length > 0 && (
             <div className="space-y-8">
-              {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
+              {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
             </div>
           )}
 
@@ -857,7 +903,7 @@ export default async function ServiceDetailPage({
 
       {internalLinksSection && (
         <div className="mt-12">
-          {renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
+          {renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
         </div>
       )}
 
@@ -981,10 +1027,11 @@ function renderSections(
   pageName: string,
   aiGuideText: string,
   whatsappText: string,
-  basePriceEur: number | null
+  basePriceEur: number | null,
+  resolveCardLivePrice: (card: any) => number | null
 ) {
   return sections.map((section: any, index: number) =>
-    renderSingleSection(section, currentLang, formatUrl, slug, index, pageName, aiGuideText, whatsappText, basePriceEur)
+    renderSingleSection(section, currentLang, formatUrl, slug, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)
   );
 }
 
@@ -1059,7 +1106,8 @@ function renderSingleSection(
   pageName: string,
   aiGuideText: string,
   whatsappText: string,
-  basePriceEur: number | null
+  basePriceEur: number | null,
+  resolveCardLivePrice: (card: any) => number | null
 ) {
   if (section._type === 'splitSection') {
     const isImageLeft = section.layoutDirection === 'imageLeft';
@@ -1221,8 +1269,9 @@ function renderSingleSection(
             const cardBtnText = card.cardCtaText?.[currentLang] || card.cardCtaText?.en || 'View Packages';
             const cardBtnUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '#');
             const cardDescContent = card.cardDesc?.[currentLang] || card.cardDesc?.en;
-            const displayPrice = card.linkedPrice
-              ? `€${card.linkedPrice}`
+            const livePrice = resolveCardLivePrice(card);
+            const displayPrice = livePrice
+              ? `€${livePrice}`
               : card.servicePrice
               ? `€${card.servicePrice}`
               : basePriceEur
