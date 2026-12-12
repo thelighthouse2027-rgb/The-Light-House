@@ -17,11 +17,46 @@ interface LivePriceMap {
   [slug: string]: number;
 }
 
+interface SanityPriceRow {
+  slug?: string;
+  category?: string;
+  price?: number;
+}
+
+const SITE_URL = 'https://www.thelighthousee.com';
+const BRAND_NAME = 'The Light House';
+const PROVIDER_ID = `${SITE_URL}/#provider`;
+const SERVICES_QUERY = `*[_type == "flexiblePage" && isActive != false && defined(slug.current) && defined(basePriceEur) && basePriceEur > 0]{
+  "slug": lower(slug.current),
+  "category": pageCategory,
+  "price": basePriceEur
+}`;
+
 const SERVICES_LIST: readonly ServiceItem[] = [
   { slug: 'courses', img: '/divingcourses.webp', key: 'diving-courses', category: 'courses' },
   { slug: 'boat-trips', img: '/cruises.webp', key: 'boat-trips', category: 'trips' },
   { slug: 'daily-diving', img: '/diving.webp', key: 'diving-trips', category: 'daily' },
 ];
+
+function buildPriceMap(rows: SanityPriceRow[]): LivePriceMap {
+  const map: LivePriceMap = {};
+  for (const r of rows) {
+    if (typeof r?.price !== 'number' || !Number.isFinite(r.price) || r.price <= 0) {
+      continue;
+    }
+    const cleanPrice = r.price;
+    if (r.slug) {
+      map[r.slug.trim().toLowerCase()] = cleanPrice;
+    }
+    if (r.category) {
+      const catKey = `cat:${r.category.trim().toLowerCase()}`;
+      if (!map[catKey] || cleanPrice < map[catKey]) {
+        map[catKey] = cleanPrice;
+      }
+    }
+  }
+  return map;
+}
 
 export default function Services({ locale }: { locale: string }) {
   const t = useTranslations('ServicesSection');
@@ -30,58 +65,77 @@ export default function Services({ locale }: { locale: string }) {
   useEffect(() => {
     let active = true;
 
-    async function loadPrices() {
-      try {
-        const rows: { slug?: string; category?: string; price?: number }[] = await client.fetch(
-          `*[_type == "flexiblePage" && isActive != false && defined(slug.current) && defined(basePriceEur) && basePriceEur > 0]{
-            "slug": lower(slug.current),
-            "category": pageCategory,
-            "price": basePriceEur
-          }`,
-          {},
-          { cache: 'no-store', next: { revalidate: 0 } }
-        );
-
+    client
+      .fetch<SanityPriceRow[]>(
+        SERVICES_QUERY,
+        {},
+        { cache: 'no-store', next: { revalidate: 0 } }
+      )
+      .then((rows) => {
         if (!active || !Array.isArray(rows)) return;
-
-        const map: LivePriceMap = {};
-        for (const r of rows) {
-          if (r?.slug && typeof r?.price === 'number' && r.price > 0) {
-            map[r.slug.trim().toLowerCase()] = r.price;
-          }
-          if (r?.category && typeof r?.price === 'number' && r.price > 0) {
-            const catKey = `cat:${r.category.trim().toLowerCase()}`;
-            if (!map[catKey] || r.price < map[catKey]) {
-              map[catKey] = r.price;
-            }
-          }
-        }
-        setLivePrices(map);
-      } catch (err) {
+        setLivePrices(buildPriceMap(rows));
+      })
+      .catch((err) => {
         console.error('Error loading live service prices:', err);
-      }
-    }
+      });
 
-    loadPrices();
     return () => {
       active = false;
     };
   }, []);
+
+  const sectionTitle = t('title');
+  const sectionSubtitle = t('subtitle');
+
+  const catalogJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'OfferCatalog',
+    name: `${BRAND_NAME} Hurghada Diving & Snorkeling Services`,
+    provider: { '@id': PROVIDER_ID },
+    itemListElement: SERVICES_LIST.map((item) => {
+      const itemTitle = t(`items.${item.key}.title`);
+      const itemDesc = t(`items.${item.key}.desc`);
+      const itemUrl = `${SITE_URL}/${locale}/services/${item.slug}`;
+      const priceEur =
+        livePrices[item.slug.toLowerCase()] ??
+        livePrices[`cat:${item.category.toLowerCase()}`];
+
+      return {
+        '@type': 'Offer',
+        url: itemUrl,
+        ...(typeof priceEur === 'number' && priceEur > 0
+          ? { price: priceEur, priceCurrency: 'EUR', availability: 'https://schema.org/InStock' }
+          : {}),
+        itemOffered: {
+          '@type': 'Service',
+          name: `${itemTitle} — ${BRAND_NAME} Hurghada`,
+          description: `${itemDesc} Available at Long Beach Resort, Hurghada, Red Sea.`,
+          url: itemUrl,
+          areaServed: { '@type': 'Place', name: 'Hurghada, Red Sea, Egypt' },
+        },
+      };
+    }),
+  };
 
   return (
     <section
       aria-labelledby="services-section-heading"
       className="py-24 px-6 max-w-7xl mx-auto bg-black"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
+      />
+
       <header className="text-center mb-16">
         <h2
           id="services-section-heading"
           className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight"
         >
-          {t('title')}
+          {sectionTitle}
         </h2>
         <p className="text-zinc-100 text-lg max-w-xl mx-auto">
-          {t('subtitle')}
+          {sectionSubtitle}
         </p>
       </header>
 
@@ -89,7 +143,7 @@ export default function Services({ locale }: { locale: string }) {
         {SERVICES_LIST.map((item) => {
           const itemTitle = t(`items.${item.key}.title`);
           const itemDesc = t(`items.${item.key}.desc`);
-          const seoLabel = `${itemTitle} - The Light House Diving Center Hurghada`;
+          const seoLabel = `${itemTitle} - ${BRAND_NAME} Diving Center Hurghada`;
           const priceEur =
             livePrices[item.slug.toLowerCase()] ??
             livePrices[`cat:${item.category.toLowerCase()}`];
