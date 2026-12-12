@@ -1,6 +1,20 @@
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+const PLACES_SEARCH_URL = 'https://places.googleapis.com/v1/places:searchText';
+const FIELD_MASK = [
+  'places.displayName',
+  'places.rating',
+  'places.userRatingCount',
+  'places.reviews.name',
+  'places.reviews.relativePublishTimeDescription',
+  'places.reviews.rating',
+  'places.reviews.text',
+  'places.reviews.originalText',
+  'places.reviews.authorAttribution',
+].join(',');
 
 export async function GET() {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
@@ -13,18 +27,27 @@ export async function GET() {
   }
 
   try {
-    const response = await fetch('https://places.googleapis.com/v1/places:searchText', {
+    const response = await fetch(PLACES_SEARCH_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-Goog-Api-Key': apiKey,
-        'X-Goog-FieldMask':
-          'places.displayName,places.rating,places.userRatingCount,places.reviews.name,places.reviews.relativePublishTimeDescription,places.reviews.rating,places.reviews.text,places.reviews.originalText,places.reviews.authorAttribution',
+        'X-Goog-FieldMask': FIELD_MASK,
       },
       body: JSON.stringify({
-        textQuery: 'The Light House Diving Center Hurghada',
+        textQuery: 'The Light House Diving Center Long Beach Resort Hurghada',
+        locationBias: {
+          circle: {
+            center: {
+              latitude: 27.0831464,
+              longitude: 33.8600943,
+            },
+            radius: 1500.0,
+          },
+        },
       }),
       cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
     });
 
     const data = await response.json();
@@ -42,15 +65,24 @@ export async function GET() {
       return NextResponse.json({ error: 'Place not found' }, { status: 404 });
     }
 
-    return NextResponse.json({
-      name: place.displayName?.text || 'The Light House Diving Center',
-      rating: place.rating || 0,
-      userRatingCount: place.userRatingCount || 0,
-      reviews: place.reviews || [],
-    });
-  } catch (error) {
     return NextResponse.json(
-      { error: 'Internal Server Error', details: (error as Error).message },
+      {
+        name: place.displayName?.text || 'The Light House Diving Center',
+        rating: typeof place.rating === 'number' ? place.rating : 0,
+        userRatingCount:
+          typeof place.userRatingCount === 'number' ? place.userRatingCount : 0,
+        reviews: Array.isArray(place.reviews) ? place.reviews : [],
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store, max-age=0',
+        },
+      }
+    );
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unexpected server error';
+    return NextResponse.json(
+      { error: 'Internal Server Error', details: message },
       { status: 500 }
     );
   }
