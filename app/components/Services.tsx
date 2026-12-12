@@ -10,6 +10,7 @@ interface ServiceItem {
   slug: string;
   img: string;
   key: string;
+  category: string;
 }
 
 interface LivePriceMap {
@@ -17,9 +18,9 @@ interface LivePriceMap {
 }
 
 const SERVICES_LIST: readonly ServiceItem[] = [
-  { slug: 'courses', img: '/divingcourses.webp', key: 'diving-courses' },
-  { slug: 'boat-trips', img: '/cruises.webp', key: 'boat-trips' },
-  { slug: 'daily-diving', img: '/diving.webp', key: 'diving-trips' },
+  { slug: 'courses', img: '/divingcourses.webp', key: 'diving-courses', category: 'courses' },
+  { slug: 'boat-trips', img: '/cruises.webp', key: 'boat-trips', category: 'trips' },
+  { slug: 'daily-diving', img: '/diving.webp', key: 'diving-trips', category: 'daily' },
 ];
 
 export default function Services({ locale }: { locale: string }) {
@@ -31,9 +32,10 @@ export default function Services({ locale }: { locale: string }) {
 
     async function loadPrices() {
       try {
-        const rows: { slug?: string; price?: number }[] = await client.fetch(
+        const rows: { slug?: string; category?: string; price?: number }[] = await client.fetch(
           `*[_type == "flexiblePage" && isActive != false && defined(slug.current) && defined(basePriceEur) && basePriceEur > 0]{
             "slug": lower(slug.current),
+            "category": pageCategory,
             "price": basePriceEur
           }`,
           {},
@@ -46,6 +48,12 @@ export default function Services({ locale }: { locale: string }) {
         for (const r of rows) {
           if (r?.slug && typeof r?.price === 'number' && r.price > 0) {
             map[r.slug.trim().toLowerCase()] = r.price;
+          }
+          if (r?.category && typeof r?.price === 'number' && r.price > 0) {
+            const catKey = `cat:${r.category.trim().toLowerCase()}`;
+            if (!map[catKey] || r.price < map[catKey]) {
+              map[catKey] = r.price;
+            }
           }
         }
         setLivePrices(map);
@@ -82,7 +90,9 @@ export default function Services({ locale }: { locale: string }) {
           const itemTitle = t(`items.${item.key}.title`);
           const itemDesc = t(`items.${item.key}.desc`);
           const seoLabel = `${itemTitle} - The Light House Diving Center Hurghada`;
-          const priceEur = livePrices[item.slug.toLowerCase()];
+          const priceEur =
+            livePrices[item.slug.toLowerCase()] ??
+            livePrices[`cat:${item.category.toLowerCase()}`];
 
           return (
             <Link
@@ -106,7 +116,7 @@ export default function Services({ locale }: { locale: string }) {
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-6 flex flex-col justify-end group-hover:from-black/95 z-10">
                 {typeof priceEur === 'number' && priceEur > 0 && (
                   <p className="text-sky-300 text-sm font-extrabold mb-1.5">
-                    €{priceEur} / person
+                    From €{priceEur} / person
                   </p>
                 )}
 
