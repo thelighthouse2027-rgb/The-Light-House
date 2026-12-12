@@ -159,7 +159,8 @@ export default {
     // ==========================================
     {
       name: 'basePriceEur',
-      title: 'Base Price (EUR €)',
+      title: 'Base Price (EUR €) — السعر الموحد التلقائي',
+      description: 'تغيير هذا السعر يحدّث سعر الصفحة، نموذج الحجز، والكروت المرتبطة تلقائياً.',
       type: 'number',
       group: 'pricing',
       components: {
@@ -425,6 +426,12 @@ export default {
                   type: 'object',
                   title: 'كارت / خدمة',
                   fields: [
+                    {
+                      name: 'linkedTrip',
+                      title: 'ربط بالرحلة أو الكورس (لسحب السعر تلقائياً)',
+                      type: 'reference',
+                      to: [{ type: 'flexiblePage' }],
+                    },
                     createMultiLangField('cardTitle', 'عنوان الكارت / الخدمة'),
                     createMultiLangField('cardDesc', 'وصف الكارت / نبذة مختصرة (يدعم التنسيق والترجمة التلقائية)', {
                       isArray: true,
@@ -458,7 +465,7 @@ export default {
                     },
                     {
                       name: 'servicePrice',
-                      title: 'سعر الخدمة (€) - رقمي (مع حاسبة العملات FX)',
+                      title: 'سعر احتياطي (€) - يُستخدم فقط إذا لم يكن مرتبطاً بصفحة لها Base Price',
                       type: 'number',
                       components: {
                         input: PriceFxInput,
@@ -466,7 +473,7 @@ export default {
                     },
                     {
                       name: 'serviceSlug',
-                      title: 'معرف الخدمة في الرابط',
+                      title: 'معرف الخدمة في الرابط (Slug)',
                       type: 'string',
                     },
                     {
@@ -557,12 +564,12 @@ export default {
             createMultiLangField('formTitle', 'عنوان نموذج الحجز (مثل: Send an Inquiry)'),
             {
               name: 'defaultAdultPrice',
-              title: 'سعر البالغ الافتراضي (€)',
+              title: 'سعر البالغ الاحتياطي (€) — يُضبط تلقائياً من Base Price',
               type: 'number',
             },
             {
               name: 'defaultChildPrice',
-              title: 'سعر الطفل الافتراضي (€)',
+              title: 'سعر الطفل الاحتياطي (€) — يُضبط تلقائياً من Base Price',
               type: 'number',
             },
           ],
