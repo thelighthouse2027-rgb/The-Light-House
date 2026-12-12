@@ -22,13 +22,15 @@ const SECONDARY_WHATSAPP = '201036930803';
 
 const CARD_SURFACE_CLASS =
   'bg-black border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/50';
+const INDIGO_ACCENT_BOX_CLASS =
+  'bg-indigo-950/30 border border-indigo-400/35 rounded-2xl shadow-lg transition-all duration-500 hover:border-indigo-400/60';
 const BTN_PRIMARY_CLASS =
   'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-extrabold rounded-xl transition-all duration-300 shadow text-sm cursor-pointer hover:scale-[1.02]';
 const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-extrabold text-start text-white';
 const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
 
 const SIDEBAR_FORM_CLASS =
-  'bg-black border border-sky-400/45 rounded-2xl p-3.5 shadow-xl space-y-2 text-xs text-white [&_form]:space-y-2 [&_label]:mb-0.5 [&_label]:text-[11px] [&_label]:font-extrabold [&_label]:text-slate-100 [&_span]:font-bold [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-2.5 [&_input]:text-xs [&_input]:font-bold [&_select]:py-1.5 [&_select]:px-2.5 [&_select]:text-xs [&_select]:font-bold [&_textarea]:py-1 [&_textarea]:px-2.5 [&_textarea]:text-xs [&_textarea]:min-h-[48px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-xs [&_button[type="submit"]]:font-black';
+  'bg-black border border-sky-400/45 rounded-2xl p-4 shadow-xl space-y-2 text-sm text-white [&_form]:space-y-1.5 [&_label]:mb-0.5 [&_label]:text-xs [&_label]:font-extrabold [&_label]:text-slate-100 [&_span]:font-bold [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-3 [&_input]:text-sm [&_input]:font-bold [&_select]:py-1.5 [&_select]:px-3 [&_select]:text-sm [&_select]:font-bold [&_textarea]:py-1 [&_textarea]:px-3 [&_textarea]:text-sm [&_textarea]:min-h-[46px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-sm [&_button[type="submit"]]:font-black';
 
 type UrlFormatter = (rawUrl: string | undefined, defaultSlug: string) => string;
 type PriceResolver = (card: any) => number | null;
@@ -894,17 +896,17 @@ export default async function ServiceDetailPage({
 
           <div className="space-y-6 pt-2">
             {shortDescContent && (
-              <section className={`${CARD_SURFACE_CLASS} p-6 sm:p-7 space-y-3`}>
-                <h2 className="text-lg sm:text-xl font-extrabold text-sky-300">Overview</h2>
-                <div className="text-slate-200 text-[15px] sm:text-base leading-relaxed">
+              <section className={`${INDIGO_ACCENT_BOX_CLASS} p-6 sm:p-7 space-y-3`}>
+                <h2 className="text-lg sm:text-xl font-extrabold text-indigo-200">Overview</h2>
+                <div className="text-slate-100 text-[15px] sm:text-base leading-relaxed">
                   <RichOrPlainText content={shortDescContent} />
                 </div>
               </section>
             )}
 
-            <section className={`${CARD_SURFACE_CLASS} p-6 sm:p-7 space-y-3`}>
-              <h2 className="text-lg sm:text-xl font-extrabold text-sky-300">Highlights</h2>
-              <p className="text-slate-200 text-[15px] sm:text-base leading-relaxed">
+            <section className={`${INDIGO_ACCENT_BOX_CLASS} p-6 sm:p-7 space-y-3`}>
+              <h2 className="text-lg sm:text-xl font-extrabold text-indigo-200">Highlights</h2>
+              <p className="text-slate-100 text-[15px] sm:text-base leading-relaxed">
                 Guided Red Sea sessions with {BRAND_NAME} at Long Beach Resort, Hurghada under PADI (#7181) and CDWS (#101289) safety standards, featuring small-group guidance, well-maintained equipment, and direct resort beach &amp; boat access.
               </p>
             </section>
@@ -939,17 +941,17 @@ export default async function ServiceDetailPage({
           <aside id="booking" className="lg:col-span-4 lg:sticky lg:top-20 scroll-mt-20">
             <div className={SIDEBAR_FORM_CLASS}>
               {basePriceEur && (
-                <div className="flex items-center justify-between bg-sky-950/80 border border-sky-400/50 rounded-xl px-3.5 py-2.5 shadow-sm">
+                <div className="flex items-center justify-between bg-indigo-950/60 border border-indigo-400/45 rounded-xl px-3.5 py-2 shadow-sm">
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider font-black text-sky-300">
+                    <div className="text-xs uppercase tracking-wider font-black text-indigo-200">
                       Price &amp; Total
                     </div>
                     <div className="flex items-baseline gap-1.5 mt-0.5">
                       <span className="text-2xl font-black text-white">€{basePriceEur}</span>
-                      <span className="text-xs font-extrabold text-sky-200">/ person</span>
+                      <span className="text-xs font-extrabold text-indigo-200">/ person</span>
                     </div>
                   </div>
-                  <span className="text-[11px] font-black px-2.5 py-1 rounded-full bg-sky-500/25 text-white border border-sky-400/50">
+                  <span className="text-xs font-black px-2.5 py-1 rounded-full bg-indigo-500/25 text-white border border-indigo-400/50">
                     Direct Rate
                   </span>
                 </div>
@@ -1055,12 +1057,12 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
   return (
     <div className="space-y-6 border-t border-white/10 pt-6">
       {includedItems.length > 0 && (
-        <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-3`}>
-          <h3 className="text-base sm:text-lg font-extrabold text-sky-300">{incTitle}</h3>
+        <div className={`${INDIGO_ACCENT_BOX_CLASS} p-5 sm:p-6 space-y-3`}>
+          <h3 className="text-base sm:text-lg font-extrabold text-indigo-200">{incTitle}</h3>
           <div className="space-y-2.5">
             {includedItems.map((item) => (
               <div key={item} className="flex items-start gap-3 text-slate-100 text-[15px] sm:text-base leading-relaxed">
-                <span className="w-5 h-5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-extrabold mt-1 shrink-0">
+                <span className="w-5 h-5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-indigo-200 flex items-center justify-center text-[10px] font-extrabold mt-1 shrink-0">
                   ●
                 </span>
                 <span>{item}</span>
@@ -1071,11 +1073,11 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className="bg-black border border-red-500/25 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-red-400/45">
+        <div className={`${INDIGO_ACCENT_BOX_CLASS} p-5 sm:p-6 space-y-3`}>
           <h3 className="text-base sm:text-lg font-extrabold text-red-400">{excludedTitle}</h3>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
-              <div key={item} className="flex items-start gap-3 text-slate-300 text-[15px] sm:text-base leading-relaxed">
+              <div key={item} className="flex items-start gap-3 text-slate-200 text-[15px] sm:text-base leading-relaxed">
                 <span className="w-5 h-5 rounded-full bg-red-950/80 border border-red-500/50 text-red-400 flex items-center justify-center text-[11px] font-extrabold mt-1 shrink-0">
                   ✕
                 </span>
