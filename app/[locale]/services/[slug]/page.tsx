@@ -20,6 +20,9 @@ type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
+type UrlFormatter = (rawUrl: string | undefined, defaultSlug: string) => string;
+type PriceResolver = (card: any) => number | null;
+
 const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
 
 function toTitleCase(rawTitle: string): string {
@@ -106,8 +109,8 @@ const KW = [
 ];
 
 const WA_LINES = [
-  { label: `${BRAND_NAME} WhatsApp`, number: LIGHTHOUSE_WHATSAPP, isCloned: false },
-  { label: `${BRAND_NAME} Desk`, number: SECONDARY_WHATSAPP, isCloned: false },
+  { label: `${BRAND_NAME} WhatsApp`, number: LIGHTHOUSE_WHATSAPP },
+  { label: `${BRAND_NAME} Desk`, number: SECONDARY_WHATSAPP },
 ];
 
 const WA_PATH =
@@ -125,7 +128,7 @@ const normalizeLocale = (locale: string): SupportedLocale =>
 function parsePrice(raw: unknown, fallback: number): number {
   if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) return raw;
   if (typeof raw === 'string') {
-    const num = Number(raw.replace(/[^0-9.]/g, ''));
+    const num = Number(raw.replaceAll(/[^0-9.]/g, ''));
     if (Number.isFinite(num) && num > 0) return num;
   }
   return fallback;
@@ -140,7 +143,7 @@ function resolveMultiLangValue(field: any, currentLang: SupportedLocale): any {
 function formatBoatSchedule(rawDuration: any): string {
   const text = String(rawDuration || '').trim();
   if (!text) return '';
-  return text.replace(/08:30\s*[–-]\s*3:00\b/gi, '08:30 – 15:00');
+  return text.replaceAll(/08:30\s*[–-]\s*3:00\b/gi, '08:30 – 15:00');
 }
 
 function formatSkillLevelLabel(rawLevel: any): string {
@@ -171,7 +174,13 @@ function extractSlugFromPath(rawPath: string | undefined | null): string {
   if (!rawPath) return '';
   const withoutQuery = String(rawPath).split('?')[0].split('#')[0].trim();
   const segments = withoutQuery.split('/').filter(Boolean);
-  return segments.length > 0 ? decodeURIComponent(segments[segments.length - 1]).toLowerCase() : '';
+  if (segments.length === 0) return '';
+  const lastSeg = segments[segments.length - 1];
+  try {
+    return decodeURIComponent(lastSeg).toLowerCase();
+  } catch {
+    return lastSeg.toLowerCase();
+  }
 }
 
 function makeOffer(price: number, validUntil: string, url: string, name: string, description: string, inStock: boolean) {
@@ -277,6 +286,7 @@ async function getFlexiblePage(slug: string, locale: string) {
         "answer": coalesce(answer[$currentLang], answer.en)
       },
       sections[]{
+        _key,
         _type,
         badge,
         title,
@@ -290,8 +300,9 @@ async function getFlexiblePage(slug: string, locale: string) {
         ctaText,
         ctaUrl,
         sectionTitle,
-        slides[]{ "imageUrl": image.asset->url, caption, slideUrl },
+        slides[]{ _key, "imageUrl": image.asset->url, caption, slideUrl },
         cards[]{
+          _key,
           "linkedPrice": linkedTrip->basePriceEur,
           "linkedSlug": linkedTrip->slug.current,
           "linkedTitle": linkedTrip->pageTitle,
@@ -305,7 +316,7 @@ async function getFlexiblePage(slug: string, locale: string) {
           locationMapUrl,
           servicePrice,
           serviceSlug,
-          features[]{ "featureText": featureText[$currentLang], emoji },
+          features[]{ _key, "featureText": featureText[$currentLang], emoji },
           cardCtaText,
           cardCtaUrl,
           showAiGuide,
@@ -451,6 +462,20 @@ const portableTextComponents = {
   },
 };
 
+function getBackText(locale: string): string {
+  if (locale === 'ar') return 'العودة للرئيسية';
+  if (locale === 'de') return 'Zurück zur Startseite';
+  if (locale === 'fr') return "Retour à l'accueil";
+  return 'Back to Home';
+}
+
+function getWhatsappText(locale: string): string {
+  if (locale === 'de') return 'Über WhatsApp buchen';
+  if (locale === 'fr') return 'Réserver via WhatsApp';
+  if (locale === 'pl') return 'Zarezerwuj przez WhatsApp';
+  return 'Book via WhatsApp';
+}
+
 export default async function ServiceDetailPage({
   params,
 }: {
@@ -473,23 +498,9 @@ export default async function ServiceDetailPage({
 
   const currentLang = normalizeLocale(locale);
   const safeSlug = encodeURIComponent(decodeURIComponent(slug).trim());
-  const backText =
-    locale === 'ar'
-      ? 'العودة للرئيسية'
-      : locale === 'de'
-      ? 'Zurück zur Startseite'
-      : locale === 'fr'
-      ? "Retour à l'accueil"
-      : 'Back to Home';
+  const backText = getBackText(locale);
   const aiGuideText = 'Ask AI Guide';
-  const whatsappText =
-    locale === 'de'
-      ? 'Über WhatsApp buchen'
-      : locale === 'fr'
-      ? 'Réserver via WhatsApp'
-      : locale === 'pl'
-      ? 'Zarezerwuj przez WhatsApp'
-      : 'Book via WhatsApp';
+  const whatsappText = getWhatsappText(locale);
 
   const pageName =
     typeof pageData.name === 'object'
@@ -503,7 +514,7 @@ export default async function ServiceDetailPage({
     }
   }
 
-  const resolveCardLivePrice = (card: any): number | null => {
+  const resolveCardLivePrice: PriceResolver = (card: any) => {
     if (typeof card?.linkedPrice === 'number' && card.linkedPrice > 0) {
       return card.linkedPrice;
     }
@@ -525,7 +536,7 @@ export default async function ServiceDetailPage({
     return null;
   };
 
-  const formatUrl = (rawUrl: string | undefined, defaultSlug: string) => {
+  const formatUrl: UrlFormatter = (rawUrl, defaultSlug) => {
     const target = rawUrl || defaultSlug;
     if (!target) return `/${currentLang}`;
     if (target.startsWith('http') || target.startsWith('#')) return target;
@@ -784,79 +795,29 @@ export default async function ServiceDetailPage({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {durationFact && (
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
-                      ●
-                    </div>
-                    <div>
-                      <div className="font-semibold text-white text-sm">Duration &amp; Boat Schedule</div>
-                      <div className="text-slate-300 text-xs sm:text-sm">{String(durationFact)}</div>
-                    </div>
-                  </div>
+                  <QuickFactItem title="Duration & Boat Schedule" value={String(durationFact)} />
                 )}
-
                 {divesCountFact && (
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
-                      ●
-                    </div>
-                    <div>
-                      <div className="font-semibold text-white text-sm">Guided Dives</div>
-                      <div className="text-slate-300 text-xs sm:text-sm">{String(divesCountFact)}</div>
-                    </div>
-                  </div>
+                  <QuickFactItem title="Guided Dives" value={String(divesCountFact)} />
                 )}
-
                 {skillLevelFact && (
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
-                      ●
-                    </div>
-                    <div>
-                      <div className="font-semibold text-white text-sm">Certification Level</div>
-                      <div className="text-slate-300 text-xs sm:text-sm">{skillLevelFact}</div>
-                    </div>
-                  </div>
+                  <QuickFactItem title="Certification Level" value={skillLevelFact} />
                 )}
-
                 {departureFact && (
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
-                      ●
-                    </div>
-                    <div>
-                      <div className="font-semibold text-white text-sm">Pickup &amp; Departure</div>
-                      <div className="text-slate-300 text-xs sm:text-sm">{String(departureFact)}</div>
-                    </div>
-                  </div>
+                  <QuickFactItem title="Pickup & Departure" value={String(departureFact)} />
                 )}
-
                 {vessel && (
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
-                      ●
-                    </div>
-                    <div>
-                      <div className="font-semibold text-white text-sm">Dive Boat</div>
-                      <div className="text-slate-300 text-xs sm:text-sm">{vessel}</div>
-                    </div>
-                  </div>
+                  <QuickFactItem title="Dive Boat" value={vessel} />
                 )}
-
                 {remainingSeats !== null && (
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
-                      ●
-                    </div>
-                    <div>
-                      <div className="font-semibold text-white text-sm">Availability</div>
-                      <div className="text-slate-300 text-xs sm:text-sm">
-                        {remainingSeats <= 0
-                          ? 'Fully Booked'
-                          : `${remainingSeats} seats open${typeof maxCap === 'number' && utilizationPct !== null ? ` (${bookedCap}/${maxCap})` : ''}`}
-                      </div>
-                    </div>
-                  </div>
+                  <QuickFactItem
+                    title="Availability"
+                    value={
+                      remainingSeats <= 0
+                        ? 'Fully Booked'
+                        : `${remainingSeats} seats open${typeof maxCap === 'number' && utilizationPct !== null ? ` (${bookedCap}/${maxCap})` : ''}`
+                    }
+                  />
                 )}
               </div>
             </section>
@@ -864,7 +825,7 @@ export default async function ServiceDetailPage({
 
           {mainSections.length > 0 && (
             <div className="space-y-8">
-              {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
+              {renderSections(mainSections, currentLang, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
             </div>
           )}
 
@@ -903,7 +864,7 @@ export default async function ServiceDetailPage({
 
       {internalLinksSection && (
         <div className="mt-12">
-          {renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
+          {renderSingleSection(internalLinksSection, currentLang, formatUrl, 0, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)}
         </div>
       )}
 
@@ -924,6 +885,20 @@ export default async function ServiceDetailPage({
   );
 }
 
+function QuickFactItem({ title, value }: { title: string; value: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold">
+        ●
+      </div>
+      <div>
+        <div className="font-semibold text-white text-sm">{title}</div>
+        <div className="text-slate-300 text-xs sm:text-sm">{value}</div>
+      </div>
+    </div>
+  );
+}
+
 function renderFaqSection(faqs: { question: string; answer: string }[]) {
   if (!faqs || faqs.length === 0) return null;
 
@@ -931,9 +906,9 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
     <section className="pt-2 space-y-3">
       <h2 className="text-lg sm:text-xl font-bold text-white">Frequently Asked Questions</h2>
       <div className="space-y-2.5">
-        {faqs.map((item, idx) => (
+        {faqs.map((item) => (
           <details
-            key={idx}
+            key={item.question}
             className="group bg-[#0b1322] border border-white/10 rounded-xl p-3.5"
           >
             <summary className="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-3 text-sm">
@@ -948,23 +923,32 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
   );
 }
 
+function extractItems(content: any): string[] {
+  if (!content) return [];
+  if (Array.isArray(content)) {
+    return content
+      .flatMap((block: any) =>
+        typeof block === 'string'
+          ? [block]
+          : block?.children
+          ? [block.children.map((c: any) => c.text).join('')]
+          : []
+      )
+      .filter(Boolean);
+  }
+  if (typeof content === 'string') {
+    return content
+      .split('\n')
+      .map((s) => s.trim().replace(/^[•\-*]\s*/, ''))
+      .filter(Boolean);
+  }
+  return [];
+}
+
 function renderPricingBreakdown(includedContent: any, notIncludedContent: any, pricingDetailsContent: any, locale: string) {
   const incTitle = locale === 'de' ? 'Inbegriffen' : locale === 'fr' ? 'Inclus' : locale === 'pl' ? 'W cenie' : 'Included in Price';
   const notIncTitle = locale === 'de' ? 'Nicht inbegriffen' : locale === 'fr' ? 'Non inclus' : locale === 'pl' ? 'Nie zawarte' : 'Not Included / Extras';
   const detailsTitle = locale === 'de' ? 'Wichtige Informationen' : locale === 'fr' ? 'Informations importantes' : locale === 'pl' ? 'Ważne informacje' : 'Important Information';
-
-  const extractItems = (content: any): string[] => {
-    if (!content) return [];
-    if (Array.isArray(content)) {
-      return content
-        .flatMap((block: any) => (typeof block === 'string' ? [block] : block?.children ? [block.children.map((c: any) => c.text).join('')] : []))
-        .filter(Boolean);
-    }
-    if (typeof content === 'string') {
-      return content.split('\n').map((s) => s.trim().replace(/^[•\-\*]\s*/, '')).filter(Boolean);
-    }
-    return [];
-  };
 
   const includedItems = extractItems(includedContent);
   const notIncludedItems = extractItems(notIncludedContent);
@@ -975,8 +959,8 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
         <div className="bg-[#0b1322] border border-sky-500/20 rounded-2xl p-5 sm:p-6 space-y-3">
           <h3 className="text-base sm:text-lg font-bold text-sky-300">{incTitle}</h3>
           <div className="space-y-2.5">
-            {includedItems.map((item, idx) => (
-              <div key={idx} className="flex items-start gap-3 text-slate-100 text-sm leading-relaxed">
+            {includedItems.map((item) => (
+              <div key={item} className="flex items-start gap-3 text-slate-100 text-sm leading-relaxed">
                 <span className="w-5 h-5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
                   ●
                 </span>
@@ -991,8 +975,8 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
         <div className="bg-[#0b1120] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-3">
           <h3 className="text-base sm:text-lg font-bold text-slate-200">{notIncTitle}</h3>
           <div className="space-y-2.5">
-            {notIncludedItems.map((item, idx) => (
-              <div key={idx} className="flex items-start gap-3 text-slate-300 text-sm leading-relaxed">
+            {notIncludedItems.map((item) => (
+              <div key={item} className="flex items-start gap-3 text-slate-300 text-sm leading-relaxed">
                 <span className="w-5 h-5 rounded-full bg-slate-800 border border-slate-600 text-slate-400 flex items-center justify-center text-[10px] font-bold mt-0.5 shrink-0">
                   ○
                 </span>
@@ -1022,16 +1006,15 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
 function renderSections(
   sections: any[],
   currentLang: string,
-  slug: string,
-  formatUrl: Function,
+  formatUrl: UrlFormatter,
   pageName: string,
   aiGuideText: string,
   whatsappText: string,
   basePriceEur: number | null,
-  resolveCardLivePrice: (card: any) => number | null
+  resolveCardLivePrice: PriceResolver
 ) {
   return sections.map((section: any, index: number) =>
-    renderSingleSection(section, currentLang, formatUrl, slug, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)
+    renderSingleSection(section, currentLang, formatUrl, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice)
   );
 }
 
@@ -1097,340 +1080,370 @@ function renderCardActions(
   );
 }
 
-function renderSingleSection(
+function renderSplitSection(section: any, currentLang: string, formatUrl: UrlFormatter, key: string, pageName: string) {
+  const isImageLeft = section.layoutDirection === 'imageLeft';
+  const buttonText = section.ctaText?.[currentLang] || section.ctaText?.en || 'Book Now';
+  const buttonUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, '#booking');
+  const resolvedImage = section.imageUrl || section.bgImageUrl;
+  const videoUrl = section.bgVideoUrl || section.videoUrl;
+  const imageAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
+  const descContent = section.description?.[currentLang] || section.description?.en;
+
+  return (
+    <section
+      key={key}
+      className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-lg"
+    >
+      <div
+        className={`md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950 ${
+          isImageLeft ? 'md:order-1' : 'md:order-2'
+        }`}
+      >
+        {videoUrl ? (
+          <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
+        ) : resolvedImage ? (
+          <Image
+            src={resolvedImage}
+            alt={`${imageAltTitle} - ${BRAND_NAME}`}
+            title={imageAltTitle}
+            fill
+            sizes="(max-width: 768px) 100vw, 45vw"
+            className="object-cover"
+          />
+        ) : (
+          <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-400 text-sm">
+            No Media Available
+          </div>
+        )}
+      </div>
+
+      <div
+        className={`md:col-span-7 flex flex-col items-start text-start space-y-3 ${
+          isImageLeft ? 'md:order-2' : 'md:order-1'
+        }`}
+      >
+        <h2 className="text-xl md:text-2xl font-bold text-white leading-snug">
+          {section.title?.[currentLang] || section.title?.en}
+        </h2>
+        <div className="max-w-none text-slate-200 text-sm leading-relaxed text-start w-full">
+          {descContent && <PortableText value={descContent} components={portableTextComponents} />}
+        </div>
+        <Link
+          href={buttonUrl}
+          title={buttonText}
+          aria-label={buttonText}
+          className="mt-2 px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow flex items-center gap-2 text-sm cursor-pointer w-max"
+        >
+          <span>{buttonText}</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function renderHeroSection(section: any, currentLang: string, formatUrl: UrlFormatter, key: string, pageName: string) {
+  const resolvedHeroImage = section.imageUrl || section.bgImageUrl;
+  const videoUrl = section.bgVideoUrl;
+  const heroBtnText = section.ctaText?.[currentLang] || section.ctaText?.en;
+  const heroBtnUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, '#booking');
+  const heroAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
+  const heroBadge = section.badge?.[currentLang] || section.badge?.en;
+  const subtitleContent = section.subtitle?.[currentLang] || section.subtitle?.en;
+
+  return (
+    <section key={key} className="bg-[#0b1322] border border-white/10 rounded-2xl p-5 sm:p-6 text-start shadow-lg space-y-4">
+      {heroBadge && (
+        <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-400/30">
+          {heroBadge}
+        </span>
+      )}
+      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
+        {section.title?.[currentLang] || section.title?.en}
+      </h2>
+      <div className="text-slate-200 max-w-none text-start text-sm leading-relaxed w-full">
+        {subtitleContent && <PortableText value={subtitleContent} components={portableTextComponents} />}
+      </div>
+      {heroBtnText && (
+        <div className="pt-1">
+          <Link
+            href={heroBtnUrl}
+            title={heroBtnText}
+            aria-label={heroBtnText}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow cursor-pointer text-sm"
+          >
+            <span>{heroBtnText}</span>
+          </Link>
+        </div>
+      )}
+      {videoUrl ? (
+        <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3 bg-black">
+          <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
+        </div>
+      ) : resolvedHeroImage ? (
+        <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3">
+          <Image src={resolvedHeroImage} alt={`${heroAltTitle} - ${BRAND_NAME} Hurghada`} title={heroAltTitle} fill sizes="100vw" className="object-cover" />
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function renderSliderSection(section: any, currentLang: string, formatUrl: UrlFormatter, key: string, pageName: string) {
+  const sliderTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
+  return (
+    <div key={key} className="space-y-4">
+      {sliderTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{sliderTitle}</h2>}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {section.slides?.map((slide: any, sIdx: number) => {
+          const captionText = slide.caption?.[currentLang] || slide.caption?.en || pageName;
+          const slideHref = slide.slideUrl?.[currentLang] || slide.slideUrl?.en;
+          return (
+            <div key={slide._key || `${key}-slide-${sIdx}`} className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden shadow group">
+              {slide.imageUrl && (
+                <div className="relative aspect-video w-full overflow-hidden">
+                  <Image src={slide.imageUrl} alt={`${captionText} - ${BRAND_NAME}`} title={captionText} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                </div>
+              )}
+              {captionText && (
+                <div className="p-3.5 flex items-center justify-between">
+                  <span className="font-semibold text-white text-sm">{captionText}</span>
+                  {slideHref && (
+                    <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs text-sky-400 hover:underline">
+                      View →
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function renderGridCardsSection(
   section: any,
   currentLang: string,
-  formatUrl: Function,
-  slug: string,
+  formatUrl: UrlFormatter,
+  key: string,
   index: number,
   pageName: string,
   aiGuideText: string,
   whatsappText: string,
   basePriceEur: number | null,
-  resolveCardLivePrice: (card: any) => number | null
+  resolveCardLivePrice: PriceResolver
 ) {
-  if (section._type === 'splitSection') {
-    const isImageLeft = section.layoutDirection === 'imageLeft';
-    const buttonText = section.ctaText?.[currentLang] || section.ctaText?.en || 'Book Now';
-    const buttonUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, '#booking');
-    const resolvedImage = section.imageUrl || section.bgImageUrl;
-    const videoUrl = section.bgVideoUrl || section.videoUrl;
-    const imageAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
-    const descContent = section.description?.[currentLang] || section.description?.en;
+  return (
+    <div key={key} className="space-y-5">
+      {(section.sectionTitle?.[currentLang] || section.sectionTitle?.en) && (
+        <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{section.sectionTitle?.[currentLang] || section.sectionTitle?.en}</h2>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {section.cards?.map((card: any, cIdx: number) => {
+          const resolvedTitle =
+            card.linkedTitle?.[currentLang] ||
+            card.linkedTitle?.en ||
+            card.cardTitle?.[currentLang] ||
+            card.cardTitle?.en ||
+            pageName ||
+            `${BRAND_NAME} Hurghada`;
+          const cardBtnText = card.cardCtaText?.[currentLang] || card.cardCtaText?.en || 'View Packages';
+          const cardBtnUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '#');
+          const cardDescContent = card.cardDesc?.[currentLang] || card.cardDesc?.en;
+          const livePrice = resolveCardLivePrice(card);
+          const displayPrice = livePrice
+            ? `€${livePrice}`
+            : card.servicePrice
+            ? `€${card.servicePrice}`
+            : basePriceEur
+            ? `€${basePriceEur}`
+            : card.priceText || null;
+          const hasCta = Boolean(cardBtnText);
+          const showAi = card.showAiGuide !== false;
+          const showWa = card.showWhatsApp !== false;
+          const modalId = `wa-modal-${index}-${cIdx}`;
+          const displayFeatures = (card.features || []).slice(0, 4);
+          const cardKey = card._key || card.linkedSlug || card.serviceSlug || `${key}-card-${cIdx}`;
 
-    return (
-      <section
-        key={index}
-        className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-lg"
-      >
-        <div
-          className={`md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950 ${
-            isImageLeft ? 'md:order-1' : 'md:order-2'
-          }`}
-        >
-          {videoUrl ? (
-            <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
-          ) : resolvedImage ? (
-            <Image
-              src={resolvedImage}
-              alt={`${imageAltTitle} - ${BRAND_NAME}`}
-              title={imageAltTitle}
-              fill
-              sizes="(max-width: 768px) 100vw, 45vw"
-              className="object-cover"
-            />
-          ) : (
-            <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-400 text-sm">
-              No Media Available
-            </div>
-          )}
-        </div>
-
-        <div
-          className={`md:col-span-7 flex flex-col items-start text-start space-y-3 ${
-            isImageLeft ? 'md:order-2' : 'md:order-1'
-          }`}
-        >
-          <h2 className="text-xl md:text-2xl font-bold text-white leading-snug">
-            {section.title?.[currentLang] || section.title?.en}
-          </h2>
-          <div className="max-w-none text-slate-200 text-sm leading-relaxed text-start w-full">
-            {descContent && <PortableText value={descContent} components={portableTextComponents} />}
-          </div>
-          <Link
-            href={buttonUrl}
-            title={buttonText}
-            aria-label={buttonText}
-            className="mt-2 px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow flex items-center gap-2 text-sm cursor-pointer w-max"
-          >
-            <span>{buttonText}</span>
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  if (section._type === 'heroSection') {
-    const resolvedHeroImage = section.imageUrl || section.bgImageUrl;
-    const videoUrl = section.bgVideoUrl;
-    const heroBtnText = section.ctaText?.[currentLang] || section.ctaText?.en;
-    const heroBtnUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, '#booking');
-    const heroAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
-    const heroBadge = section.badge?.[currentLang] || section.badge?.en;
-    const subtitleContent = section.subtitle?.[currentLang] || section.subtitle?.en;
-
-    return (
-      <section key={index} className="bg-[#0b1322] border border-white/10 rounded-2xl p-5 sm:p-6 text-start shadow-lg space-y-4">
-        {heroBadge && (
-          <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-400/30">
-            {heroBadge}
-          </span>
-        )}
-        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
-          {section.title?.[currentLang] || section.title?.en}
-        </h2>
-        <div className="text-slate-200 max-w-none text-start text-sm leading-relaxed w-full">
-          {subtitleContent && <PortableText value={subtitleContent} components={portableTextComponents} />}
-        </div>
-        {heroBtnText && (
-          <div className="pt-1">
-            <Link
-              href={heroBtnUrl}
-              title={heroBtnText}
-              aria-label={heroBtnText}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow cursor-pointer text-sm"
+          return (
+            <div
+              key={cardKey}
+              className="bg-[#0b1120] border border-white/10 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 transition-all duration-300"
             >
-              <span>{heroBtnText}</span>
-            </Link>
-          </div>
-        )}
-        {videoUrl ? (
-          <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3 bg-black">
-            <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
-          </div>
-        ) : resolvedHeroImage ? (
-          <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3">
-            <Image src={resolvedHeroImage} alt={`${heroAltTitle} - ${BRAND_NAME} Hurghada`} title={heroAltTitle} fill sizes="100vw" className="object-cover" />
-          </div>
-        ) : null}
-      </section>
-    );
-  }
-
-  if (section._type === 'sliderSection') {
-    const sliderTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
-    return (
-      <div key={index} className="space-y-4">
-        {sliderTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{sliderTitle}</h2>}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {section.slides?.map((slide: any, sIdx: number) => {
-            const captionText = slide.caption?.[currentLang] || slide.caption?.en || pageName;
-            const slideHref = slide.slideUrl?.[currentLang] || slide.slideUrl?.en;
-            return (
-              <div key={sIdx} className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden shadow group">
-                {slide.imageUrl && (
-                  <div className="relative aspect-video w-full overflow-hidden">
-                    <Image src={slide.imageUrl} alt={`${captionText} - ${BRAND_NAME}`} title={captionText} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
+              <input type="checkbox" id={modalId} className="peer hidden" />
+              <div>
+                {card.cardImageUrl && (
+                  <div className="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5">
+                    <Image
+                      src={card.cardImageUrl}
+                      alt={`${resolvedTitle} - ${BRAND_NAME} Hurghada`}
+                      title={resolvedTitle}
+                      fill
+                      priority={cIdx === 0}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
                 )}
-                {captionText && (
-                  <div className="p-3.5 flex items-center justify-between">
-                    <span className="font-semibold text-white text-sm">{captionText}</span>
-                    {slideHref && (
-                      <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs text-sky-400 hover:underline">
-                        View →
-                      </Link>
+
+                <h2 className="text-lg font-bold text-white mb-1 leading-snug">{resolvedTitle}</h2>
+                <div className="flex items-center gap-1.5 text-sky-400 text-xs font-medium mb-2 w-max">
+                  <span>{BRAND_NAME}</span>
+                </div>
+
+                {displayPrice && (
+                  <div className="flex items-baseline gap-1.5 mb-2">
+                    <span className="text-xl sm:text-2xl font-black text-sky-300">{displayPrice}</span>
+                    <span className="text-xs text-slate-400 font-medium">/ person</span>
+                  </div>
+                )}
+
+                {cardDescContent && (
+                  <div className="text-slate-300 text-xs sm:text-sm mb-3 leading-relaxed line-clamp-3">
+                    {Array.isArray(cardDescContent) ? (
+                      <PortableText value={cardDescContent} components={portableTextComponents} />
+                    ) : (
+                      <p className="m-0">{String(cardDescContent)}</p>
+                    )}
+                  </div>
+                )}
+
+                {displayFeatures.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mb-3 border-b border-white/10 pb-3">
+                    {displayFeatures.map((feat: any, fIdx: number) =>
+                      feat?.featureText ? (
+                        <div
+                          key={feat._key || `${cardKey}-feat-${fIdx}`}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 border border-white/10 rounded-lg text-[11px] font-medium text-slate-200"
+                        >
+                          {feat.emoji && <span className="text-sky-400 text-xs">{feat.emoji}</span>}
+                          <span>{feat.featureText}</span>
+                        </div>
+                      ) : null
                     )}
                   </div>
                 )}
               </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
 
-  if (section._type === 'gridCardsSection') {
-    return (
-      <div key={index} className="space-y-5">
-        {(section.sectionTitle?.[currentLang] || section.sectionTitle?.en) && (
-          <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{section.sectionTitle?.[currentLang] || section.sectionTitle?.en}</h2>
-        )}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {section.cards?.map((card: any, cIdx: number) => {
-            const resolvedTitle =
-              card.linkedTitle?.[currentLang] ||
-              card.linkedTitle?.en ||
-              card.cardTitle?.[currentLang] ||
-              card.cardTitle?.en ||
-              pageName ||
-              `${BRAND_NAME} Hurghada`;
-            const cardBtnText = card.cardCtaText?.[currentLang] || card.cardCtaText?.en || 'View Packages';
-            const cardBtnUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '#');
-            const cardDescContent = card.cardDesc?.[currentLang] || card.cardDesc?.en;
-            const livePrice = resolveCardLivePrice(card);
-            const displayPrice = livePrice
-              ? `€${livePrice}`
-              : card.servicePrice
-              ? `€${card.servicePrice}`
-              : basePriceEur
-              ? `€${basePriceEur}`
-              : card.priceText || null;
-            const hasCta = !!cardBtnText;
-            const showAi = card.showAiGuide !== false;
-            const showWa = card.showWhatsApp !== false;
-            const modalId = `wa-modal-${index}-${cIdx}`;
-            const displayFeatures = (card.features || []).slice(0, 4);
+              {(hasCta || showAi || showWa) &&
+                renderCardActions(modalId, cardBtnUrl, cardBtnText, hasCta, showAi, showWa, aiGuideText, whatsappText)}
 
-            return (
-              <div
-                key={cIdx}
-                className="bg-[#0b1120] border border-white/10 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 transition-all duration-300"
-              >
-                <input type="checkbox" id={modalId} className="peer hidden" />
-                <div>
-                  {card.cardImageUrl && (
-                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5">
-                      <Image
-                        src={card.cardImageUrl}
-                        alt={`${resolvedTitle} - ${BRAND_NAME} Hurghada`}
-                        title={resolvedTitle}
-                        fill
-                        priority={cIdx === 0}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+              {showWa && (
+                <div className="hidden peer-checked:flex fixed inset-0 z-[99999] items-center justify-center p-4">
+                  <label htmlFor={modalId} className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
+                  <div className="relative z-10 bg-[#0b1322] border border-sky-500/25 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
+                    <h3 className="text-base font-medium text-slate-100 mb-2">Select an app to open</h3>
+                    <p className="text-[11px] text-slate-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
+                    <div className="flex items-center justify-center gap-8 mb-6 w-full">
+                      {WA_LINES.map((item) => {
+                        const msg = encodeURIComponent(`Hello, I would like to inquire about ${resolvedTitle}${displayPrice ? ` (${displayPrice})` : ''}`);
+                        return (
+                          <a
+                            key={item.number}
+                            href={`https://wa.me/${item.number}?text=${msg}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Chat with ${item.label}`}
+                            className="flex flex-col items-center gap-2 group cursor-pointer"
+                          >
+                            <div className="relative w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center border border-white/10 group-hover:border-[#22c55e] shadow-md">
+                              <WaIcon className="w-8 h-8 text-[#22c55e]" />
+                            </div>
+                            <span className="text-xs font-medium text-slate-300">{item.label}</span>
+                          </a>
+                        );
+                      })}
                     </div>
-                  )}
-
-                  <h2 className="text-lg font-bold text-white mb-1 leading-snug">{resolvedTitle}</h2>
-                  <div className="flex items-center gap-1.5 text-sky-400 text-xs font-medium mb-2 w-max">
-                    <span>{BRAND_NAME}</span>
+                    <label htmlFor={modalId} className="text-sky-400 hover:text-sky-300 text-sm font-semibold cursor-pointer mt-2">
+                      Cancel
+                    </label>
                   </div>
-
-                  {displayPrice && (
-                    <div className="flex items-baseline gap-1.5 mb-2">
-                      <span className="text-xl sm:text-2xl font-black text-sky-300">{displayPrice}</span>
-                      <span className="text-xs text-slate-400 font-medium">/ person</span>
-                    </div>
-                  )}
-
-                  {cardDescContent && (
-                    <div className="text-slate-300 text-xs sm:text-sm mb-3 leading-relaxed line-clamp-3">
-                      {Array.isArray(cardDescContent) ? (
-                        <PortableText value={cardDescContent} components={portableTextComponents} />
-                      ) : (
-                        <p className="m-0">{String(cardDescContent)}</p>
-                      )}
-                    </div>
-                  )}
-
-                  {displayFeatures.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mb-3 border-b border-white/10 pb-3">
-                      {displayFeatures.map((feat: any, fIdx: number) =>
-                        feat?.featureText ? (
-                          <div key={fIdx} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 border border-white/10 rounded-lg text-[11px] font-medium text-slate-200">
-                            {feat.emoji && <span className="text-sky-400 text-xs">{feat.emoji}</span>}
-                            <span>{feat.featureText}</span>
-                          </div>
-                        ) : null
-                      )}
-                    </div>
-                  )}
                 </div>
-
-                {(hasCta || showAi || showWa) &&
-                  renderCardActions(modalId, cardBtnUrl, cardBtnText, hasCta, showAi, showWa, aiGuideText, whatsappText)}
-
-                {showWa && (
-                  <div className="hidden peer-checked:flex fixed inset-0 z-[99999] items-center justify-center p-4">
-                    <label htmlFor={modalId} className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
-                    <div className="relative z-10 bg-[#0b1322] border border-sky-500/25 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
-                      <h3 className="text-base font-medium text-slate-100 mb-2">Select an app to open</h3>
-                      <p className="text-[11px] text-slate-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
-                      <div className="flex items-center justify-center gap-8 mb-6 w-full">
-                        {WA_LINES.map((item, idx) => {
-                          const msg = encodeURIComponent(`Hello, I would like to inquire about ${resolvedTitle}${displayPrice ? ` (${displayPrice})` : ''}`);
-                          return (
-                            <a
-                              key={idx}
-                              href={`https://wa.me/${item.number}?text=${msg}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Chat with ${item.label}`}
-                              className="flex flex-col items-center gap-2 group cursor-pointer"
-                            >
-                              <div className="relative w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center border border-white/10 group-hover:border-[#22c55e] shadow-md">
-                                <WaIcon className="w-8 h-8 text-[#22c55e]" />
-                              </div>
-                              <span className="text-xs font-medium text-slate-300">{item.label}</span>
-                            </a>
-                          );
-                        })}
-                      </div>
-                      <label htmlFor={modalId} className="text-sky-400 hover:text-sky-300 text-sm font-semibold cursor-pointer mt-2">
-                        Cancel
-                      </label>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+              )}
+            </div>
+          );
+        })}
       </div>
-    );
-  }
+    </div>
+  );
+}
 
+function renderInternalLinksSection(section: any, currentLang: string, key: string) {
+  const internalTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
+  return (
+    <div key={key} className="space-y-6 pt-10 border-t border-white/10 w-full">
+      {internalTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{internalTitle}</h2>}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {section.pages?.map((page: any) => {
+          if (!page?.slug) return null;
+          const pageUrl = `/${currentLang}/services/${page.slug}`;
+          const pageTitle = typeof page.title === 'object' ? page.title?.[currentLang] || page.title?.en || 'Service' : page.title;
+          return (
+            <Link
+              key={page.slug}
+              href={pageUrl}
+              title={pageTitle}
+              aria-label={pageTitle}
+              className="group bg-[#0b1322] border border-white/10 hover:border-sky-400 rounded-2xl overflow-hidden p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg cursor-pointer"
+            >
+              <div>
+                {page.imageUrl ? (
+                  <div className="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/5">
+                    <Image src={page.imageUrl} alt={`${pageTitle} - ${BRAND_NAME}`} title={pageTitle} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  </div>
+                ) : (
+                  <div className="w-full h-32 bg-slate-800 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">No Image Available</div>
+                )}
+                <h3 className="text-lg font-bold text-white mb-1 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
+              </div>
+              <div className="mt-3 flex items-center gap-2 text-sky-400 font-semibold text-sm group-hover:translate-x-1 transition-transform">
+                <span>Explore More →</span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function renderSingleSection(
+  section: any,
+  currentLang: string,
+  formatUrl: UrlFormatter,
+  index: number,
+  pageName: string,
+  aiGuideText: string,
+  whatsappText: string,
+  basePriceEur: number | null,
+  resolveCardLivePrice: PriceResolver
+) {
+  const key = section._key || `section-${section._type}-${index}`;
+
+  if (section._type === 'splitSection') {
+    return renderSplitSection(section, currentLang, formatUrl, key, pageName);
+  }
+  if (section._type === 'heroSection') {
+    return renderHeroSection(section, currentLang, formatUrl, key, pageName);
+  }
+  if (section._type === 'sliderSection') {
+    return renderSliderSection(section, currentLang, formatUrl, key, pageName);
+  }
+  if (section._type === 'gridCardsSection') {
+    return renderGridCardsSection(section, currentLang, formatUrl, key, index, pageName, aiGuideText, whatsappText, basePriceEur, resolveCardLivePrice);
+  }
   if (section._type === 'customHtmlSection') {
     const customTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
     return (
-      <div key={index} className="space-y-6 w-full pt-4">
+      <div key={key} className="space-y-6 w-full pt-4">
         {customTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{customTitle}</h2>}
         {section.htmlCode && <div className="w-full custom-html-wrapper" dangerouslySetInnerHTML={{ __html: section.htmlCode }} />}
       </div>
     );
   }
-
   if (section._type === 'internalLinksSection') {
-    const internalTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
-    return (
-      <div key={index} className="space-y-6 pt-10 border-t border-white/10 w-full">
-        {internalTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{internalTitle}</h2>}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {section.pages?.map((page: any, pIdx: number) => {
-            if (!page?.slug) return null;
-            const pageUrl = `/${currentLang}/services/${page.slug}`;
-            const pageTitle = typeof page.title === 'object' ? page.title?.[currentLang] || page.title?.en || 'Service' : page.title;
-            return (
-              <Link
-                key={pIdx}
-                href={pageUrl}
-                title={pageTitle}
-                aria-label={pageTitle}
-                className="group bg-[#0b1322] border border-white/10 hover:border-sky-400 rounded-2xl overflow-hidden p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg cursor-pointer"
-              >
-                <div>
-                  {page.imageUrl ? (
-                    <div className="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/5">
-                      <Image src={page.imageUrl} alt={`${pageTitle} - ${BRAND_NAME}`} title={pageTitle} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                    </div>
-                  ) : (
-                    <div className="w-full h-32 bg-slate-800 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">No Image Available</div>
-                  )}
-                  <h3 className="text-lg font-bold text-white mb-1 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
-                </div>
-                <div className="mt-3 flex items-center gap-2 text-sky-400 font-semibold text-sm group-hover:translate-x-1 transition-transform">
-                  <span>Explore More →</span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-    );
+    return renderInternalLinksSection(section, currentLang, key);
   }
-
   return null;
 }
