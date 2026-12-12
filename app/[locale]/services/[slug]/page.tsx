@@ -20,6 +20,23 @@ type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
+const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
+
+function toTitleCase(rawTitle: string): string {
+  const clean = String(rawTitle || '').trim();
+  if (!clean) return '';
+  return clean
+    .split(/\s+/)
+    .map((word, idx) => {
+      const lower = word.toLowerCase();
+      if (idx > 0 && MINOR_TITLE_WORDS.has(lower)) {
+        return lower;
+      }
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
 const PROFILES = [
   MAPS_URL,
   'https://g.page/r/Ce5BwiKcBEpPEBM/review',
@@ -267,7 +284,10 @@ async function getFlexiblePage(slug: string, locale: string) {
       sectionTitle,
       slides[]{ "imageUrl": image.asset->url, caption, slideUrl },
       cards[]{
-        "linkedPrice": linkedTrip->basePriceEur,
+        "linkedPrice": coalesce(
+          linkedTrip->basePriceEur,
+          *[_type == "flexiblePage" && lower(slug.current) == lower(^.serviceSlug)][0].basePriceEur
+        ),
         "linkedSlug": linkedTrip->slug.current,
         "linkedTitle": linkedTrip->pageTitle,
         cardTitle,
@@ -660,7 +680,7 @@ export default async function ServiceDetailPage({
 
       <header className="mb-5 text-start space-y-2">
         <h1 className="text-2xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight">
-          {pageName}
+          {toTitleCase(pageName)}
         </h1>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-300">
@@ -689,7 +709,6 @@ export default async function ServiceDetailPage({
         </div>
       )}
 
-      {/* الهايلايت والملخص في مستطيل مستقل تحت الصورة مباشرة */}
       {shortDescContent && (
         <section className="mb-8 bg-[#0b1526] border border-sky-400/25 rounded-2xl p-5 sm:p-6 shadow-xl">
           <div className="flex items-center justify-between flex-wrap gap-2 mb-3 pb-2.5 border-b border-white/10">
@@ -824,8 +843,8 @@ export default async function ServiceDetailPage({
               )}
 
               <BookingForm
-                adultPrice={bookingSection.defaultAdultPrice ?? basePriceEur ?? 0}
-                childPrice={bookingSection.defaultChildPrice ?? basePriceEur ?? 0}
+                adultPrice={basePriceEur ?? bookingSection.defaultAdultPrice ?? 0}
+                childPrice={basePriceEur ?? bookingSection.defaultChildPrice ?? 0}
                 locale={currentLang}
                 serviceName={pageName}
                 formTitle={formTitleText}
