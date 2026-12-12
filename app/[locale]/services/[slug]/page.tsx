@@ -1453,7 +1453,7 @@ function renderGridCardsSection(
                   fadeBottom
                 />
 
-                <h3 className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</h3>
+                <p className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</p>
 
                 {displayPrice && (
                   <div className="flex items-baseline gap-1.5 mb-2.5">
