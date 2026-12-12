@@ -754,7 +754,7 @@ export default {
       isActive?: boolean;
       booked?: number;
       max?: number;
-      media?: unknown;
+      media?: any;
     }) {
       const statusDot = isActive === false ? '⚪' : '🟢';
       const priceTag = price ? `€${price}` : '';
