@@ -1,13 +1,19 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { client } from '@/sanity/lib/client';
 
 interface ServiceItem {
   slug: string;
   img: string;
   key: string;
+}
+
+interface LivePriceMap {
+  [slug: string]: number;
 }
 
 const SERVICES_LIST: readonly ServiceItem[] = [
@@ -18,6 +24,41 @@ const SERVICES_LIST: readonly ServiceItem[] = [
 
 export default function Services({ locale }: { locale: string }) {
   const t = useTranslations('ServicesSection');
+  const [livePrices, setLivePrices] = useState<LivePriceMap>({});
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadPrices() {
+      try {
+        const rows: { slug?: string; price?: number }[] = await client.fetch(
+          `*[_type == "flexiblePage" && isActive != false && defined(slug.current) && defined(basePriceEur) && basePriceEur > 0]{
+            "slug": lower(slug.current),
+            "price": basePriceEur
+          }`,
+          {},
+          { cache: 'no-store', next: { revalidate: 0 } }
+        );
+
+        if (!active || !Array.isArray(rows)) return;
+
+        const map: LivePriceMap = {};
+        for (const r of rows) {
+          if (r?.slug && typeof r?.price === 'number' && r.price > 0) {
+            map[r.slug.trim().toLowerCase()] = r.price;
+          }
+        }
+        setLivePrices(map);
+      } catch (err) {
+        console.error('Error loading live service prices:', err);
+      }
+    }
+
+    loadPrices();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section
@@ -41,6 +82,7 @@ export default function Services({ locale }: { locale: string }) {
           const itemTitle = t(`items.${item.key}.title`);
           const itemDesc = t(`items.${item.key}.desc`);
           const seoLabel = `${itemTitle} - The Light House Diving Center Hurghada`;
+          const priceEur = livePrices[item.slug.toLowerCase()];
 
           return (
             <Link
@@ -62,6 +104,12 @@ export default function Services({ locale }: { locale: string }) {
               </div>
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-6 flex flex-col justify-end group-hover:from-black/95 z-10">
+                {typeof priceEur === 'number' && priceEur > 0 && (
+                  <p className="text-sky-300 text-sm font-extrabold mb-1.5">
+                    €{priceEur} / person
+                  </p>
+                )}
+
                 <h3 className="text-2xl font-bold text-white mb-2 group-hover:text-blue-400 transition-colors">
                   {itemTitle}
                 </h3>
