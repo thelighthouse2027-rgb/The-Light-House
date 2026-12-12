@@ -368,38 +368,34 @@ export async function generateMetadata({
 
 const portableTextComponents = {
   list: {
-    bullet: ({ children }: any) => <ul className="space-y-2.5 my-4">{children}</ul>,
-    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2 my-4 text-sky-200">{children}</ol>,
+    bullet: ({ children }: any) => <ul className="space-y-2 my-3 text-slate-200">{children}</ul>,
+    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2 my-3 text-slate-200">{children}</ol>,
   },
   listItem: {
     bullet: ({ children }: any) => (
-      <li className="flex items-start gap-2.5 text-slate-200 leading-relaxed bg-slate-900/60 border border-sky-500/15 rounded-xl px-3.5 py-2.5">
+      <li className="flex items-start gap-2.5 text-slate-100 leading-relaxed bg-slate-900/75 border border-sky-500/15 rounded-xl px-3.5 py-2.5">
         <span className="text-sky-400 font-bold mt-0.5 shrink-0">•</span>
         <span className="flex-1">{children}</span>
       </li>
     ),
-    number: ({ children }: any) => <li className="leading-relaxed text-slate-200">{children}</li>,
+    number: ({ children }: any) => <li className="leading-relaxed">{children}</li>,
   },
   block: {
-    h2: ({ children }: any) => (
-      <h2 className="text-xl md:text-2xl font-bold text-white mt-7 mb-3 pb-2 border-b border-sky-500/20">
-        {children}
-      </h2>
-    ),
+    h2: ({ children }: any) => <h2 className="text-xl md:text-2xl font-bold text-white mt-5 mb-2">{children}</h2>,
     h3: ({ children }: any) => (
-      <h3 className="text-base md:text-lg font-bold text-sky-300 mt-5 mb-2.5 flex items-center gap-2">
+      <h3 className="text-base md:text-lg font-bold text-sky-300 mt-4 mb-2 flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-sky-400 inline-block"></span>
         <span>{children}</span>
       </h3>
     ),
-    normal: ({ children }: any) => <p className="mb-3 leading-relaxed text-slate-200">{children}</p>,
+    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-200">{children}</p>,
   },
   marks: {
     link: ({ value, children }: any) => {
       const href = value?.href || '#';
       const linkTitle = typeof children === 'string' ? children : 'External Link';
       return (
-        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-400 hover:text-sky-300 underline underline-offset-2">
+        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-400 hover:underline">
           {children}
         </Link>
       );
@@ -635,90 +631,40 @@ export default async function ServiceDetailPage({
   }
 
   return (
-    <main className="min-h-screen pt-28 pb-24 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
+    <main className="min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphItems }) }}
       />
 
-      {/* Top Navigation & Trust Badges */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <Link
-          href={`/${currentLang}`}
-          title={backText}
-          aria-label={backText}
-          className="inline-flex items-center gap-2 text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-sky-500/20 px-4 py-2 rounded-xl text-sm transition-colors"
-        >
-          <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-          </svg>
-          <span>{backText}</span>
-        </Link>
+      <Link
+        href={`/${currentLang}`}
+        title={backText}
+        aria-label={backText}
+        className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors text-sm"
+      >
+        <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>{backText}</span>
+      </Link>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-          <span className="px-3 py-1.5 rounded-full bg-sky-950/80 text-sky-300 border border-sky-500/30">
-            PADI #7181 • CDWS #101289
-          </span>
-          <span className="px-3 py-1.5 rounded-full bg-slate-900 text-slate-200 border border-white/10">
-            Long Beach Resort, Hurghada
-          </span>
-        </div>
-      </div>
+      {/* 1. العنوان الرئيسي */}
+      <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-6 text-center text-white leading-tight">
+        {pageName}
+      </h1>
 
-      {/* Hero Header Card: Balanced Title, Summary & Cover Photo */}
-      <header className="bg-gradient-to-br from-[#0b192e] via-[#091324] to-[#060d19] border border-sky-500/20 rounded-[28px] p-6 sm:p-8 md:p-10 mb-10 shadow-2xl">
-        <div className={`grid grid-cols-1 ${pageData.mainCoverImageUrl ? 'lg:grid-cols-12' : ''} gap-8 items-center`}>
-          <div className={`${pageData.mainCoverImageUrl ? 'lg:col-span-7' : ''} space-y-4 text-start`}>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/25 text-sky-300 text-xs font-semibold">
-              <span>🤿</span>
-              <span>{BRAND_NAME} Diving Center</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight">
-              {pageName}
-            </h1>
-
-            {shortDescContent && (
-              <div className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-                {Array.isArray(shortDescContent) ? (
-                  <PortableText value={shortDescContent} components={portableTextComponents} />
-                ) : (
-                  <p>{shortDescContent}</p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {pageData.mainCoverImageUrl && (
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[16/11] w-full rounded-2xl overflow-hidden border border-sky-400/20 shadow-xl">
-                <Image
-                  src={pageData.mainCoverImageUrl}
-                  alt={`${pageName} - ${BRAND_NAME} Hurghada`}
-                  title={pageName}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-      </header>
-
-      {/* Price, Capacity & Quick Facts Bar */}
+      {/* 2. بار السعر والواتساب + الصورة الرئيسية تحته */}
       {hasTripDashboardBar && (
-        <section className="mb-12 bg-[#0b1322] border border-sky-500/20 rounded-[24px] p-5 sm:p-6 md:p-8 shadow-xl space-y-6">
+        <div className="max-w-6xl mx-auto mb-8 bg-[#0b1322] border border-sky-500/20 rounded-[24px] p-5 sm:p-6 md:p-8 shadow-xl space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div className="flex flex-col gap-1 border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 md:pr-6">
-              <span className="text-xs uppercase tracking-wider text-sky-300/80 font-bold">
+              <span className="text-xs uppercase tracking-wider text-slate-400 font-bold">
                 {locale === 'de' ? 'Preis pro Person' : locale === 'fr' ? 'Prix par personne' : locale === 'pl' ? 'Cena za osobę' : 'Package Price'}
               </span>
               {basePriceEur ? (
                 <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-3xl md:text-4xl font-black text-white">€{basePriceEur}</span>
-                  <span className="text-xs text-slate-400">/ guest</span>
+                  <span className="text-3xl md:text-4xl font-black text-sky-300">€{basePriceEur}</span>
                 </div>
               ) : (
                 <span className="text-lg font-bold text-white mt-1">Contact for Custom Quote</span>
@@ -788,7 +734,7 @@ export default async function ServiceDetailPage({
                 type="button"
                 data-ai-trigger="true"
                 aria-label={aiGuideText}
-                className="w-full py-2.5 px-4 bg-sky-950/70 hover:bg-sky-900/70 text-sky-200 font-semibold rounded-xl transition-all text-xs flex items-center justify-center gap-1.5 border border-sky-400/25 cursor-pointer"
+                className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-sky-200 font-semibold rounded-xl transition-all text-xs flex items-center justify-center gap-1.5 border border-sky-500/20 cursor-pointer"
               >
                 <span>✨</span>
                 <span>{aiGuideText}</span>
@@ -797,39 +743,74 @@ export default async function ServiceDetailPage({
           </div>
 
           {hasQuickFacts && (
-            <div className="pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               {durationFact && (
-                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3.5">
-                  <div className="text-sky-400 font-semibold mb-1">Schedule & Duration</div>
-                  <div className="text-slate-100 font-medium">{String(durationFact)}</div>
+                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3">
+                  <div className="text-sky-400 font-semibold mb-0.5">Duration & Schedule</div>
+                  <div className="text-slate-100">{String(durationFact)}</div>
                 </div>
               )}
               {divesCountFact && (
-                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3.5">
-                  <div className="text-sky-400 font-semibold mb-1">Dives Included</div>
-                  <div className="text-slate-100 font-medium">{String(divesCountFact)}</div>
+                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3">
+                  <div className="text-sky-400 font-semibold mb-0.5">Dives Count</div>
+                  <div className="text-slate-100">{String(divesCountFact)}</div>
                 </div>
               )}
               {skillLevelFact && (
-                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3.5">
-                  <div className="text-sky-400 font-semibold mb-1">Diver Level</div>
-                  <div className="text-slate-100 font-medium">{String(skillLevelFact)}</div>
+                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3">
+                  <div className="text-sky-400 font-semibold mb-0.5">Skill Level</div>
+                  <div className="text-slate-100">{String(skillLevelFact)}</div>
                 </div>
               )}
               {departureFact && (
-                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3.5">
-                  <div className="text-sky-400 font-semibold mb-1">Departure Point</div>
-                  <div className="text-slate-100 font-medium">{String(departureFact)}</div>
+                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3">
+                  <div className="text-sky-400 font-semibold mb-0.5">Departure Point</div>
+                  <div className="text-slate-100">{String(departureFact)}</div>
                 </div>
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {/* الصورة الرئيسية تحت السعر والواتساب */}
+      {pageData.mainCoverImageUrl && (
+        <div className="relative w-full h-[260px] sm:h-[360px] md:h-[460px] rounded-[24px] overflow-hidden mb-10 border border-sky-500/20 shadow-2xl">
+          <Image
+            src={pageData.mainCoverImageUrl}
+            alt={`${pageName} - ${BRAND_NAME} Hurghada`}
+            title={pageName}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+        </div>
+      )}
+
+      {/* 3. الوصف والهايلايت في مربع/مستطيل مستقل لوحده تحت */}
+      {shortDescContent && (
+        <section className="max-w-4xl mx-auto mb-12 bg-[#0b1526] border border-sky-400/25 rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-4 pb-3 border-b border-white/10">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
+              Package Overview & Highlights
+            </span>
+            <span className="text-xs text-slate-300">
+              {BRAND_NAME} • PADI #7181 • CDWS #101289
+            </span>
+          </div>
+          <div className="text-slate-200 text-sm sm:text-base leading-relaxed">
+            {Array.isArray(shortDescContent) ? (
+              <PortableText value={shortDescContent} components={portableTextComponents} />
+            ) : (
+              <p>{shortDescContent}</p>
+            )}
+          </div>
         </section>
       )}
 
-      {/* Main Content & Booking Column */}
       {bookingSection ? (
-        <div className="space-y-16">
+        <div className="space-y-14">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start relative">
             <div className="lg:col-span-2 space-y-12">
               {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
@@ -838,7 +819,7 @@ export default async function ServiceDetailPage({
               {renderFaqSection(validFaqs)}
             </div>
 
-            <div className="lg:col-span-1 lg:sticky lg:top-28">
+            <div id="booking" className="lg:col-span-1 lg:sticky lg:top-28 scroll-mt-28">
               <BookingForm
                 adultPrice={bookingSection.defaultAdultPrice ?? basePriceEur ?? 0}
                 childPrice={bookingSection.defaultChildPrice ?? basePriceEur ?? 0}
