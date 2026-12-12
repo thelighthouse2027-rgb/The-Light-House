@@ -114,6 +114,26 @@ function parsePrice(raw: unknown, fallback: number): number {
   return fallback;
 }
 
+function resolveMultiLangValue(field: any, currentLang: SupportedLocale): any {
+  if (!field) return null;
+  if (typeof field === 'string' || Array.isArray(field)) return field;
+  return field[currentLang] || field.en || null;
+}
+
+function normalizeKeywords(rawKeywords: any, currentLang: SupportedLocale): string[] {
+  const resolved = resolveMultiLangValue(rawKeywords, currentLang);
+  if (Array.isArray(resolved)) {
+    return resolved.map((k) => String(k).trim()).filter(Boolean);
+  }
+  if (typeof resolved === 'string' && resolved.trim()) {
+    return resolved
+      .split(/[,،]/)
+      .map((k) => k.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
 function makeOffer(price: number, validUntil: string, url: string, name: string, description: string, inStock: boolean) {
   return {
     '@type': 'Offer',
@@ -299,10 +319,8 @@ export async function generateMetadata({
     `Diving in Hurghada — Explore ${fallbackTitle} with ${BRAND_NAME} (The Lighthouse / Hurghada lighthouse / lighthouse diving / The Lighthouse Center) at Long Beach Resort, Sahl Hasheesh Road, Hurghada (PADI #7181 & CDWS #101289).`;
   const ogImage = pageData?.mainCoverImageUrl || DEFAULT_SERVICE_IMAGE;
   const isIndexable = Boolean(pageData);
-  const resolvedKeywords =
-    Array.isArray(pageData?.targetKeywords) && pageData.targetKeywords.length > 0
-      ? pageData.targetKeywords
-      : KW;
+  const pageKeywords = normalizeKeywords(pageData?.targetKeywords, currentLang);
+  const resolvedKeywords = pageKeywords.length > 0 ? Array.from(new Set([...pageKeywords, ...KW])) : KW;
 
   return {
     title: pageData?.metaTitle || `${fallbackTitle} | ${BRAND_NAME}, Hurghada Lighthouse & Dive Center Lighthouse`,
@@ -350,24 +368,38 @@ export async function generateMetadata({
 
 const portableTextComponents = {
   list: {
-    bullet: ({ children }: any) => <ul className="list-disc pl-5 space-y-1.5 my-2">{children}</ul>,
-    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-1.5 my-2">{children}</ol>,
+    bullet: ({ children }: any) => <ul className="space-y-2.5 my-4">{children}</ul>,
+    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2 my-4 text-sky-200">{children}</ol>,
   },
   listItem: {
-    bullet: ({ children }: any) => <li className="leading-snug">{children}</li>,
-    number: ({ children }: any) => <li className="leading-snug">{children}</li>,
+    bullet: ({ children }: any) => (
+      <li className="flex items-start gap-2.5 text-slate-200 leading-relaxed bg-slate-900/60 border border-sky-500/15 rounded-xl px-3.5 py-2.5">
+        <span className="text-sky-400 font-bold mt-0.5 shrink-0">•</span>
+        <span className="flex-1">{children}</span>
+      </li>
+    ),
+    number: ({ children }: any) => <li className="leading-relaxed text-slate-200">{children}</li>,
   },
   block: {
-    h2: ({ children }: any) => <h2 className="text-xl md:text-2xl font-bold text-white mt-6 mb-3">{children}</h2>,
-    h3: ({ children }: any) => <h3 className="text-lg md:text-xl font-bold text-white mt-5 mb-2">{children}</h3>,
-    normal: ({ children }: any) => <p className="mb-2 leading-relaxed text-zinc-300">{children}</p>,
+    h2: ({ children }: any) => (
+      <h2 className="text-xl md:text-2xl font-bold text-white mt-7 mb-3 pb-2 border-b border-sky-500/20">
+        {children}
+      </h2>
+    ),
+    h3: ({ children }: any) => (
+      <h3 className="text-base md:text-lg font-bold text-sky-300 mt-5 mb-2.5 flex items-center gap-2">
+        <span className="w-2 h-2 rounded-full bg-sky-400 inline-block"></span>
+        <span>{children}</span>
+      </h3>
+    ),
+    normal: ({ children }: any) => <p className="mb-3 leading-relaxed text-slate-200">{children}</p>,
   },
   marks: {
     link: ({ value, children }: any) => {
       const href = value?.href || '#';
       const linkTitle = typeof children === 'string' ? children : 'External Link';
       return (
-        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-[#06b6d4] hover:underline">
+        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-400 hover:text-sky-300 underline underline-offset-2">
           {children}
         </Link>
       );
@@ -387,8 +419,8 @@ export default async function ServiceDetailPage({
     return (
       <main className="min-h-screen pt-40 text-center text-white">
         <h1 className="text-3xl font-bold mb-4">Service Not Found</h1>
-        <p className="text-zinc-400 mb-6">Could not find service with slug: {slug}</p>
-        <Link href={`/${locale}`} title="Back to Home" aria-label="Back to Home" className="text-[#38bdf8] underline">
+        <p className="text-slate-400 mb-6">Could not find service with slug: {slug}</p>
+        <Link href={`/${locale}`} title="Back to Home" aria-label="Back to Home" className="text-sky-400 underline">
           Back to Home
         </Link>
       </main>
@@ -423,7 +455,7 @@ export default async function ServiceDetailPage({
   const formatUrl = (rawUrl: string | undefined, defaultSlug: string) => {
     const target = rawUrl || defaultSlug;
     if (!target) return `/${currentLang}`;
-    if (target.startsWith('http')) return target;
+    if (target.startsWith('http') || target.startsWith('#')) return target;
     const cleanPath = target.startsWith('/') ? target : `/${target}`;
     if (cleanPath.startsWith(`/${currentLang}/`)) return cleanPath;
     return `/${currentLang}${cleanPath}`;
@@ -464,7 +496,14 @@ export default async function ServiceDetailPage({
   const notIncludedContent = pageData.notIncludedInPrice?.[currentLang] || pageData.notIncludedInPrice?.en;
   const pricingDetailsContent = pageData.pricingDetails?.[currentLang] || pageData.pricingDetails?.en;
 
-  const hasTripDashboardBar = Boolean(basePriceEur || vessel || typeof maxCap === 'number');
+  const durationFact = resolveMultiLangValue(pageData.geoFacts?.duration, currentLang);
+  const divesCountFact = resolveMultiLangValue(pageData.geoFacts?.divesCount, currentLang);
+  const departureFact = resolveMultiLangValue(pageData.geoFacts?.departurePoint, currentLang);
+  const skillLevelFact = pageData.geoFacts?.skillLevel;
+  const pageKeywords = normalizeKeywords(pageData?.targetKeywords, currentLang);
+
+  const hasQuickFacts = Boolean(durationFact || divesCountFact || departureFact || skillLevelFact);
+  const hasTripDashboardBar = Boolean(basePriceEur || vessel || typeof maxCap === 'number' || hasQuickFacts);
   const hasPricingBreakdown = Boolean(includedContent || notIncludedContent || pricingDetailsContent);
 
   const validFaqs = Array.isArray(pageData.faqs)
@@ -521,9 +560,7 @@ export default async function ServiceDetailPage({
         inLanguage: currentLang,
         author: { '@id': PROVIDER_ID },
         publisher: { '@id': PROVIDER_ID },
-        ...(Array.isArray(pageData.targetKeywords) && pageData.targetKeywords.length > 0
-          ? { keywords: pageData.targetKeywords.join(', ') }
-          : {}),
+        ...(pageKeywords.length > 0 ? { keywords: pageKeywords.join(', ') } : {}),
       }
     : {
         '@type': ['TouristTrip', 'Product'],
@@ -533,12 +570,12 @@ export default async function ServiceDetailPage({
         image: [mainImage],
         url: canonicalPageUrl,
         inLanguage: currentLang,
-        ...(pageData.geoFacts?.duration ? { duration: pageData.geoFacts.duration } : {}),
-        ...(pageData.geoFacts?.departurePoint
+        ...(typeof durationFact === 'string' && durationFact ? { duration: durationFact } : {}),
+        ...(typeof departureFact === 'string' && departureFact
           ? {
               itinerary: {
                 '@type': 'Place',
-                name: pageData.geoFacts.departurePoint,
+                name: departureFact,
               },
             }
           : {}),
@@ -598,72 +635,100 @@ export default async function ServiceDetailPage({
   }
 
   return (
-    <main className="min-h-screen pt-32 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
+    <main className="min-h-screen pt-28 pb-24 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphItems }) }}
       />
 
-      <Link
-        href={`/${currentLang}`}
-        title={backText}
-        aria-label={backText}
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-white mb-8 transition-colors"
-      >
-        <svg className="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-        </svg>
-        <span>{backText}</span>
-      </Link>
+      {/* Top Navigation & Trust Badges */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <Link
+          href={`/${currentLang}`}
+          title={backText}
+          aria-label={backText}
+          className="inline-flex items-center gap-2 text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-sky-500/20 px-4 py-2 rounded-xl text-sm transition-colors"
+        >
+          <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>{backText}</span>
+        </Link>
 
-      <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold mb-6 text-center text-white drop-shadow-md">
-        {pageName}
-      </h1>
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span className="px-3 py-1.5 rounded-full bg-sky-950/80 text-sky-300 border border-sky-500/30">
+            PADI #7181 • CDWS #101289
+          </span>
+          <span className="px-3 py-1.5 rounded-full bg-slate-900 text-slate-200 border border-white/10">
+            Long Beach Resort, Hurghada
+          </span>
+        </div>
+      </div>
 
-      {shortDescContent && (
-        <div className="max-w-3xl mx-auto text-center text-zinc-200 text-[14px] sm:text-base mb-10 leading-relaxed font-normal">
-          {Array.isArray(shortDescContent) ? (
-            <PortableText value={shortDescContent} components={portableTextComponents} />
-          ) : (
-            <p>{shortDescContent}</p>
+      {/* Hero Header Card: Balanced Title, Summary & Cover Photo */}
+      <header className="bg-gradient-to-br from-[#0b192e] via-[#091324] to-[#060d19] border border-sky-500/20 rounded-[28px] p-6 sm:p-8 md:p-10 mb-10 shadow-2xl">
+        <div className={`grid grid-cols-1 ${pageData.mainCoverImageUrl ? 'lg:grid-cols-12' : ''} gap-8 items-center`}>
+          <div className={`${pageData.mainCoverImageUrl ? 'lg:col-span-7' : ''} space-y-4 text-start`}>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/25 text-sky-300 text-xs font-semibold">
+              <span>🤿</span>
+              <span>{BRAND_NAME} Diving Center</span>
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight">
+              {pageName}
+            </h1>
+
+            {shortDescContent && (
+              <div className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl">
+                {Array.isArray(shortDescContent) ? (
+                  <PortableText value={shortDescContent} components={portableTextComponents} />
+                ) : (
+                  <p>{shortDescContent}</p>
+                )}
+              </div>
+            )}
+          </div>
+
+          {pageData.mainCoverImageUrl && (
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[16/11] w-full rounded-2xl overflow-hidden border border-sky-400/20 shadow-xl">
+                <Image
+                  src={pageData.mainCoverImageUrl}
+                  alt={`${pageName} - ${BRAND_NAME} Hurghada`}
+                  title={pageName}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className="object-cover"
+                />
+              </div>
+            </div>
           )}
         </div>
-      )}
+      </header>
 
-      {pageData.mainCoverImageUrl && (
-        <div className="relative w-full h-[260px] sm:h-[350px] md:h-[460px] rounded-[24px] overflow-hidden mb-10 border border-[#1e293b] shadow-2xl">
-          <Image
-            src={pageData.mainCoverImageUrl}
-            alt={`${pageName} - ${BRAND_NAME} Hurghada`}
-            title={pageName}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
-      )}
-
+      {/* Price, Capacity & Quick Facts Bar */}
       {hasTripDashboardBar && (
-        <div className="max-w-6xl mx-auto mb-12 bg-[#0f172a] border border-[#1e293b] rounded-[24px] p-5 sm:p-6 md:p-8 shadow-2xl">
+        <section className="mb-12 bg-[#0b1322] border border-sky-500/20 rounded-[24px] p-5 sm:p-6 md:p-8 shadow-xl space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-            <div className="flex flex-col gap-1 border-b md:border-b-0 md:border-r border-[#1e293b] pb-4 md:pb-0 md:pr-6">
-              <span className="text-xs uppercase tracking-wider text-zinc-400 font-bold">
+            <div className="flex flex-col gap-1 border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 md:pr-6">
+              <span className="text-xs uppercase tracking-wider text-sky-300/80 font-bold">
                 {locale === 'de' ? 'Preis pro Person' : locale === 'fr' ? 'Prix par personne' : locale === 'pl' ? 'Cena za osobę' : 'Package Price'}
               </span>
               {basePriceEur ? (
-                <div className="flex items-baseline gap-3 mt-1">
-                  <span className="text-3xl md:text-4xl font-extrabold text-amber-400">€{basePriceEur}</span>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <span className="text-3xl md:text-4xl font-black text-white">€{basePriceEur}</span>
+                  <span className="text-xs text-slate-400">/ guest</span>
                 </div>
               ) : (
                 <span className="text-lg font-bold text-white mt-1">Contact for Custom Quote</span>
               )}
             </div>
 
-            <div className="flex flex-col gap-2.5 border-b md:border-b-0 md:border-r border-[#1e293b] pb-4 md:pb-0 md:pr-6">
+            <div className="flex flex-col gap-2.5 border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 md:pr-6">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 {vessel && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#1e293b] text-white px-3 py-1 rounded-full border border-white/10">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-sky-950/80 text-sky-200 px-3 py-1 rounded-full border border-sky-500/25">
                     <span>🛥️</span>
                     <span>{vessel}</span>
                   </span>
@@ -691,15 +756,15 @@ export default async function ServiceDetailPage({
 
               {typeof maxCap === 'number' && maxCap > 0 && utilizationPct !== null && (
                 <div className="w-full space-y-1.5 mt-1">
-                  <div className="flex justify-between text-xs text-zinc-400">
+                  <div className="flex justify-between text-xs text-slate-400">
                     <span>Boat Capacity Utilization</span>
                     <span className="font-mono text-white font-semibold">
                       {bookedCap} / {maxCap} Booked ({utilizationPct}%)
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-[#0b1120] rounded-full overflow-hidden border border-[#1e293b]">
+                  <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/10">
                     <div
-                      className={`h-full transition-all duration-500 ${remainingSeats !== null && remainingSeats <= 4 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                      className={`h-full transition-all duration-500 ${remainingSeats !== null && remainingSeats <= 4 ? 'bg-amber-500' : 'bg-sky-400'}`}
                       style={{ width: `${utilizationPct}%` }}
                     />
                   </div>
@@ -713,7 +778,7 @@ export default async function ServiceDetailPage({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={whatsappText}
-                className="w-full py-3.5 px-5 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-950 font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 text-[14px] cursor-pointer"
+                className="w-full py-3.5 px-5 bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm cursor-pointer"
               >
                 <WaIcon className="w-5 h-5" />
                 <span>{whatsappText}</span>
@@ -723,20 +788,50 @@ export default async function ServiceDetailPage({
                 type="button"
                 data-ai-trigger="true"
                 aria-label={aiGuideText}
-                className="w-full py-2.5 px-4 bg-[#1e293b] hover:bg-[#334155] text-white font-semibold rounded-xl transition-all text-xs flex items-center justify-center gap-1.5 border border-white/5 cursor-pointer"
+                className="w-full py-2.5 px-4 bg-sky-950/70 hover:bg-sky-900/70 text-sky-200 font-semibold rounded-xl transition-all text-xs flex items-center justify-center gap-1.5 border border-sky-400/25 cursor-pointer"
               >
                 <span>✨</span>
                 <span>{aiGuideText}</span>
               </button>
             </div>
           </div>
-        </div>
+
+          {hasQuickFacts && (
+            <div className="pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              {durationFact && (
+                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3.5">
+                  <div className="text-sky-400 font-semibold mb-1">Schedule & Duration</div>
+                  <div className="text-slate-100 font-medium">{String(durationFact)}</div>
+                </div>
+              )}
+              {divesCountFact && (
+                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3.5">
+                  <div className="text-sky-400 font-semibold mb-1">Dives Included</div>
+                  <div className="text-slate-100 font-medium">{String(divesCountFact)}</div>
+                </div>
+              )}
+              {skillLevelFact && (
+                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3.5">
+                  <div className="text-sky-400 font-semibold mb-1">Diver Level</div>
+                  <div className="text-slate-100 font-medium">{String(skillLevelFact)}</div>
+                </div>
+              )}
+              {departureFact && (
+                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3.5">
+                  <div className="text-sky-400 font-semibold mb-1">Departure Point</div>
+                  <div className="text-slate-100 font-medium">{String(departureFact)}</div>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
       )}
 
+      {/* Main Content & Booking Column */}
       {bookingSection ? (
         <div className="space-y-16">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start relative">
-            <div className="lg:col-span-2 space-y-16">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start relative">
+            <div className="lg:col-span-2 space-y-12">
               {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
               {hasPricingBreakdown &&
                 renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
@@ -758,7 +853,7 @@ export default async function ServiceDetailPage({
             renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
         </div>
       ) : (
-        <div className="max-w-6xl mx-auto space-y-16">
+        <div className="max-w-6xl mx-auto space-y-12">
           {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
           {hasPricingBreakdown &&
             renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
@@ -789,19 +884,19 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
   if (!faqs || faqs.length === 0) return null;
 
   return (
-    <section className="bg-[#0b1322] border border-[#1e293b] rounded-3xl p-6 md:p-8 shadow-xl space-y-4">
+    <section className="bg-[#0b1322] border border-sky-500/20 rounded-3xl p-6 md:p-8 shadow-xl space-y-4">
       <h2 className="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
       <div className="space-y-3">
         {faqs.map((item, idx) => (
           <details
             key={idx}
-            className="group bg-[#0f172a] border border-white/10 rounded-2xl p-4"
+            className="group bg-[#08101e] border border-white/10 rounded-2xl p-4"
           >
             <summary className="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-3">
               <span>{item.question}</span>
-              <span className="text-[#38bdf8] text-sm">+</span>
+              <span className="text-sky-400 text-sm">+</span>
             </summary>
-            <p className="mt-2.5 text-zinc-300 text-sm leading-relaxed">{item.answer}</p>
+            <p className="mt-2.5 text-slate-300 text-sm leading-relaxed">{item.answer}</p>
           </details>
         ))}
       </div>
@@ -831,23 +926,23 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
   const notIncludedItems = extractItems(notIncludedContent);
 
   return (
-    <div className="space-y-8 my-8">
+    <div className="space-y-8 my-6">
       {(includedItems.length > 0 || notIncludedItems.length > 0) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {includedItems.length > 0 && (
-            <div className="bg-[#0b1322] border border-emerald-500/30 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">✓</div>
+            <div className="bg-[#0b1322] border border-sky-500/30 rounded-3xl p-6 md:p-7 shadow-xl">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 font-bold">✓</div>
                 <div>
                   <h3 className="text-lg md:text-xl font-bold text-white">{incTitle}</h3>
-                  <span className="text-xs text-emerald-400 font-medium">Included in this package</span>
+                  <span className="text-xs text-sky-300/80 font-medium">Included in this package</span>
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-2.5">
+              <div className="space-y-2.5">
                 {includedItems.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 p-3 rounded-2xl bg-[#0f1d30]/80 border border-emerald-500/15">
-                    <span className="text-emerald-400 mt-0.5 text-[14px] shrink-0">●</span>
-                    <span className="text-zinc-100 text-[14px] leading-snug">{item}</span>
+                  <div key={idx} className="flex items-start gap-3 p-3 rounded-2xl bg-[#08101e] border border-white/10">
+                    <span className="text-sky-400 mt-0.5 text-sm shrink-0">●</span>
+                    <span className="text-slate-100 text-sm leading-snug">{item}</span>
                   </div>
                 ))}
               </div>
@@ -855,19 +950,19 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
           )}
 
           {notIncludedItems.length > 0 && (
-            <div className="bg-[#0b1120] border border-zinc-800 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-2xl bg-zinc-800/90 border border-zinc-700 flex items-center justify-center text-zinc-300 font-bold">✕</div>
+            <div className="bg-[#0b1120] border border-white/10 rounded-3xl p-6 md:p-7 shadow-xl">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-10 h-10 rounded-2xl bg-slate-800 border border-white/10 flex items-center justify-center text-slate-300 font-bold">+</div>
                 <div>
                   <h3 className="text-lg md:text-xl font-bold text-white">{notIncTitle}</h3>
-                  <span className="text-xs text-zinc-400 font-medium">Extra fees or optional</span>
+                  <span className="text-xs text-slate-400 font-medium">Extra fees or optional</span>
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-2.5">
+              <div className="space-y-2.5">
                 {notIncludedItems.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 p-3 rounded-2xl bg-[#080d1a]/85 border border-zinc-800/80">
-                    <span className="text-zinc-400 mt-0.5 text-[14px] shrink-0">○</span>
-                    <span className="text-zinc-200 text-[14px] leading-snug">{item}</span>
+                  <div key={idx} className="flex items-start gap-3 p-3 rounded-2xl bg-[#070c18] border border-white/10">
+                    <span className="text-slate-400 mt-0.5 text-sm shrink-0">○</span>
+                    <span className="text-slate-200 text-sm leading-snug">{item}</span>
                   </div>
                 ))}
               </div>
@@ -877,12 +972,12 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {pricingDetailsContent && (
-        <div className="bg-[#0b1322] border border-cyan-500/25 rounded-3xl p-6 md:p-8 shadow-xl">
-          <h3 className="text-lg font-bold text-cyan-400 mb-3 flex items-center gap-2">
+        <div className="bg-[#0b1322] border border-sky-500/20 rounded-3xl p-6 md:p-7 shadow-xl">
+          <h3 className="text-lg font-bold text-sky-300 mb-3 flex items-center gap-2">
             <span>ℹ️</span>
             <span>{detailsTitle}</span>
           </h3>
-          <div className="text-zinc-200 text-[14px] leading-relaxed">
+          <div className="text-slate-200 text-sm leading-relaxed">
             {Array.isArray(pricingDetailsContent) ? (
               <PortableText value={pricingDetailsContent} components={portableTextComponents} />
             ) : (
@@ -927,7 +1022,7 @@ function renderCardActions(
       className={
         hasCta
           ? 'w-10 h-10 flex-shrink-0 bg-[#22c55e] hover:bg-[#16a34a] text-white rounded-xl transition-all flex items-center justify-center shadow cursor-pointer'
-          : 'w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-900 font-bold rounded-xl transition-all text-center shadow text-[14px] flex items-center justify-center gap-1.5 cursor-pointer'
+          : 'w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-bold rounded-xl transition-all text-center shadow text-sm flex items-center justify-center gap-1.5 cursor-pointer'
       }
     >
       <WaIcon className={hasCta ? 'w-5 h-5' : 'w-4 h-4'} />
@@ -940,7 +1035,7 @@ function renderCardActions(
       href={cardBtnUrl}
       title={cardBtnText}
       aria-label={cardBtnText}
-      className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-xl transition-all text-center shadow text-[14px] flex items-center justify-center gap-1.5"
+      className="flex-1 py-2.5 px-3 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all text-center shadow text-sm flex items-center justify-center gap-1.5"
     >
       <span className="truncate">{cardBtnText}</span>
     </Link>
@@ -952,7 +1047,7 @@ function renderCardActions(
       data-ai-trigger="true"
       title={aiGuideText}
       aria-label={aiGuideText}
-      className="w-full py-2 px-3 bg-[#1e293b] hover:bg-[#334155] text-white font-semibold rounded-xl transition-all text-center shadow text-xs flex items-center justify-center gap-1 border border-white/5 cursor-pointer"
+      className="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-sky-200 font-semibold rounded-xl transition-all text-center shadow text-xs flex items-center justify-center gap-1 border border-sky-500/20 cursor-pointer"
     >
       <span>✨</span>
       <span className="truncate">{aiGuideText}</span>
@@ -960,7 +1055,7 @@ function renderCardActions(
   );
 
   return (
-    <div className="mt-auto pt-1 space-y-2">
+    <div className="mt-auto pt-2 space-y-2">
       {(hasCta || showWa) && (
         <div className="flex items-center gap-2">
           {ctaLink}
@@ -988,38 +1083,62 @@ function renderSingleSection(
     const buttonText = section.ctaText?.[currentLang] || section.ctaText?.en || 'Book Now';
     const buttonUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, `/contact?service=${slug}`);
     const resolvedImage = section.imageUrl || section.bgImageUrl;
+    const videoUrl = section.bgVideoUrl || section.videoUrl;
     const imageAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
     const descContent = section.description?.[currentLang] || section.description?.en;
 
     return (
-      <div
+      <section
         key={index}
-        className={`bg-[#0f172a] border border-[#1e293b] rounded-[24px] overflow-hidden p-6 sm:p-8 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center shadow-xl ${
-          isImageLeft ? 'md:grid-flow-dense' : ''
-        }`}
+        className="bg-[#0b1322] border border-sky-500/20 rounded-[24px] overflow-hidden p-6 sm:p-8 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center shadow-xl"
       >
-        <div className={`relative aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-lg ${isImageLeft ? 'md:order-1' : 'md:order-none'}`}>
-          {resolvedImage ? (
-            <Image src={resolvedImage} alt={`${imageAltTitle} - ${BRAND_NAME}`} title={imageAltTitle} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+        <div
+          className={`md:col-span-6 relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-400/15 shadow-lg bg-slate-950 ${
+            isImageLeft ? 'md:order-1' : 'md:order-2'
+          }`}
+        >
+          {videoUrl ? (
+            <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
+          ) : resolvedImage ? (
+            <Image
+              src={resolvedImage}
+              alt={`${imageAltTitle} - ${BRAND_NAME}`}
+              title={imageAltTitle}
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-cover"
+            />
           ) : (
-            <div className="w-full h-full bg-zinc-800 flex items-center justify-center text-zinc-500">No Image</div>
+            <div className="w-full h-full bg-slate-900 flex items-center justify-center text-slate-400 text-sm">
+              No Media Available
+            </div>
           )}
         </div>
-        <div className={`flex flex-col items-start text-start ${isImageLeft ? 'md:order-2' : 'md:order-none'}`}>
-          <h2 className="text-2xl md:text-4xl font-extrabold mb-4 text-white">{section.title?.[currentLang] || section.title?.en}</h2>
-          <div className="max-w-none text-zinc-200 text-[14px] sm:text-base leading-relaxed text-start w-full">
+
+        <div
+          className={`md:col-span-6 flex flex-col items-start text-start space-y-4 ${
+            isImageLeft ? 'md:order-2' : 'md:order-1'
+          }`}
+        >
+          <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-950/90 text-sky-300 border border-sky-400/25">
+            {BRAND_NAME} • Red Sea
+          </span>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-snug">
+            {section.title?.[currentLang] || section.title?.en}
+          </h2>
+          <div className="max-w-none text-slate-200 text-sm sm:text-base leading-relaxed text-start w-full">
             {descContent && <PortableText value={descContent} components={portableTextComponents} />}
           </div>
           <Link
             href={buttonUrl}
             title={buttonText}
             aria-label={buttonText}
-            className="mt-6 px-6 py-3 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-3 text-[14px] cursor-pointer w-max"
+            className="mt-2 px-6 py-3 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-2 text-sm cursor-pointer w-max"
           >
             <span>{buttonText}</span>
           </Link>
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -1033,14 +1152,14 @@ function renderSingleSection(
     const subtitleContent = section.subtitle?.[currentLang] || section.subtitle?.en;
 
     return (
-      <div key={index} className="bg-[#0f172a] border border-[#1e293b] rounded-[24px] p-6 sm:p-8 md:p-12 text-start shadow-xl flex flex-col items-start">
+      <div key={index} className="bg-[#0b1322] border border-sky-500/20 rounded-[24px] p-6 sm:p-8 md:p-10 text-start shadow-xl flex flex-col items-start">
         {heroBadge && (
-          <span className="mb-3 px-3.5 py-1 rounded-full text-xs font-bold bg-[#1e293b] text-[#38bdf8] border border-[#38bdf8]/30">
+          <span className="mb-3 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-400/30">
             {heroBadge}
           </span>
         )}
-        <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-4">{section.title?.[currentLang] || section.title?.en}</h2>
-        <div className="text-zinc-200 max-w-none mb-8 text-start text-[14px] sm:text-base leading-relaxed w-full">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 text-white">{section.title?.[currentLang] || section.title?.en}</h2>
+        <div className="text-slate-200 max-w-none mb-6 text-start text-sm sm:text-base leading-relaxed w-full">
           {subtitleContent && <PortableText value={subtitleContent} components={portableTextComponents} />}
         </div>
         {heroBtnText && (
@@ -1048,17 +1167,17 @@ function renderSingleSection(
             href={heroBtnUrl}
             title={heroBtnText}
             aria-label={heroBtnText}
-            className="mb-8 px-6 sm:px-8 py-3.5 sm:py-4 bg-gradient-to-r from-[#06b6d4] to-[#3b82f6] hover:from-[#0891b2] hover:to-[#2563eb] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-3 cursor-pointer text-[14px] sm:text-base"
+            className="mb-6 px-6 py-3.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-3 cursor-pointer text-sm sm:text-base"
           >
             <span>{heroBtnText}</span>
           </Link>
         )}
         {videoUrl ? (
-          <div className="relative w-full h-[260px] sm:h-[350px] md:h-[450px] rounded-2xl overflow-hidden mt-2 shadow-2xl bg-black">
+          <div className="relative w-full h-[260px] sm:h-[350px] md:h-[430px] rounded-2xl overflow-hidden mt-1 shadow-2xl bg-black">
             <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
           </div>
         ) : resolvedHeroImage ? (
-          <div className="relative w-full h-[260px] sm:h-[350px] md:h-[450px] rounded-2xl overflow-hidden mt-2 shadow-2xl">
+          <div className="relative w-full h-[260px] sm:h-[350px] md:h-[430px] rounded-2xl overflow-hidden mt-1 shadow-2xl">
             <Image src={resolvedHeroImage} alt={`${heroAltTitle} - ${BRAND_NAME} Hurghada`} title={heroAltTitle} fill sizes="100vw" className="object-cover" />
           </div>
         ) : null}
@@ -1076,7 +1195,7 @@ function renderSingleSection(
             const captionText = slide.caption?.[currentLang] || slide.caption?.en || pageName;
             const slideHref = slide.slideUrl?.[currentLang] || slide.slideUrl?.en;
             return (
-              <div key={sIdx} className="bg-[#0f172a] border border-[#1e293b] rounded-2xl overflow-hidden shadow-lg group">
+              <div key={sIdx} className="bg-[#0b1322] border border-sky-500/20 rounded-2xl overflow-hidden shadow-lg group">
                 {slide.imageUrl && (
                   <div className="relative aspect-video w-full overflow-hidden">
                     <Image src={slide.imageUrl} alt={`${captionText} - ${BRAND_NAME}`} title={captionText} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -1084,9 +1203,9 @@ function renderSingleSection(
                 )}
                 {captionText && (
                   <div className="p-4 flex items-center justify-between">
-                    <span className="font-semibold text-white text-[14px]">{captionText}</span>
+                    <span className="font-semibold text-white text-sm">{captionText}</span>
                     {slideHref && (
-                      <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs text-[#38bdf8] hover:underline">
+                      <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs text-sky-400 hover:underline">
                         View →
                       </Link>
                     )}
@@ -1104,7 +1223,7 @@ function renderSingleSection(
     return (
       <div key={index} className="space-y-6">
         {(section.sectionTitle?.[currentLang] || section.sectionTitle?.en) && (
-          <h2 className="text-2xl sm:text-3xl font-bold text-start mb-6">{section.sectionTitle?.[currentLang] || section.sectionTitle?.en}</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold text-start mb-6 text-white">{section.sectionTitle?.[currentLang] || section.sectionTitle?.en}</h2>
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {section.cards?.map((card: any, cIdx: number) => {
@@ -1113,7 +1232,8 @@ function renderSingleSection(
               card.linkedTitle?.en ||
               card.cardTitle?.[currentLang] ||
               card.cardTitle?.en ||
-              `Dolphin House Hurghada | ${BRAND_NAME}`;
+              pageName ||
+              `${BRAND_NAME} Hurghada`;
             const cardBtnText = card.cardCtaText?.[currentLang] || card.cardCtaText?.en || 'View Packages';
             const cardBtnUrl = formatUrl(card.cardCtaUrl?.[currentLang] || card.cardCtaUrl?.en, card.linkedSlug || card.serviceSlug || '#');
             const cardDescContent = card.cardDesc?.[currentLang] || card.cardDesc?.en;
@@ -1133,7 +1253,7 @@ function renderSingleSection(
             return (
               <div
                 key={cIdx}
-                className="bg-[#0b1120] border border-[#1e293b] rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between shadow-lg text-start relative group hover:border-[#38bdf8]/40 transition-all duration-300"
+                className="bg-[#0b1120] border border-sky-500/20 rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 transition-all duration-300"
               >
                 <input type="checkbox" id={modalId} className="peer hidden" />
                 <div>
@@ -1149,27 +1269,27 @@ function renderSingleSection(
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       {card.badgeText && (
-                        <div className="absolute top-2.5 left-2.5 z-10 bg-[#f59e0b] text-neutral-950 font-bold px-2.5 py-1 rounded-full text-[11px] shadow-md flex items-center gap-1">
+                        <div className="absolute top-2.5 left-2.5 z-10 bg-sky-500 text-slate-950 font-bold px-2.5 py-1 rounded-full text-[11px] shadow-md flex items-center gap-1">
                           {card.badgeEmoji && <span className="text-xs leading-none">{card.badgeEmoji}</span>}
                           <span>{card.badgeText}</span>
                         </div>
                       )}
                       {displayPrice && (
-                        <div className="absolute top-2.5 right-2.5 z-10 bg-black/80 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-center shadow-lg flex items-center gap-1.5">
-                          <span className="text-[9px] text-zinc-300 uppercase tracking-wider font-semibold">From</span>
-                          <span className="text-xs sm:text-sm font-black text-amber-400">{displayPrice}</span>
+                        <div className="absolute top-2.5 right-2.5 z-10 bg-slate-950/85 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-center shadow-lg flex items-center gap-1.5">
+                          <span className="text-[9px] text-slate-300 uppercase tracking-wider font-semibold">From</span>
+                          <span className="text-xs sm:text-sm font-black text-sky-300">{displayPrice}</span>
                         </div>
                       )}
                     </div>
                   )}
 
                   <h2 className="text-lg sm:text-xl font-bold text-white mb-1.5 leading-snug">{resolvedTitle}</h2>
-                  <div className="flex items-center gap-1.5 text-[#06b6d4] text-xs font-medium mb-2.5 w-max">
+                  <div className="flex items-center gap-1.5 text-sky-400 text-xs font-medium mb-2.5 w-max">
                     <span>{BRAND_NAME}</span>
                   </div>
 
                   {cardDescContent && (
-                    <div className="text-zinc-300 text-[14px] mb-3 leading-relaxed">
+                    <div className="text-slate-300 text-sm mb-3 leading-relaxed">
                       {Array.isArray(cardDescContent) ? (
                         <PortableText value={cardDescContent} components={portableTextComponents} />
                       ) : (
@@ -1179,11 +1299,11 @@ function renderSingleSection(
                   )}
 
                   {displayFeatures.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mb-4 border-b border-white/5 pb-3.5">
+                    <div className="flex flex-wrap gap-1.5 mb-4 border-b border-white/10 pb-3.5">
                       {displayFeatures.map((feat: any, fIdx: number) =>
                         feat?.featureText ? (
-                          <div key={fIdx} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#0f172a] border border-white/10 rounded-lg text-[11px] font-medium text-zinc-200">
-                            {feat.emoji && <span className="text-[#38bdf8] text-xs">{feat.emoji}</span>}
+                          <div key={fIdx} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 border border-white/10 rounded-lg text-[11px] font-medium text-slate-200">
+                            {feat.emoji && <span className="text-sky-400 text-xs">{feat.emoji}</span>}
                             <span>{feat.featureText}</span>
                           </div>
                         ) : null
@@ -1198,9 +1318,9 @@ function renderSingleSection(
                 {showWa && (
                   <div className="hidden peer-checked:flex fixed inset-0 z-[99999] items-center justify-center p-4">
                     <label htmlFor={modalId} className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
-                    <div className="relative z-10 bg-[#1e1e1e] border border-zinc-800 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
-                      <h3 className="text-base font-medium text-zinc-100 mb-2">Select an app to open</h3>
-                      <p className="text-[11px] text-zinc-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
+                    <div className="relative z-10 bg-[#0b1322] border border-sky-500/25 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
+                      <h3 className="text-base font-medium text-slate-100 mb-2">Select an app to open</h3>
+                      <p className="text-[11px] text-slate-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
                       <div className="flex items-center justify-center gap-8 mb-6 w-full">
                         {WA_LINES.map((item, idx) => {
                           const msg = encodeURIComponent(`Hello, I would like to inquire about ${resolvedTitle}${displayPrice ? ` (${displayPrice})` : ''}`);
@@ -1213,15 +1333,15 @@ function renderSingleSection(
                               aria-label={`Chat with ${item.label}`}
                               className="flex flex-col items-center gap-2 group cursor-pointer"
                             >
-                              <div className="relative w-14 h-14 bg-[#18181b] rounded-2xl flex items-center justify-center border border-zinc-800 group-hover:border-[#10b981] shadow-md">
-                                <WaIcon className="w-8 h-8 text-[#10b981]" />
+                              <div className="relative w-14 h-14 bg-slate-900 rounded-2xl flex items-center justify-center border border-white/10 group-hover:border-[#22c55e] shadow-md">
+                                <WaIcon className="w-8 h-8 text-[#22c55e]" />
                               </div>
-                              <span className="text-xs font-medium text-zinc-300">{item.label}</span>
+                              <span className="text-xs font-medium text-slate-300">{item.label}</span>
                             </a>
                           );
                         })}
                       </div>
-                      <label htmlFor={modalId} className="text-[#3b82f6] hover:text-[#60a5fa] text-sm font-semibold cursor-pointer mt-2">
+                      <label htmlFor={modalId} className="text-sky-400 hover:text-sky-300 text-sm font-semibold cursor-pointer mt-2">
                         Cancel
                       </label>
                     </div>
@@ -1261,7 +1381,7 @@ function renderSingleSection(
                 href={pageUrl}
                 title={pageTitle}
                 aria-label={pageTitle}
-                className="group bg-[#0f172a] border border-[#1e293b] hover:border-[#38bdf8] rounded-2xl overflow-hidden p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg cursor-pointer"
+                className="group bg-[#0b1322] border border-sky-500/20 hover:border-sky-400 rounded-2xl overflow-hidden p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg cursor-pointer"
               >
                 <div>
                   {page.imageUrl ? (
@@ -1269,11 +1389,11 @@ function renderSingleSection(
                       <Image src={page.imageUrl} alt={`${pageTitle} - ${BRAND_NAME}`} title={pageTitle} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     </div>
                   ) : (
-                    <div className="w-full h-32 bg-zinc-800 rounded-xl mb-4 flex items-center justify-center text-zinc-500 text-xs">No Image Available</div>
+                    <div className="w-full h-32 bg-slate-800 rounded-xl mb-4 flex items-center justify-center text-slate-400 text-xs">No Image Available</div>
                   )}
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#38bdf8] transition-colors">{pageTitle}</h3>
+                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
                 </div>
-                <div className="mt-4 flex items-center gap-2 text-[#06b6d4] font-semibold text-[14px] group-hover:translate-x-1 transition-transform">
+                <div className="mt-4 flex items-center gap-2 text-sky-400 font-semibold text-sm group-hover:translate-x-1 transition-transform">
                   <span>Explore More</span>
                 </div>
               </Link>
