@@ -656,7 +656,6 @@ export default async function ServiceDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphItems }) }}
       />
 
-      {/* Top Breadcrumb / Back */}
       <div className="mb-4">
         <Link
           href={`/${currentLang}`}
@@ -671,7 +670,6 @@ export default async function ServiceDetailPage({
         </Link>
       </div>
 
-      {/* 1. Title & Trust Header (GetYourGuide Style) */}
       <header className="mb-6 text-start space-y-3">
         <h1 className="text-2xl sm:text-4xl md:text-[42px] font-extrabold text-white leading-tight tracking-tight">
           {pageName}
@@ -689,7 +687,6 @@ export default async function ServiceDetailPage({
         </div>
       </header>
 
-      {/* 2. Main Cover Image Directly Under Title */}
       {pageData.mainCoverImageUrl && (
         <div className="relative w-full h-[260px] sm:h-[380px] md:h-[470px] rounded-2xl overflow-hidden mb-10 border border-white/10 shadow-2xl">
           <Image
@@ -704,11 +701,8 @@ export default async function ServiceDetailPage({
         </div>
       )}
 
-      {/* 3. Two-Column Layout: Clean Structured Details Left + Sticky Booking Sidebar Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left Column: About This Activity, Highlights, Description, Includes, FAQs */}
         <div className="lg:col-span-8 space-y-10">
-          {/* About this activity (Clean Key Facts Grid like GetYourGuide) */}
           {hasQuickFacts && (
             <section className="border-b border-white/10 pb-8 space-y-5">
               <h2 className="text-xl sm:text-2xl font-bold text-white">About this activity</h2>
@@ -793,7 +787,6 @@ export default async function ServiceDetailPage({
             </section>
           )}
 
-          {/* Highlights & Full Description (Clean Row Layout like GetYourGuide) */}
           {shortDescContent && (
             <section className="border-b border-white/10 pb-8">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
@@ -812,35 +805,30 @@ export default async function ServiceDetailPage({
             </section>
           )}
 
-          {/* Page Builder Sections (Excluding Booking & Internal Links) */}
           {mainSections.length > 0 && (
             <div className="space-y-10">
               {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
             </div>
           )}
 
-          {/* Includes / Not Included (Clean Structured Rows like GetYourGuide) */}
           {hasPricingBreakdown &&
             renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
 
-          {/* FAQs */}
           {renderFaqSection(validFaqs)}
         </div>
 
-        {/* Right Column: Sticky Price + BookingForm + WhatsApp Card */}
         <aside id="booking" className="lg:col-span-4 lg:sticky lg:top-28 scroll-mt-28 space-y-4">
           <div className="bg-[#0b1322] border border-sky-500/25 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
             {basePriceEur && (
               <div className="flex items-baseline justify-between border-b border-white/10 pb-4">
                 <div>
-                  <span className="text-xs text-slate-400 block">From</span>
                   <div className="flex items-baseline gap-1.5">
                     <span className="text-3xl font-black text-white">€{basePriceEur}</span>
                     <span className="text-xs text-slate-300">per person</span>
                   </div>
                 </div>
                 <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  Best Price Direct
+                  Direct Booking Rate
                 </span>
               </div>
             )}
@@ -880,7 +868,6 @@ export default async function ServiceDetailPage({
         </aside>
       </div>
 
-      {/* Related Packages / Internal Links */}
       {internalLinksSection && (
         <div className="mt-16">
           {renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
@@ -1280,18 +1267,6 @@ function renderSingleSection(
                         sizes="(max-width: 768px) 100vw, 50vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      {card.badgeText && (
-                        <div className="absolute top-2.5 left-2.5 z-10 bg-sky-500 text-slate-950 font-bold px-2.5 py-1 rounded-full text-[11px] shadow-md flex items-center gap-1">
-                          {card.badgeEmoji && <span className="text-xs leading-none">{card.badgeEmoji}</span>}
-                          <span>{card.badgeText}</span>
-                        </div>
-                      )}
-                      {displayPrice && (
-                        <div className="absolute top-2.5 right-2.5 z-10 bg-slate-950/85 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-center shadow-lg flex items-center gap-1.5">
-                          <span className="text-[9px] text-slate-300 uppercase tracking-wider font-semibold">From</span>
-                          <span className="text-xs sm:text-sm font-black text-sky-300">{displayPrice}</span>
-                        </div>
-                      )}
                     </div>
                   )}
 
@@ -1299,6 +1274,12 @@ function renderSingleSection(
                   <div className="flex items-center gap-1.5 text-sky-400 text-xs font-medium mb-2 w-max">
                     <span>{BRAND_NAME}</span>
                   </div>
+
+                  {displayPrice && (
+                    <p className="text-sm font-bold text-sky-300 mb-2">
+                      Price: {displayPrice} per person
+                    </p>
+                  )}
 
                   {cardDescContent && (
                     <div className="text-slate-300 text-sm mb-3 leading-relaxed">
