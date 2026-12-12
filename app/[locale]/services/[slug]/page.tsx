@@ -21,16 +21,14 @@ const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
 const CARD_SURFACE_CLASS =
-  'bg-black border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/50';
-const INDIGO_ACCENT_BOX_CLASS =
-  'bg-indigo-950/30 border border-indigo-400/35 rounded-2xl shadow-lg transition-all duration-500 hover:border-indigo-400/60';
+  'bg-[#0f0b2e] border border-indigo-400/35 rounded-2xl shadow-[0_12px_35px_rgba(30,27,75,0.45)] transition-all duration-500 hover:border-sky-400/60 hover:-translate-y-0.5';
 const BTN_PRIMARY_CLASS =
   'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-extrabold rounded-xl transition-all duration-300 shadow text-sm cursor-pointer hover:scale-[1.02]';
 const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-extrabold text-start text-white';
 const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
 
 const SIDEBAR_FORM_CLASS =
-  'bg-black border border-sky-400/45 rounded-2xl p-4 shadow-xl space-y-2 text-sm text-white [&_form]:space-y-1.5 [&_label]:mb-0.5 [&_label]:text-xs [&_label]:font-extrabold [&_label]:text-slate-100 [&_span]:font-bold [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-3 [&_input]:text-sm [&_input]:font-bold [&_select]:py-1.5 [&_select]:px-3 [&_select]:text-sm [&_select]:font-bold [&_textarea]:py-1 [&_textarea]:px-3 [&_textarea]:text-sm [&_textarea]:min-h-[46px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-sm [&_button[type="submit"]]:font-black';
+  'bg-[#0f0b2e] border border-indigo-400/45 rounded-2xl p-4 shadow-[0_16px_45px_rgba(30,27,75,0.55)] space-y-2.5 text-sm text-white [&_form]:space-y-2 [&_label]:mb-0.5 [&_label]:text-xs [&_label]:font-extrabold [&_label]:text-white [&_span]:text-white [&_span]:font-bold [&_strong]:text-white [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-3 [&_input]:text-sm [&_input]:font-bold [&_select]:py-1.5 [&_select]:px-3 [&_select]:text-sm [&_select]:font-bold [&_textarea]:py-1 [&_textarea]:px-3 [&_textarea]:text-sm [&_textarea]:min-h-[52px] [&_button[type="submit"]]:py-2.5 [&_button[type="submit"]]:text-sm [&_button[type="submit"]]:font-black';
 
 type UrlFormatter = (rawUrl: string | undefined, defaultSlug: string) => string;
 type PriceResolver = (card: any) => number | null;
@@ -458,8 +456,8 @@ export async function generateMetadata({
 
 const portableTextComponents = {
   list: {
-    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-200 text-[15px] sm:text-base">{children}</ul>,
-    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2.5 my-3 text-slate-200 text-[15px] sm:text-base">{children}</ol>,
+    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-100 text-[15px] sm:text-base">{children}</ul>,
+    number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2.5 my-3 text-slate-100 text-[15px] sm:text-base">{children}</ol>,
   },
   listItem: {
     bullet: ({ children }: any) => (
@@ -473,14 +471,14 @@ const portableTextComponents = {
   block: {
     h2: ({ children }: any) => <h2 className="text-lg sm:text-xl font-extrabold text-white mt-5 mb-2">{children}</h2>,
     h3: ({ children }: any) => <h3 className="text-sm sm:text-base uppercase tracking-wider font-extrabold text-sky-300 mt-4 mb-2">{children}</h3>,
-    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-200 text-[15px] sm:text-base">{children}</p>,
+    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-100 text-[15px] sm:text-base">{children}</p>,
   },
   marks: {
     link: ({ value, children }: any) => {
       const href = value?.href || '#';
       const linkTitle = typeof children === 'string' ? children : 'External Link';
       return (
-        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-400 hover:underline font-bold">
+        <Link href={href} title={linkTitle} aria-label={linkTitle} className="text-sky-300 hover:underline font-bold">
           {children}
         </Link>
       );
@@ -493,7 +491,7 @@ function RichOrPlainText({ content }: { content: any }) {
   if (Array.isArray(content)) {
     return <PortableText value={content} components={portableTextComponents} />;
   }
-  return <p className="m-0 text-[15px] sm:text-base leading-relaxed">{String(content)}</p>;
+  return <p className="m-0 text-[15px] sm:text-base leading-relaxed text-slate-100">{String(content)}</p>;
 }
 
 function MediaFrame({
@@ -530,7 +528,7 @@ function MediaFrame({
           fill
           priority={priority}
           sizes={sizes}
-          className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+          className="object-cover brightness-105 contrast-105 group-hover:scale-105 transition-transform duration-700 ease-out"
         />
       </div>
     );
@@ -844,7 +842,7 @@ export default async function ServiceDetailPage({
           href={`/${currentLang}`}
           title={backText}
           aria-label={backText}
-          className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-xs sm:text-sm font-bold"
+          className="inline-flex items-center gap-2 text-slate-300 hover:text-white transition-colors text-xs sm:text-sm font-bold"
         >
           <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 19l-7-7 7-7" />
@@ -858,19 +856,19 @@ export default async function ServiceDetailPage({
           {displayHeading}
         </h1>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-300">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-slate-200">
           <span className="inline-flex items-center gap-1 font-extrabold text-white">
-            <span className="text-sky-400">★ 4.9</span>
-            <span className="text-slate-400 font-bold">(182)</span>
+            <span className="text-sky-300">★ 4.9</span>
+            <span className="text-slate-300 font-bold">(182)</span>
           </span>
-          <span className="text-slate-600">•</span>
+          <span className="text-indigo-300/60">•</span>
           <span className="text-sky-300 font-extrabold">PADI #7181</span>
-          <span className="text-slate-600">•</span>
+          <span className="text-indigo-300/60">•</span>
           <span className="font-bold">Long Beach, Hurghada</span>
         </div>
       </header>
 
-      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl transition-all duration-500 hover:border-sky-400/50">
+      <div className="group mb-8 rounded-3xl overflow-hidden border border-indigo-400/40 bg-[#0f0b2e] shadow-[0_18px_45px_rgba(30,27,75,0.5)] transition-all duration-500 hover:border-sky-400/70">
         <MediaFrame
           imageUrl={pageData.mainCoverImageUrl}
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
@@ -896,16 +894,16 @@ export default async function ServiceDetailPage({
 
           <div className="space-y-6 pt-2">
             {shortDescContent && (
-              <section className={`${INDIGO_ACCENT_BOX_CLASS} p-6 sm:p-7 space-y-3`}>
-                <h2 className="text-lg sm:text-xl font-extrabold text-indigo-200">Overview</h2>
+              <section className={`${CARD_SURFACE_CLASS} p-6 sm:p-7 space-y-3`}>
+                <h2 className="text-lg sm:text-xl font-extrabold text-white">Overview</h2>
                 <div className="text-slate-100 text-[15px] sm:text-base leading-relaxed">
                   <RichOrPlainText content={shortDescContent} />
                 </div>
               </section>
             )}
 
-            <section className={`${INDIGO_ACCENT_BOX_CLASS} p-6 sm:p-7 space-y-3`}>
-              <h2 className="text-lg sm:text-xl font-extrabold text-indigo-200">Highlights</h2>
+            <section className={`${CARD_SURFACE_CLASS} p-6 sm:p-7 space-y-3`}>
+              <h2 className="text-lg sm:text-xl font-extrabold text-white">Highlights</h2>
               <p className="text-slate-100 text-[15px] sm:text-base leading-relaxed">
                 Guided Red Sea sessions with {BRAND_NAME} at Long Beach Resort, Hurghada under PADI (#7181) and CDWS (#101289) safety standards, featuring small-group guidance, well-maintained equipment, and direct resort beach &amp; boat access.
               </p>
@@ -941,17 +939,17 @@ export default async function ServiceDetailPage({
           <aside id="booking" className="lg:col-span-4 lg:sticky lg:top-20 scroll-mt-20">
             <div className={SIDEBAR_FORM_CLASS}>
               {basePriceEur && (
-                <div className="flex items-center justify-between bg-indigo-950/60 border border-indigo-400/45 rounded-xl px-3.5 py-2 shadow-sm">
+                <div className="flex items-center justify-between bg-indigo-950/85 border border-indigo-400/50 rounded-xl px-3.5 py-2.5 shadow-sm">
                   <div>
-                    <div className="text-xs uppercase tracking-wider font-black text-indigo-200">
+                    <div className="text-xs uppercase tracking-wider font-black text-white">
                       Price &amp; Total
                     </div>
                     <div className="flex items-baseline gap-1.5 mt-0.5">
-                      <span className="text-2xl font-black text-white">€{basePriceEur}</span>
-                      <span className="text-xs font-extrabold text-indigo-200">/ person</span>
+                      <span className="text-2xl sm:text-3xl font-black text-white">€{basePriceEur}</span>
+                      <span className="text-xs font-extrabold text-white">/ person</span>
                     </div>
                   </div>
-                  <span className="text-xs font-black px-2.5 py-1 rounded-full bg-indigo-500/25 text-white border border-indigo-400/50">
+                  <span className="text-xs font-black px-2.5 py-1 rounded-full bg-indigo-500/30 text-white border border-indigo-300/50">
                     Direct Rate
                   </span>
                 </div>
@@ -994,13 +992,13 @@ export default async function ServiceDetailPage({
 
 function QuickFactItem({ title, value }: { title: string; value: string }) {
   return (
-    <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-black border border-white/15 transition-colors hover:border-sky-400/45">
-      <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-400 shrink-0 text-xs font-extrabold">
+    <div className="flex items-start gap-3.5 p-3.5 rounded-xl bg-[#16113a] border border-indigo-400/30 transition-colors hover:border-sky-400/55">
+      <div className="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-300/40 flex items-center justify-center text-white shrink-0 text-xs font-extrabold">
         ●
       </div>
       <div>
         <div className="font-extrabold text-white text-sm sm:text-[15px]">{title}</div>
-        <div className="text-slate-300 text-xs sm:text-sm mt-0.5 font-medium">{value}</div>
+        <div className="text-slate-200 text-xs sm:text-sm mt-0.5 font-medium">{value}</div>
       </div>
     </div>
   );
@@ -1017,9 +1015,9 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
           <details key={item.question} className={`group ${CARD_SURFACE_CLASS} rounded-xl p-4`}>
             <summary className="font-extrabold text-white cursor-pointer list-none flex items-center justify-between gap-3 text-[15px] sm:text-base">
               <span>{item.question}</span>
-              <span className="text-sky-400 text-base transition-transform duration-300 group-open:rotate-45">+</span>
+              <span className="text-sky-300 text-base transition-transform duration-300 group-open:rotate-45">+</span>
             </summary>
-            <p className="mt-2.5 text-slate-300 text-sm sm:text-[15px] leading-relaxed">{item.answer}</p>
+            <p className="mt-2.5 text-slate-100 text-sm sm:text-[15px] leading-relaxed">{item.answer}</p>
           </details>
         ))}
       </div>
@@ -1055,14 +1053,14 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
   const notIncludedItems = extractItems(notIncludedContent);
 
   return (
-    <div className="space-y-6 border-t border-white/10 pt-6">
+    <div className="space-y-6 border-t border-indigo-400/25 pt-6">
       {includedItems.length > 0 && (
-        <div className={`${INDIGO_ACCENT_BOX_CLASS} p-5 sm:p-6 space-y-3`}>
-          <h3 className="text-base sm:text-lg font-extrabold text-indigo-200">{incTitle}</h3>
+        <div className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 space-y-3`}>
+          <h3 className="text-base sm:text-lg font-extrabold text-white">{incTitle}</h3>
           <div className="space-y-2.5">
             {includedItems.map((item) => (
               <div key={item} className="flex items-start gap-3 text-slate-100 text-[15px] sm:text-base leading-relaxed">
-                <span className="w-5 h-5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-indigo-200 flex items-center justify-center text-[10px] font-extrabold mt-1 shrink-0">
+                <span className="w-5 h-5 rounded-full bg-indigo-500/25 border border-indigo-300/45 text-white flex items-center justify-center text-[10px] font-extrabold mt-1 shrink-0">
                   ●
                 </span>
                 <span>{item}</span>
@@ -1073,12 +1071,12 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className={`${INDIGO_ACCENT_BOX_CLASS} p-5 sm:p-6 space-y-3`}>
+        <div className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 space-y-3`}>
           <h3 className="text-base sm:text-lg font-extrabold text-red-400">{excludedTitle}</h3>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
-              <div key={item} className="flex items-start gap-3 text-slate-200 text-[15px] sm:text-base leading-relaxed">
-                <span className="w-5 h-5 rounded-full bg-red-950/80 border border-red-500/50 text-red-400 flex items-center justify-center text-[11px] font-extrabold mt-1 shrink-0">
+              <div key={item} className="flex items-start gap-3 text-slate-100 text-[15px] sm:text-base leading-relaxed">
+                <span className="w-5 h-5 rounded-full bg-red-950/90 border border-red-500/50 text-red-400 flex items-center justify-center text-[11px] font-extrabold mt-1 shrink-0">
                   ✕
                 </span>
                 <span>{item}</span>
@@ -1089,9 +1087,9 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {pricingDetailsContent && (
-        <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-2`}>
-          <h3 className="text-base sm:text-lg font-extrabold text-sky-300">{detailsTitle}</h3>
-          <div className="text-slate-200 text-[15px] sm:text-base leading-relaxed">
+        <div className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 space-y-2`}>
+          <h3 className="text-base sm:text-lg font-extrabold text-white">{detailsTitle}</h3>
+          <div className="text-slate-100 text-[15px] sm:text-base leading-relaxed">
             <RichOrPlainText content={pricingDetailsContent} />
           </div>
         </div>
@@ -1157,7 +1155,7 @@ function renderCardActions(
       data-ai-trigger="true"
       title={aiGuideText}
       aria-label={aiGuideText}
-      className="w-full py-2 px-3 bg-black hover:bg-zinc-900 text-sky-200 font-bold rounded-xl transition-all text-center shadow text-xs sm:text-sm flex items-center justify-center gap-1 border border-sky-500/25 cursor-pointer"
+      className="w-full py-2 px-3 bg-[#16113a] hover:bg-indigo-950 text-white font-bold rounded-xl transition-all text-center shadow text-xs sm:text-sm flex items-center justify-center gap-1 border border-indigo-400/35 cursor-pointer"
     >
       <span>✨</span>
       <span className="truncate">{aiGuideText}</span>
@@ -1192,7 +1190,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
       className={`${CARD_SURFACE_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
     >
       <div
-        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/15 bg-black ${
+        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-indigo-400/35 bg-[#16113a] shadow-md ${
           isImageLeft ? 'md:order-1' : 'md:order-2'
         }`}
       >
@@ -1205,7 +1203,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
           wrapperClass="relative w-full h-full"
         />
         {!videoUrl && !resolvedImage && (
-          <div className="w-full h-full bg-black flex items-center justify-center text-slate-400 text-sm">
+          <div className="w-full h-full bg-[#16113a] flex items-center justify-center text-slate-300 text-sm">
             No Media Available
           </div>
         )}
@@ -1217,7 +1215,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
         }`}
       >
         <h2 className="text-xl md:text-2xl font-extrabold text-white leading-snug">{sectionTitle}</h2>
-        <div className="max-w-none text-slate-200 text-[15px] sm:text-base leading-relaxed text-start w-full">
+        <div className="max-w-none text-slate-100 text-[15px] sm:text-base leading-relaxed text-start w-full">
           <RichOrPlainText content={descContent} />
         </div>
         <PrimaryCtaLink href={buttonUrl} label={buttonText} className="mt-2 flex items-center gap-2 w-max" />
@@ -1238,12 +1236,12 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
   return (
     <section key={key} className={`${CARD_SURFACE_CLASS} p-5 sm:p-6 text-start space-y-4`}>
       {heroBadge && (
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-black text-sky-300 border border-sky-400/35">
+        <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-950/80 text-white border border-indigo-400/45">
           {heroBadge}
         </span>
       )}
       <h2 className="text-xl sm:text-2xl font-extrabold text-white">{heroTitle}</h2>
-      <div className="text-slate-200 max-w-none text-start text-[15px] sm:text-base leading-relaxed w-full">
+      <div className="text-slate-100 max-w-none text-start text-[15px] sm:text-base leading-relaxed w-full">
         <RichOrPlainText content={subtitleContent} />
       </div>
       {heroBtnText && (
@@ -1251,7 +1249,7 @@ function renderHeroSection(section: any, currentLang: SupportedLocale, formatUrl
           <PrimaryCtaLink href={heroBtnUrl} label={heroBtnText} className="inline-flex items-center gap-2 px-6 py-3" />
         </div>
       )}
-      <div className="group rounded-xl overflow-hidden mt-3 bg-black border border-white/15">
+      <div className="group rounded-xl overflow-hidden mt-3 bg-[#16113a] border border-indigo-400/35 shadow-md">
         <MediaFrame
           imageUrl={resolvedHeroImage}
           videoUrl={videoUrl}
@@ -1287,10 +1285,10 @@ function renderSliderSection(section: any, currentLang: SupportedLocale, formatU
                 wrapperClass="relative aspect-video w-full overflow-hidden"
               />
               {captionText && (
-                <div className="p-3.5 flex items-center justify-between bg-black">
+                <div className="p-3.5 flex items-center justify-between bg-[#0f0b2e]">
                   <span className="font-bold text-white text-sm sm:text-[15px]">{captionText}</span>
                   {slideHref && (
-                    <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs sm:text-sm text-sky-400 hover:underline font-bold">
+                    <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs sm:text-sm text-sky-300 hover:underline font-bold">
                       View →
                     </Link>
                   )}
@@ -1350,7 +1348,7 @@ function renderGridCardsSection(
           return (
             <div
               key={cardKey}
-              className="min-w-[85%] md:min-w-0 snap-center bg-black border border-white/15 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 hover:-translate-y-1 transition-all duration-300"
+              className={`min-w-[85%] md:min-w-0 snap-center ${CARD_SURFACE_CLASS} p-4 flex flex-col justify-between text-start relative group hover:-translate-y-1 transition-all duration-300`}
             >
               <input type="checkbox" id={modalId} className="peer hidden" />
               <div>
@@ -1360,33 +1358,33 @@ function renderGridCardsSection(
                   title={resolvedTitle}
                   priority={cIdx === 0}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5 border border-white/10"
+                  wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5 border border-indigo-400/30"
                 />
 
                 <h3 className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</h3>
 
                 {displayPrice && (
-                  <div className="inline-flex items-baseline gap-1.5 mb-3 px-3 py-1 rounded-xl bg-sky-950/80 border border-sky-400/45 shadow-sm">
-                    <span className="text-2xl sm:text-3xl font-black text-sky-300">{displayPrice}</span>
-                    <span className="text-xs sm:text-sm text-sky-100 font-extrabold">/ person</span>
+                  <div className="inline-flex items-baseline gap-1.5 mb-3 px-3 py-1 rounded-xl bg-indigo-950/80 border border-indigo-400/45 shadow-sm">
+                    <span className="text-2xl sm:text-3xl font-black text-white">{displayPrice}</span>
+                    <span className="text-xs sm:text-sm text-white font-extrabold">/ person</span>
                   </div>
                 )}
 
                 {cardDescContent && (
-                  <div className="text-slate-300 text-sm mb-3 leading-relaxed line-clamp-3">
+                  <div className="text-slate-100 text-sm mb-3 leading-relaxed line-clamp-3">
                     <RichOrPlainText content={cardDescContent} />
                   </div>
                 )}
 
                 {displayFeatures.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mb-3 border-b border-white/10 pb-3">
+                  <div className="flex flex-wrap gap-1.5 mb-3 border-b border-indigo-400/25 pb-3">
                     {displayFeatures.map((feat: any, fIdx: number) =>
                       feat?.featureText ? (
                         <div
                           key={feat._key || `${cardKey}-feat-${fIdx}`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black border border-white/15 rounded-lg text-xs font-bold text-slate-200"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#16113a] border border-indigo-400/30 rounded-lg text-xs font-bold text-slate-100"
                         >
-                          {feat.emoji && <span className="text-sky-400 text-xs">{feat.emoji}</span>}
+                          {feat.emoji && <span className="text-sky-300 text-xs">{feat.emoji}</span>}
                           <span>{feat.featureText}</span>
                         </div>
                       ) : null
@@ -1401,9 +1399,9 @@ function renderGridCardsSection(
               {showWa && (
                 <div className="hidden peer-checked:flex fixed inset-0 z-[99999] items-center justify-center p-4">
                   <label htmlFor={modalId} className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
-                  <div className="relative z-10 bg-black border border-sky-500/35 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
-                    <h3 className="text-base font-extrabold text-slate-100 mb-2">Select an app to open</h3>
-                    <p className="text-xs text-slate-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
+                  <div className="relative z-10 bg-[#0f0b2e] border border-indigo-400/45 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
+                    <h3 className="text-base font-extrabold text-white mb-2">Select an app to open</h3>
+                    <p className="text-xs text-slate-200 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
                     <div className="flex items-center justify-center gap-8 mb-6 w-full">
                       {WA_LINES.map((item) => {
                         const msg = encodeURIComponent(`Hello, I would like to inquire about ${resolvedTitle}${displayPrice ? ` (${displayPrice})` : ''}`);
@@ -1416,15 +1414,15 @@ function renderGridCardsSection(
                             aria-label={`Chat with ${item.label}`}
                             className="flex flex-col items-center gap-2 group cursor-pointer"
                           >
-                            <div className="relative w-14 h-14 bg-black rounded-2xl flex items-center justify-center border border-white/15 group-hover:border-[#22c55e] shadow-md">
+                            <div className="relative w-14 h-14 bg-[#16113a] rounded-2xl flex items-center justify-center border border-indigo-400/35 group-hover:border-[#22c55e] shadow-md">
                               <WaIcon className="w-8 h-8 text-[#22c55e]" />
                             </div>
-                            <span className="text-xs font-bold text-slate-300">{item.label}</span>
+                            <span className="text-xs font-bold text-slate-100">{item.label}</span>
                           </a>
                         );
                       })}
                     </div>
-                    <label htmlFor={modalId} className="text-sky-400 hover:text-sky-300 text-sm font-extrabold cursor-pointer mt-2">
+                    <label htmlFor={modalId} className="text-sky-300 hover:underline text-sm font-extrabold cursor-pointer mt-2">
                       Cancel
                     </label>
                   </div>
@@ -1441,7 +1439,7 @@ function renderGridCardsSection(
 function renderInternalLinksSection(section: any, currentLang: SupportedLocale, key: string) {
   const internalTitle = resolveLocalizedText(section.sectionTitle, currentLang);
   return (
-    <div key={key} className="space-y-6 pt-10 border-t border-white/10 w-full">
+    <div key={key} className="space-y-6 pt-10 border-t border-indigo-400/25 w-full">
       {internalTitle && <h2 className={SECTION_TITLE_CLASS}>{internalTitle}</h2>}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {section.pages?.map((page: any) => {
@@ -1462,16 +1460,16 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
                   alt={`${pageTitle} - ${BRAND_NAME}`}
                   title={pageTitle}
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  wrapperClass="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/10"
+                  wrapperClass="relative aspect-video rounded-xl overflow-hidden mb-3 border border-indigo-400/30"
                 />
                 {!page.imageUrl && (
-                  <div className="w-full h-32 bg-black border border-white/10 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">
+                  <div className="w-full h-32 bg-[#16113a] border border-indigo-400/30 rounded-xl mb-3 flex items-center justify-center text-slate-300 text-xs">
                     No Image Available
                   </div>
                 )}
-                <h3 className="text-lg font-extrabold text-white mb-1 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
+                <h3 className="text-lg font-extrabold text-white mb-1 group-hover:text-sky-300 transition-colors">{pageTitle}</h3>
               </div>
-              <div className="mt-3 flex items-center gap-2 text-sky-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
+              <div className="mt-3 flex items-center gap-2 text-sky-300 font-bold text-sm group-hover:translate-x-1 transition-transform">
                 <span>Explore More →</span>
               </div>
             </Link>
