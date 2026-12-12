@@ -7,6 +7,23 @@ import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
+
+function toTitleCase(rawTitle: string): string {
+  const clean = String(rawTitle || '').trim();
+  if (!clean) return '';
+  return clean
+    .split(/\s+/)
+    .map((word, idx) => {
+      const lower = word.toLowerCase();
+      if (idx > 0 && MINOR_TITLE_WORDS.has(lower)) {
+        return lower;
+      }
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
 export default async function DivingCoursesSection() {
   const t = await getTranslations('Features');
   const locale = await getLocale();
@@ -55,15 +72,19 @@ export default async function DivingCoursesSection() {
     console.error('Error fetching courses from Sanity:', err);
   }
 
-  const courses = (pages || []).map((page) => ({
-    slug: page.slug,
-    img: page.img,
-    price: page.price,
-    title: page.title && typeof page.title === 'object'
+  const courses = (pages || []).map((page) => {
+    const rawTitle = page.title && typeof page.title === 'object'
       ? (page.title[currentLang] || page.title.en || 'Untitled')
-      : (page.title || 'Untitled'),
-    desc: page.desc || ''
-  }));
+      : (page.title || 'Untitled');
+
+    return {
+      slug: page.slug,
+      img: page.img,
+      price: page.price,
+      title: toTitleCase(rawTitle),
+      desc: page.desc || ''
+    };
+  });
 
   return (
     <section className="py-20 w-full overflow-hidden bg-black animate-fadeIn" dir={isRtl ? 'rtl' : 'ltr'}>
@@ -163,7 +184,7 @@ export default async function DivingCoursesSection() {
 
                     <div className="px-4 py-2 bg-[#081225] hover:bg-blue-600 text-white rounded-2xl border border-neutral-700/80 hover:border-blue-500 transition-all duration-300 flex items-center gap-2.5 shadow-md group/btn shrink-0">
                       <div className="flex flex-col text-left leading-tight">
-                        <span className="text-[11px] font-bold tracking-tight">Details &</span>
+                        <span className="text-[11px] font-bold tracking-tight">Details &amp;</span>
                         <span className="text-[11px] font-bold tracking-tight">Book</span>
                       </div>
                       <ArrowRight className="w-4 h-4 text-white group-hover/btn:translate-x-0.5 transition-transform" />
