@@ -32,6 +32,11 @@ interface SavedPlanPayload {
   g?: { n?: string; e?: string; p?: string; c?: string };
 }
 
+const SITE_URL = 'https://www.thelighthousee.com';
+const BRAND_NAME = 'The Light House';
+const PROVIDER_ID = `${SITE_URL}/#provider`;
+const MAPS_URL = 'https://maps.app.goo.gl/gzKJCPirGvcorPrT7';
+
 const COUNTRIES = [
   'Egypt', 'Germany', 'France', 'Poland', 'United Kingdom', 'United States',
   'Italy', 'Spain', 'Netherlands', 'Belgium', 'Switzerland', 'Austria',
@@ -160,18 +165,79 @@ const FIELD_STYLE = 'w-full bg-[#11182d] border border-zinc-700 rounded-xl px-3.
 function encodePlan(data: SavedPlanPayload): string {
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   let bin = '';
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  for (const b of bytes) {
+    bin += String.fromCharCode(b);
+  }
+  return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 }
 
 function decodePlan(encoded: string): SavedPlanPayload | null {
   try {
-    const bin = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const normalized = encoded.replaceAll('-', '+').replaceAll('_', '/');
+    const padLen = (4 - (normalized.length % 4)) % 4;
+    const bin = atob(normalized + '='.repeat(padLen));
+    const bytes = Uint8Array.from(bin, (c) => c.codePointAt(0) || 0);
     return JSON.parse(new TextDecoder().decode(bytes)) as SavedPlanPayload;
   } catch {
     return null;
   }
+}
+
+function buildPlanJsonLd(lang: Lang, trips: SanityTrip[], pageTitle: string, description: string) {
+  const pageUrl = `${SITE_URL}/${lang}/search`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SportsActivityLocation',
+        '@id': PROVIDER_ID,
+        name: BRAND_NAME,
+        url: `${SITE_URL}/${lang}`,
+        telephone: '+201036930803',
+        hasMap: MAPS_URL,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Long Beach Resort, Sahl Hasheesh Road',
+          addressLocality: 'Hurghada',
+          addressRegion: 'Red Sea Governorate',
+          postalCode: '84511',
+          addressCountry: 'EG',
+        },
+        geo: { '@type': 'GeoCoordinates', latitude: 27.0831464, longitude: 33.8600943 },
+      },
+      {
+        '@type': 'WebPage',
+        url: pageUrl,
+        name: `${pageTitle} | ${BRAND_NAME} Hurghada`,
+        description,
+        inLanguage: lang,
+        provider: { '@id': PROVIDER_ID },
+      },
+      {
+        '@type': 'ItemList',
+        name: `${BRAND_NAME} Hurghada Custom Packages & Trips`,
+        numberOfItems: trips.length,
+        itemListElement: trips.slice(0, 12).map((tr, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${SITE_URL}/${lang}/services/${tr.slug}`,
+          item: {
+            '@type': 'TouristTrip',
+            name: tr.title,
+            description: tr.desc || `${tr.title} with ${BRAND_NAME} in Hurghada, Red Sea.`,
+            url: `${SITE_URL}/${lang}/services/${tr.slug}`,
+            offers: {
+              '@type': 'Offer',
+              price: tr.price,
+              priceCurrency: 'EUR',
+              availability: 'https://schema.org/InStock',
+              seller: { '@id': PROVIDER_ID },
+            },
+          },
+        })),
+      },
+    ],
+  };
 }
 
 async function launchGateway(payload: Record<string, unknown>) {
@@ -515,8 +581,14 @@ export default function PlanAndPayClient({ trips, locale }: { trips: SanityTrip[
     { key: 'phone' as const, type: 'tel', pkgPh: t.phonePh, depLabel: t.guestPhone, depPh: '+20 100 000 0000' },
   ];
 
+  const fullTitle = `${t.titleStart} ${t.titleHighlight}`;
+
   return (
     <main className="relative w-full min-h-screen bg-[#040712] text-white pt-32 pb-28 px-4 sm:px-6 antialiased overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildPlanJsonLd(lang, trips, fullTitle, t.subtitle)) }}
+      />
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-cyan-500/10 blur-3xl" />
 
       <div className="relative max-w-7xl mx-auto space-y-16">
