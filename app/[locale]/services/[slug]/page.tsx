@@ -1073,6 +1073,7 @@ function renderCardActions(
     <label
       htmlFor={modalId}
       title={whatsappText}
+      aria-label={whatsappText}
       className={
         hasCta
           ? 'w-10 h-10 flex-shrink-0 bg-[#22c55e] hover:bg-[#16a34a] text-white rounded-xl transition-all flex items-center justify-center shadow cursor-pointer'
@@ -1341,7 +1342,7 @@ function renderGridCardsSection(
 
               {showWa && (
                 <div className="hidden peer-checked:flex fixed inset-0 z-[99999] items-center justify-center p-4">
-                  <label htmlFor={modalId} className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
+                  <label htmlFor={modalId} aria-label="Close WhatsApp modal" className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
                   <div className="relative z-10 bg-[#0b1322] border border-sky-500/25 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
                     <h3 className="text-base font-medium text-slate-100 mb-2">Select an app to open</h3>
                     <p className="text-[11px] text-slate-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
@@ -1365,7 +1366,7 @@ function renderGridCardsSection(
                         );
                       })}
                     </div>
-                    <label htmlFor={modalId} className="text-sky-400 hover:text-sky-300 text-sm font-semibold cursor-pointer mt-2">
+                    <label htmlFor={modalId} aria-label="Cancel" className="text-sky-400 hover:text-sky-300 text-sm font-semibold cursor-pointer mt-2">
                       Cancel
                     </label>
                   </div>
