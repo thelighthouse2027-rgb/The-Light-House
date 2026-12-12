@@ -23,7 +23,7 @@ const SECONDARY_WHATSAPP = '201036930803';
 const DARK_CARD_CLASS =
   'bg-black border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/50';
 const LIGHT_CARD_CLASS =
-  'bg-white border border-slate-200 rounded-2xl shadow-sm transition-all duration-500 hover:border-[#0284C7]/50';
+  'bg-white border border-slate-200 rounded-2xl shadow-sm transition-all duration-500 hover:border-[#0369A1]/60';
 const BTN_PRIMARY_CLASS =
   'px-5 py-2.5 bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold rounded-xl transition-all duration-300 shadow-sm text-sm cursor-pointer hover:scale-[1.02]';
 const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
@@ -37,6 +37,9 @@ interface PageTheme {
   bodyTextClass: string;
   mutedTextClass: string;
   accentTextClass: string;
+  linkAccentClass: string;
+  priceTextClass: string;
+  badgePillClass: string;
   backLinkClass: string;
   imageFrameClass: string;
   dividerClass: string;
@@ -45,6 +48,7 @@ interface PageTheme {
   aiBtnClass: string;
   modalBoxClass: string;
   quickFactBoxClass: string;
+  quickFactIconClass: string;
 }
 
 type UrlFormatter = (rawUrl: string | undefined, defaultSlug: string) => string;
@@ -69,17 +73,21 @@ function getPageTheme(isDailyDive: boolean): PageTheme {
       cardClass: LIGHT_CARD_CLASS,
       subtleCardClass: LIGHT_CARD_CLASS,
       headingClass: 'text-[#0F172A]',
-      bodyTextClass: 'text-[#475569]',
-      mutedTextClass: 'text-slate-500',
-      accentTextClass: 'text-[#0284C7]',
-      backLinkClass: 'text-[#475569] hover:text-[#0F172A]',
-      imageFrameClass: 'bg-white border border-slate-200 shadow-sm hover:border-[#0284C7]/50',
+      bodyTextClass: 'text-[#334155]',
+      mutedTextClass: 'text-[#475569]',
+      accentTextClass: 'text-[#0369A1]',
+      linkAccentClass: 'text-[#075985]',
+      priceTextClass: 'text-[#075985]',
+      badgePillClass: 'bg-[#075985]/10 text-[#075985] border border-[#075985]/25',
+      backLinkClass: 'text-[#334155] hover:text-[#0F172A]',
+      imageFrameClass: 'bg-white border border-slate-200 shadow-sm hover:border-[#0369A1]/60',
       dividerClass: 'border-slate-200',
-      includedBadgeClass: 'bg-[#10B981]/15 border border-[#10B981]/35 text-[#10B981]',
-      excludedBadgeClass: 'bg-slate-100 border border-slate-300 text-[#475569]',
-      aiBtnClass: 'bg-slate-50 hover:bg-slate-100 text-[#0F172A] border border-slate-200',
+      includedBadgeClass: 'bg-[#10B981]/15 border border-[#10B981]/40 text-[#047857]',
+      excludedBadgeClass: 'bg-slate-100 border border-slate-300 text-[#334155]',
+      aiBtnClass: 'bg-slate-50 hover:bg-slate-100 text-[#0F172A] border border-slate-300',
       modalBoxClass: 'bg-white border border-slate-200 text-[#0F172A]',
-      quickFactBoxClass: 'bg-white border border-slate-200 hover:border-[#0284C7]/45',
+      quickFactBoxClass: 'bg-white border border-slate-200 hover:border-[#0369A1]/50',
+      quickFactIconClass: 'bg-[#10B981]/15 border border-[#10B981]/40 text-[#047857]',
     };
   }
 
@@ -92,6 +100,9 @@ function getPageTheme(isDailyDive: boolean): PageTheme {
     bodyTextClass: 'text-slate-200',
     mutedTextClass: 'text-slate-400',
     accentTextClass: 'text-sky-300',
+    linkAccentClass: 'text-sky-400',
+    priceTextClass: 'text-sky-300',
+    badgePillClass: 'bg-sky-500/15 text-sky-300 border border-sky-500/30',
     backLinkClass: 'text-slate-400 hover:text-white',
     imageFrameClass: 'bg-black border border-white/15 shadow-2xl hover:border-sky-400/50',
     dividerClass: 'border-white/10',
@@ -100,6 +111,7 @@ function getPageTheme(isDailyDive: boolean): PageTheme {
     aiBtnClass: 'bg-black hover:bg-zinc-900 text-sky-200 border border-sky-500/25',
     modalBoxClass: 'bg-black border border-sky-500/35 text-white',
     quickFactBoxClass: 'bg-black border border-white/15 hover:border-sky-400/45',
+    quickFactIconClass: 'bg-sky-500/15 border border-sky-400/35 text-sky-400',
   };
 }
 
@@ -537,7 +549,9 @@ function createPortableTextComponents(theme: PageTheme) {
     listItem: {
       bullet: ({ children }: any) => (
         <li className={`flex items-start gap-2.5 ${theme.bodyTextClass} leading-relaxed`}>
-          <span className={`${theme.isDailyDive ? 'text-[#10B981]' : 'text-sky-400'} font-bold mt-1 shrink-0`}>●</span>
+          <span className={`${theme.isDailyDive ? 'text-[#047857]' : 'text-sky-400'} font-bold mt-1 shrink-0`}>
+            {theme.isDailyDive ? '✓' : '●'}
+          </span>
           <span className="flex-1">{children}</span>
         </li>
       ),
@@ -565,7 +579,7 @@ function createPortableTextComponents(theme: PageTheme) {
             href={href}
             title={linkTitle}
             aria-label={linkTitle}
-            className={`${theme.accentTextClass} hover:underline`}
+            className={`${theme.linkAccentClass} underline font-medium`}
           >
             {children}
           </Link>
@@ -932,7 +946,7 @@ export default async function ServiceDetailPage({
           href={`/${currentLang}`}
           title={backText}
           aria-label={backText}
-          className={`inline-flex items-center gap-2 ${theme.backLinkClass} transition-colors text-xs sm:text-sm`}
+          className={`inline-flex items-center gap-2 ${theme.backLinkClass} transition-colors text-xs sm:text-sm font-medium`}
         >
           <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
@@ -952,7 +966,7 @@ export default async function ServiceDetailPage({
             <span className={theme.mutedTextClass}>(182)</span>
           </span>
           <span className={theme.mutedTextClass}>•</span>
-          <span className={`${theme.accentTextClass} font-semibold`}>PADI #7181</span>
+          <span className={`${theme.accentTextClass} font-bold`}>PADI #7181</span>
           <span className={theme.mutedTextClass}>•</span>
           <span>Long Beach, Hurghada</span>
         </div>
@@ -1042,12 +1056,12 @@ export default async function ServiceDetailPage({
               {basePriceEur && (
                 <div className={`flex items-baseline justify-between border-b ${theme.dividerClass} pb-2.5`}>
                   <div className="flex items-baseline gap-1.5">
-                    <span className={`text-2xl font-black ${theme.isDailyDive ? 'text-[#0284C7]' : theme.headingClass}`}>
+                    <span className={`text-2xl font-black ${theme.priceTextClass}`}>
                       €{basePriceEur}
                     </span>
                     <span className={`text-xs ${theme.bodyTextClass}`}>per person</span>
                   </div>
-                  <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${theme.isDailyDive ? 'bg-[#0284C7]/10 text-[#0284C7] border border-[#0284C7]/25' : 'bg-sky-500/15 text-sky-300 border border-sky-500/30'}`}>
+                  <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${theme.badgePillClass}`}>
                     Direct Rate
                   </span>
                 </div>
@@ -1102,8 +1116,8 @@ export default async function ServiceDetailPage({
 function QuickFactItem({ title, value, theme }: { title: string; value: string; theme: PageTheme }) {
   return (
     <div className={`flex items-start gap-3.5 p-3.5 rounded-xl transition-colors ${theme.quickFactBoxClass}`}>
-      <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${theme.isDailyDive ? 'bg-[#10B981]/15 border border-[#10B981]/35 text-[#10B981]' : 'bg-sky-500/15 border border-sky-400/35 text-sky-400'}`}>
-        ●
+      <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${theme.quickFactIconClass}`}>
+        {theme.isDailyDive ? '✓' : '●'}
       </div>
       <div>
         <div className={`font-semibold ${theme.headingClass} text-sm sm:text-[15px]`}>{title}</div>
@@ -1171,7 +1185,7 @@ function renderPricingBreakdown(
     <div className={`space-y-6 border-t ${theme.dividerClass} pt-6`}>
       {includedItems.length > 0 && (
         <div className={`${theme.cardClass} p-5 sm:p-6 space-y-3`}>
-          <h3 className={`text-base sm:text-lg font-bold ${theme.isDailyDive ? 'text-[#0F172A]' : theme.accentTextClass}`}>
+          <h3 className={`text-base sm:text-lg font-bold ${theme.isDailyDive ? 'text-[#047857]' : theme.accentTextClass}`}>
             {incTitle}
           </h3>
           <div className="space-y-2.5">
@@ -1261,8 +1275,8 @@ function renderCardActions(
       title={whatsappText}
       className={
         hasCta
-          ? 'w-10 h-10 flex-shrink-0 bg-[#22c55e] hover:bg-[#16a34a] text-white rounded-xl transition-all flex items-center justify-center shadow-sm cursor-pointer'
-          : 'w-full py-2.5 px-3 bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-bold rounded-xl transition-all text-center shadow-sm text-sm flex items-center justify-center gap-1.5 cursor-pointer'
+          ? 'w-10 h-10 flex-shrink-0 bg-[#15803d] hover:bg-[#166534] text-white rounded-xl transition-all flex items-center justify-center shadow-sm cursor-pointer'
+          : 'w-full py-2.5 px-3 bg-[#15803d] hover:bg-[#166534] text-white font-bold rounded-xl transition-all text-center shadow-sm text-sm flex items-center justify-center gap-1.5 cursor-pointer'
       }
     >
       <WaIcon className={hasCta ? 'w-5 h-5' : 'w-4 h-4'} />
@@ -1382,7 +1396,7 @@ function renderHeroSection(
   return (
     <section key={key} className={`${theme.cardClass} p-5 sm:p-6 text-start space-y-4`}>
       {heroBadge && (
-        <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${theme.isDailyDive ? 'bg-[#0284C7]/10 text-[#0284C7] border border-[#0284C7]/25' : 'bg-black text-sky-300 border border-sky-400/35'}`}>
+        <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${theme.badgePillClass}`}>
           {heroBadge}
         </span>
       )}
@@ -1445,7 +1459,7 @@ function renderSliderSection(
                       href={formatUrl(slideHref, '#')}
                       title={captionText}
                       aria-label={captionText}
-                      className={`text-xs sm:text-sm ${theme.accentTextClass} hover:underline`}
+                      className={`text-xs sm:text-sm ${theme.linkAccentClass} underline font-medium`}
                     >
                       View →
                     </Link>
@@ -1524,7 +1538,7 @@ function renderGridCardsSection(
 
                 {displayPrice && (
                   <div className="flex items-baseline gap-1.5 mb-2">
-                    <span className={`text-xl sm:text-2xl font-black ${theme.isDailyDive ? 'text-[#0284C7]' : theme.accentTextClass}`}>
+                    <span className={`text-xl sm:text-2xl font-black ${theme.priceTextClass}`}>
                       {displayPrice}
                     </span>
                     <span className={`text-xs sm:text-sm ${theme.mutedTextClass} font-medium`}>/ person</span>
@@ -1575,15 +1589,15 @@ function renderGridCardsSection(
                             aria-label={`Chat with ${item.label}`}
                             className="flex flex-col items-center gap-2 group cursor-pointer"
                           >
-                            <div className={`relative w-14 h-14 rounded-2xl flex items-center justify-center ${theme.quickFactBoxClass} group-hover:border-[#22c55e] shadow-sm`}>
-                              <WaIcon className="w-8 h-8 text-[#22c55e]" />
+                            <div className={`relative w-14 h-14 rounded-2xl flex items-center justify-center ${theme.quickFactBoxClass} group-hover:border-[#15803d] shadow-sm`}>
+                              <WaIcon className="w-8 h-8 text-[#15803d]" />
                             </div>
                             <span className={`text-xs font-medium ${theme.bodyTextClass}`}>{item.label}</span>
                           </a>
                         );
                       })}
                     </div>
-                    <label htmlFor={modalId} className={`${theme.accentTextClass} hover:underline text-sm font-semibold cursor-pointer mt-2`}>
+                    <label htmlFor={modalId} className={`${theme.linkAccentClass} hover:underline text-sm font-semibold cursor-pointer mt-2`}>
                       Cancel
                     </label>
                   </div>
@@ -1628,11 +1642,11 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
                     No Image Available
                   </div>
                 )}
-                <h3 className={`text-lg font-bold ${theme.headingClass} mb-1 group-hover:text-[#0284C7] transition-colors`}>
+                <h3 className={`text-lg font-bold ${theme.headingClass} mb-1 group-hover:text-[#0369A1] transition-colors`}>
                   {pageTitle}
                 </h3>
               </div>
-              <div className={`mt-3 flex items-center gap-2 ${theme.accentTextClass} font-semibold text-sm group-hover:translate-x-1 transition-transform`}>
+              <div className={`mt-3 flex items-center gap-2 ${theme.linkAccentClass} font-semibold text-sm group-hover:translate-x-1 transition-transform`}>
                 <span>Explore More →</span>
               </div>
             </Link>
