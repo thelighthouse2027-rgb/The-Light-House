@@ -13,6 +13,7 @@ import { client } from '@/sanity/lib/client';
 import type { Metadata } from 'next';
 
 const SITE_URL = 'https://www.thelighthousee.com';
+const DEFAULT_SERVICE_IMAGE = `${SITE_URL}/diving.webp`;
 const BRAND_NAME = 'The Light House';
 const PROVIDER_ID = `${SITE_URL}/#provider`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -32,7 +33,6 @@ const PROFILES = [
 ];
 
 const KW = [
-  // Core brand & Lighthouse variations
   'lighthouse', 'the lighthouse', 'the light house', 'lighthouse Hurghada', 'Hurghada lighthouse',
   'the lighthouse Hurghada', 'the light house Hurghada', 'light Hurghada', 'light diver Hurghada',
   'lighthouse diving', 'diving lighthouse', 'lighthouse diving Hurghada', 'the lighthouse diving',
@@ -44,31 +44,23 @@ const KW = [
   'dive center lighthouse', 'diving center lighthouse', 'diving center Hurghada lighthouse',
   'Hurghada diving center lighthouse', 'lighthouse dive center Hurghada',
   'lighthouse scuba diving Hurghada', 'Dahab lighthouse center',
-
-  // Core Hurghada diving & center queries
   'diving in Hurghada', 'diving Hurghada', 'scuba diving Hurghada', 'scuba diving in Hurghada',
   'diving center', 'diving centre', 'diving center Hurghada', 'diving centre Hurghada',
   'dive center Hurghada', 'dive centre Hurghada', 'best diving center in Hurghada',
   'best dive center Hurghada', 'top diving center Hurghada', 'certified diving center Hurghada',
   'PADI diving center Hurghada', 'PADI dive center Hurghada', 'CDWS diving center Hurghada',
   'Red Sea diving Hurghada', 'Red Sea scuba diving Hurghada', 'Egypt Red Sea diving Hurghada',
-
-  // Location-specific (Long Beach Resort, Sahl Hasheesh, Makadi Bay)
   'Long Beach Resort Hurghada diving', 'Long Beach Resort diving center',
   'diving at Long Beach Resort Hurghada', 'Long Beach Resort house reef diving',
   'Sahl Hasheesh diving', 'diving in Sahl Hasheesh', 'Sahl Hasheesh diving center',
   'Sahl Hasheesh scuba diving', 'Sahl Hasheesh snorkeling trips',
   'Makadi Bay diving', 'diving near Makadi Bay Hurghada', 'Hurghada beachfront diving center',
-
-  // Courses & certifications
   'PADI courses Hurghada', 'scuba diving courses Hurghada', 'learn to dive Hurghada',
   'PADI Open Water Diver Hurghada', 'PADI Open Water course Hurghada',
   'PADI Advanced Open Water Hurghada', 'PADI Rescue Diver Hurghada',
   'PADI Divemaster Hurghada', 'PADI Discover Scuba Diving Hurghada',
   'introductory dive Hurghada', 'try dive Hurghada', 'beginner scuba diving Hurghada',
   'refresh dive Hurghada', 'night dive Hurghada', 'deep dive specialty Hurghada',
-
-  // Trips, snorkeling, safaris & wrecks
   'daily boat diving Hurghada', 'daily diving packages Hurghada', '2 dives boat trip Hurghada',
   'house reef shore diving Hurghada', 'private diving boat Hurghada',
   'Dolphin House Hurghada', 'Dolphin House snorkeling Hurghada', 'swim with dolphins Hurghada',
@@ -78,8 +70,6 @@ const KW = [
   'wreck diving Hurghada', 'Red Sea wreck diving', 'SS Thistlegorm wreck diving Hurghada',
   'Salem Express wreck dive', 'Abu Nuhas wreck diving', 'Giannis D wreck dive',
   'Carnatic wreck dive', 'Abu Ramada diving Hurghada', 'Small Giftun diving', 'Umm Gamar diving',
-
-  // German (DE)
   'Tauchen in Hurghada', 'Tauchen Hurghada', 'Tauchbasis Hurghada', 'Tauchcenter Hurghada',
   'Tauchschule Hurghada', 'Beste Tauchbasis Hurghada', 'PADI Tauchbasis Hurghada',
   'PADI Tauchkurse Hurghada', 'PADI Open Water Hurghada', 'Tauchpaket Hurghada',
@@ -90,8 +80,6 @@ const KW = [
   'Sahl Hasheesh Tauchen', 'Sahl Hasheesh Tauchbasis', 'Rotes Meer Tauchen Hurghada',
   'Dolphin House Hurghada Schnorcheln', 'Schnorchelausflug Hurghada',
   'Wracktauchen Hurghada', 'SS Thistlegorm Wracktauchen', 'Abu Nuhas Wracktauchen',
-
-  // French (FR)
   'plongée à Hurghada', 'plongée Hurghada', 'plongée sous-marine Hurghada',
   'centre de plongée Hurghada', 'club de plongée Hurghada', 'école de plongée Hurghada',
   'meilleur centre de plongée Hurghada', 'centre PADI Hurghada', 'cours PADI Hurghada',
@@ -103,8 +91,6 @@ const KW = [
   'Sahl Hasheesh Plongée', 'plongée mer Rouge Hurghada',
   'Dolphin House Hurghada Snorkeling', 'excursion snorkeling Hurghada',
   'plongée épaves Mer Rouge', 'plongée épave Thistlegorm Hurghada',
-
-  // Polish (PL)
   'nurkowanie w Hurghadzie', 'nurkowanie Hurghada', 'centrum nurkowe Hurghada',
   'baza nurkowa Hurghada', 'szkoła nurkowania Hurghada', 'najlepsze centrum nurkowe Hurghada',
   'centrum nurkowe PADI Hurghada', 'kursy PADI Hurghada', 'kurs nurkowania Hurghada',
@@ -311,8 +297,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     keywords,
     robots: { index: true, follow: true, nocache: false, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     alternates: { canonical: url, languages: { 'x-default': `${SITE_URL}/en`, en: `${SITE_URL}/en`, de: `${SITE_URL}/de`, fr: `${SITE_URL}/fr`, pl: `${SITE_URL}/pl` } },
-    openGraph: { title, description, url, siteName: 'The Light House Diving Center Hurghada', images: [{ url: `${SITE_URL}/diving.webp`, width: 1200, height: 630, alt: 'The Light House Diving Center Hurghada - Long Beach Resort' }], locale: lang, type: 'website' },
-    twitter: { card: 'summary_large_image', title, description, images: [`${SITE_URL}/diving.webp`] },
+    openGraph: { title, description, url, siteName: 'The Light House Diving Center Hurghada', images: [{ url: DEFAULT_SERVICE_IMAGE, width: 1200, height: 630, alt: 'The Light House Diving Center Hurghada - Long Beach Resort' }], locale: lang, type: 'website' },
+    twitter: { card: 'summary_large_image', title, description, images: [DEFAULT_SERVICE_IMAGE] },
   };
 }
 
