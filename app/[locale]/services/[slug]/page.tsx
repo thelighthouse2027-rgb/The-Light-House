@@ -120,6 +120,22 @@ function resolveMultiLangValue(field: any, currentLang: SupportedLocale): any {
   return field[currentLang] || field.en || null;
 }
 
+function formatBoatSchedule(rawDuration: any): string {
+  const text = String(rawDuration || '').trim();
+  if (!text) return '';
+  return text.replace(/08:30\s*[–-]\s*3:00\b/gi, '08:30 – 15:00');
+}
+
+function formatSkillLevelLabel(rawLevel: any): string {
+  const val = String(rawLevel || '').trim().toLowerCase();
+  if (!val) return '';
+  if (val === 'certified') return 'Certified Divers Only';
+  if (val === 'all-levels') return 'All Levels / Beginners Welcome';
+  if (val === 'beginner') return 'Beginners (No License Needed)';
+  if (val === 'snorkelers') return 'Snorkelers & Non-Divers';
+  return String(rawLevel);
+}
+
 function normalizeKeywords(rawKeywords: any, currentLang: SupportedLocale): string[] {
   const resolved = resolveMultiLangValue(rawKeywords, currentLang);
   if (Array.isArray(resolved)) {
@@ -368,27 +384,30 @@ export async function generateMetadata({
 
 const portableTextComponents = {
   list: {
-    bullet: ({ children }: any) => <ul className="space-y-2 my-3 text-slate-200">{children}</ul>,
+    bullet: ({ children }: any) => <ul className="space-y-2.5 my-3 text-slate-200">{children}</ul>,
     number: ({ children }: any) => <ol className="list-decimal pl-5 space-y-2 my-3 text-slate-200">{children}</ol>,
   },
   listItem: {
     bullet: ({ children }: any) => (
-      <li className="flex items-start gap-2.5 text-slate-100 leading-relaxed bg-slate-900/75 border border-sky-500/15 rounded-xl px-3.5 py-2.5">
-        <span className="text-sky-400 font-bold mt-0.5 shrink-0">•</span>
+      <li className="flex items-start gap-3 text-slate-100 leading-relaxed">
+        <span className="text-sky-400 font-bold mt-0.5 shrink-0">✓</span>
         <span className="flex-1">{children}</span>
       </li>
     ),
     number: ({ children }: any) => <li className="leading-relaxed">{children}</li>,
   },
   block: {
-    h2: ({ children }: any) => <h2 className="text-xl md:text-2xl font-bold text-white mt-5 mb-2">{children}</h2>,
+    h2: ({ children }: any) => (
+      <h2 className="text-lg md:text-xl font-bold text-white mt-5 mb-2">
+        {children}
+      </h2>
+    ),
     h3: ({ children }: any) => (
-      <h3 className="text-base md:text-lg font-bold text-sky-300 mt-4 mb-2 flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-sky-400 inline-block"></span>
-        <span>{children}</span>
+      <h3 className="text-sm uppercase tracking-wider font-bold text-sky-300 mt-5 mb-2.5">
+        {children}
       </h3>
     ),
-    normal: ({ children }: any) => <p className="mb-2.5 leading-relaxed text-slate-200">{children}</p>,
+    normal: ({ children }: any) => <p className="mb-3 leading-relaxed text-slate-200">{children}</p>,
   },
   marks: {
     link: ({ value, children }: any) => {
@@ -492,14 +511,14 @@ export default async function ServiceDetailPage({
   const notIncludedContent = pageData.notIncludedInPrice?.[currentLang] || pageData.notIncludedInPrice?.en;
   const pricingDetailsContent = pageData.pricingDetails?.[currentLang] || pageData.pricingDetails?.en;
 
-  const durationFact = resolveMultiLangValue(pageData.geoFacts?.duration, currentLang);
+  const rawDurationFact = resolveMultiLangValue(pageData.geoFacts?.duration, currentLang);
+  const durationFact = rawDurationFact ? formatBoatSchedule(rawDurationFact) : null;
   const divesCountFact = resolveMultiLangValue(pageData.geoFacts?.divesCount, currentLang);
   const departureFact = resolveMultiLangValue(pageData.geoFacts?.departurePoint, currentLang);
-  const skillLevelFact = pageData.geoFacts?.skillLevel;
+  const skillLevelFact = formatSkillLevelLabel(pageData.geoFacts?.skillLevel);
   const pageKeywords = normalizeKeywords(pageData?.targetKeywords, currentLang);
 
-  const hasQuickFacts = Boolean(durationFact || divesCountFact || departureFact || skillLevelFact);
-  const hasTripDashboardBar = Boolean(basePriceEur || vessel || typeof maxCap === 'number' || hasQuickFacts);
+  const hasQuickFacts = Boolean(durationFact || divesCountFact || departureFact || skillLevelFact || vessel || remainingSeats !== null);
   const hasPricingBreakdown = Boolean(includedContent || notIncludedContent || pricingDetailsContent);
 
   const validFaqs = Array.isArray(pageData.faqs)
@@ -631,151 +650,48 @@ export default async function ServiceDetailPage({
   }
 
   return (
-    <main className="min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
+    <main className="min-h-screen pt-28 pb-24 px-4 sm:px-6 max-w-7xl mx-auto text-white relative">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graphItems }) }}
       />
 
-      <Link
-        href={`/${currentLang}`}
-        title={backText}
-        aria-label={backText}
-        className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-6 transition-colors text-sm"
-      >
-        <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-        </svg>
-        <span>{backText}</span>
-      </Link>
+      {/* Top Breadcrumb / Back */}
+      <div className="mb-4">
+        <Link
+          href={`/${currentLang}`}
+          title={backText}
+          aria-label={backText}
+          className="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm"
+        >
+          <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>{backText}</span>
+        </Link>
+      </div>
 
-      {/* 1. العنوان الرئيسي */}
-      <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-6 text-center text-white leading-tight">
-        {pageName}
-      </h1>
+      {/* 1. Title & Trust Header (GetYourGuide Style) */}
+      <header className="mb-6 text-start space-y-3">
+        <h1 className="text-2xl sm:text-4xl md:text-[42px] font-extrabold text-white leading-tight tracking-tight">
+          {pageName}
+        </h1>
 
-      {/* 2. بار السعر والواتساب + الصورة الرئيسية تحته */}
-      {hasTripDashboardBar && (
-        <div className="max-w-6xl mx-auto mb-8 bg-[#0b1322] border border-sky-500/20 rounded-[24px] p-5 sm:p-6 md:p-8 shadow-xl space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-            <div className="flex flex-col gap-1 border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 md:pr-6">
-              <span className="text-xs uppercase tracking-wider text-slate-400 font-bold">
-                {locale === 'de' ? 'Preis pro Person' : locale === 'fr' ? 'Prix par personne' : locale === 'pl' ? 'Cena za osobę' : 'Package Price'}
-              </span>
-              {basePriceEur ? (
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-3xl md:text-4xl font-black text-sky-300">€{basePriceEur}</span>
-                </div>
-              ) : (
-                <span className="text-lg font-bold text-white mt-1">Contact for Custom Quote</span>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-2.5 border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 md:pr-6">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                {vessel && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-sky-950/80 text-sky-200 px-3 py-1 rounded-full border border-sky-500/25">
-                    <span>🛥️</span>
-                    <span>{vessel}</span>
-                  </span>
-                )}
-
-                {remainingSeats !== null && (
-                  remainingSeats <= 0 ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-950 text-amber-300 border border-amber-700 px-3 py-1 rounded-full">
-                      <span className="w-2 h-2 rounded-full bg-amber-400"></span>
-                      <span>Fully Booked</span>
-                    </span>
-                  ) : remainingSeats <= 4 ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-amber-950 text-amber-300 border border-amber-700 px-3 py-1 rounded-full">
-                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                      <span>Limited Seats ({remainingSeats} Left!)</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-1 rounded-full">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      <span>Available ({remainingSeats} Seats Open)</span>
-                    </span>
-                  )
-                )}
-              </div>
-
-              {typeof maxCap === 'number' && maxCap > 0 && utilizationPct !== null && (
-                <div className="w-full space-y-1.5 mt-1">
-                  <div className="flex justify-between text-xs text-slate-400">
-                    <span>Boat Capacity Utilization</span>
-                    <span className="font-mono text-white font-semibold">
-                      {bookedCap} / {maxCap} Booked ({utilizationPct}%)
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-white/10">
-                    <div
-                      className={`h-full transition-all duration-500 ${remainingSeats !== null && remainingSeats <= 4 ? 'bg-amber-500' : 'bg-sky-400'}`}
-                      style={{ width: `${utilizationPct}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <a
-                href={directWaLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={whatsappText}
-                className="w-full py-3.5 px-5 bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm cursor-pointer"
-              >
-                <WaIcon className="w-5 h-5" />
-                <span>{whatsappText}</span>
-              </a>
-
-              <button
-                type="button"
-                data-ai-trigger="true"
-                aria-label={aiGuideText}
-                className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-sky-200 font-semibold rounded-xl transition-all text-xs flex items-center justify-center gap-1.5 border border-sky-500/20 cursor-pointer"
-              >
-                <span>✨</span>
-                <span>{aiGuideText}</span>
-              </button>
-            </div>
-          </div>
-
-          {hasQuickFacts && (
-            <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-              {durationFact && (
-                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3">
-                  <div className="text-sky-400 font-semibold mb-0.5">Duration & Schedule</div>
-                  <div className="text-slate-100">{String(durationFact)}</div>
-                </div>
-              )}
-              {divesCountFact && (
-                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3">
-                  <div className="text-sky-400 font-semibold mb-0.5">Dives Count</div>
-                  <div className="text-slate-100">{String(divesCountFact)}</div>
-                </div>
-              )}
-              {skillLevelFact && (
-                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3">
-                  <div className="text-sky-400 font-semibold mb-0.5">Skill Level</div>
-                  <div className="text-slate-100">{String(skillLevelFact)}</div>
-                </div>
-              )}
-              {departureFact && (
-                <div className="bg-slate-950/70 border border-white/10 rounded-2xl p-3">
-                  <div className="text-sky-400 font-semibold mb-0.5">Departure Point</div>
-                  <div className="text-slate-100">{String(departureFact)}</div>
-                </div>
-              )}
-            </div>
-          )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-300">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+            <span className="text-sky-400">★ 4.9</span>
+            <span className="text-slate-400">(182 verified reviews)</span>
+          </span>
+          <span className="text-slate-600">•</span>
+          <span className="text-sky-300 font-semibold">PADI #7181 &amp; CDWS #101289</span>
+          <span className="text-slate-600">•</span>
+          <span>Long Beach Resort, Hurghada</span>
         </div>
-      )}
+      </header>
 
-      {/* الصورة الرئيسية تحت السعر والواتساب */}
+      {/* 2. Main Cover Image Directly Under Title */}
       {pageData.mainCoverImageUrl && (
-        <div className="relative w-full h-[260px] sm:h-[360px] md:h-[460px] rounded-[24px] overflow-hidden mb-10 border border-sky-500/20 shadow-2xl">
+        <div className="relative w-full h-[260px] sm:h-[380px] md:h-[470px] rounded-2xl overflow-hidden mb-10 border border-white/10 shadow-2xl">
           <Image
             src={pageData.mainCoverImageUrl}
             alt={`${pageName} - ${BRAND_NAME} Hurghada`}
@@ -788,38 +704,148 @@ export default async function ServiceDetailPage({
         </div>
       )}
 
-      {/* 3. الوصف والهايلايت في مربع/مستطيل مستقل لوحده تحت */}
-      {shortDescContent && (
-        <section className="max-w-4xl mx-auto mb-12 bg-[#0b1526] border border-sky-400/25 rounded-3xl p-6 sm:p-8 shadow-xl">
-          <div className="flex items-center justify-between flex-wrap gap-2 mb-4 pb-3 border-b border-white/10">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
-              Package Overview & Highlights
-            </span>
-            <span className="text-xs text-slate-300">
-              {BRAND_NAME} • PADI #7181 • CDWS #101289
-            </span>
-          </div>
-          <div className="text-slate-200 text-sm sm:text-base leading-relaxed">
-            {Array.isArray(shortDescContent) ? (
-              <PortableText value={shortDescContent} components={portableTextComponents} />
-            ) : (
-              <p>{shortDescContent}</p>
-            )}
-          </div>
-        </section>
-      )}
+      {/* 3. Two-Column Layout: Clean Structured Details Left + Sticky Booking Sidebar Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Left Column: About This Activity, Highlights, Description, Includes, FAQs */}
+        <div className="lg:col-span-8 space-y-10">
+          {/* About this activity (Clean Key Facts Grid like GetYourGuide) */}
+          {hasQuickFacts && (
+            <section className="border-b border-white/10 pb-8 space-y-5">
+              <h2 className="text-xl sm:text-2xl font-bold text-white">About this activity</h2>
 
-      {bookingSection ? (
-        <div className="space-y-14">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start relative">
-            <div className="lg:col-span-2 space-y-12">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {durationFact && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
+                      🕒
+                    </div>
+                    <div>
+                      <div className="font-semibold text-white text-sm">Duration &amp; Boat Schedule</div>
+                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{String(durationFact)}</div>
+                    </div>
+                  </div>
+                )}
+
+                {divesCountFact && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
+                      🤿
+                    </div>
+                    <div>
+                      <div className="font-semibold text-white text-sm">Guided Dives</div>
+                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{String(divesCountFact)}</div>
+                    </div>
+                  </div>
+                )}
+
+                {skillLevelFact && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
+                      🪪
+                    </div>
+                    <div>
+                      <div className="font-semibold text-white text-sm">Certification Level</div>
+                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{skillLevelFact}</div>
+                    </div>
+                  </div>
+                )}
+
+                {departureFact && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
+                      🚐
+                    </div>
+                    <div>
+                      <div className="font-semibold text-white text-sm">Pickup &amp; Departure</div>
+                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{String(departureFact)}</div>
+                    </div>
+                  </div>
+                )}
+
+                {vessel && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400 shrink-0 text-base">
+                      🛥️
+                    </div>
+                    <div>
+                      <div className="font-semibold text-white text-sm">Dive Boat</div>
+                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">{vessel}</div>
+                    </div>
+                  </div>
+                )}
+
+                {remainingSeats !== null && (
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center text-emerald-400 shrink-0 text-base">
+                      ✓
+                    </div>
+                    <div>
+                      <div className="font-semibold text-white text-sm">Live Availability</div>
+                      <div className="text-slate-300 text-xs sm:text-sm mt-0.5">
+                        {remainingSeats <= 0
+                          ? 'Fully Booked'
+                          : `${remainingSeats} seats open${typeof maxCap === 'number' && utilizationPct !== null ? ` (${bookedCap}/${maxCap} booked)` : ''}`}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* Highlights & Full Description (Clean Row Layout like GetYourGuide) */}
+          {shortDescContent && (
+            <section className="border-b border-white/10 pb-8">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start">
+                <div className="md:col-span-3">
+                  <h2 className="text-base sm:text-lg font-bold text-white">Highlights &amp; Overview</h2>
+                  <p className="text-xs text-slate-400 mt-1">{BRAND_NAME} Diving Center</p>
+                </div>
+                <div className="md:col-span-9 bg-[#0b1322] border border-white/10 rounded-2xl p-5 sm:p-6 text-slate-200 text-sm sm:text-base leading-relaxed">
+                  {Array.isArray(shortDescContent) ? (
+                    <PortableText value={shortDescContent} components={portableTextComponents} />
+                  ) : (
+                    <p>{shortDescContent}</p>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Page Builder Sections (Excluding Booking & Internal Links) */}
+          {mainSections.length > 0 && (
+            <div className="space-y-10">
               {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
-              {hasPricingBreakdown &&
-                renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
-              {renderFaqSection(validFaqs)}
             </div>
+          )}
 
-            <div id="booking" className="lg:col-span-1 lg:sticky lg:top-28 scroll-mt-28">
+          {/* Includes / Not Included (Clean Structured Rows like GetYourGuide) */}
+          {hasPricingBreakdown &&
+            renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
+
+          {/* FAQs */}
+          {renderFaqSection(validFaqs)}
+        </div>
+
+        {/* Right Column: Sticky Price + BookingForm + WhatsApp Card */}
+        <aside id="booking" className="lg:col-span-4 lg:sticky lg:top-28 scroll-mt-28 space-y-4">
+          <div className="bg-[#0b1322] border border-sky-500/25 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+            {basePriceEur && (
+              <div className="flex items-baseline justify-between border-b border-white/10 pb-4">
+                <div>
+                  <span className="text-xs text-slate-400 block">From</span>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-3xl font-black text-white">€{basePriceEur}</span>
+                    <span className="text-xs text-slate-300">per person</span>
+                  </div>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  Best Price Direct
+                </span>
+              </div>
+            )}
+
+            {bookingSection && (
               <BookingForm
                 adultPrice={bookingSection.defaultAdultPrice ?? basePriceEur ?? 0}
                 childPrice={bookingSection.defaultChildPrice ?? basePriceEur ?? 0}
@@ -827,20 +853,37 @@ export default async function ServiceDetailPage({
                 serviceName={pageName}
                 formTitle={formTitleText}
               />
+            )}
+
+            <a
+              href={directWaLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={whatsappText}
+              className="w-full py-3.5 px-5 bg-[#22c55e] hover:bg-[#16a34a] text-slate-950 font-bold rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 text-sm cursor-pointer"
+            >
+              <WaIcon className="w-5 h-5" />
+              <span>{whatsappText}</span>
+            </a>
+
+            <div className="pt-2 space-y-2 text-xs text-slate-300 border-t border-white/10">
+              <div className="flex items-center gap-2">
+                <span className="text-emerald-400 font-bold">✓</span>
+                <span>Free hotel pickup in Hurghada &amp; Sahl Hasheesh</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-emerald-400 font-bold">✓</span>
+                <span>Flexible diving days during your stay</span>
+              </div>
             </div>
           </div>
+        </aside>
+      </div>
 
-          {internalLinksSection &&
-            renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
-        </div>
-      ) : (
-        <div className="max-w-6xl mx-auto space-y-12">
-          {renderSections(mainSections, currentLang, safeSlug, formatUrl, pageName, aiGuideText, whatsappText, basePriceEur)}
-          {hasPricingBreakdown &&
-            renderPricingBreakdown(includedContent, notIncludedContent, pricingDetailsContent, currentLang)}
-          {renderFaqSection(validFaqs)}
-          {internalLinksSection &&
-            renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
+      {/* Related Packages / Internal Links */}
+      {internalLinksSection && (
+        <div className="mt-16">
+          {renderSingleSection(internalLinksSection, currentLang, formatUrl, safeSlug, 0, pageName, aiGuideText, whatsappText, basePriceEur)}
         </div>
       )}
 
@@ -865,13 +908,13 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
   if (!faqs || faqs.length === 0) return null;
 
   return (
-    <section className="bg-[#0b1322] border border-sky-500/20 rounded-3xl p-6 md:p-8 shadow-xl space-y-4">
+    <section className="pt-2 space-y-4">
       <h2 className="text-xl md:text-2xl font-bold text-white">Frequently Asked Questions</h2>
       <div className="space-y-3">
         {faqs.map((item, idx) => (
           <details
             key={idx}
-            className="group bg-[#08101e] border border-white/10 rounded-2xl p-4"
+            className="group bg-[#0b1322] border border-white/10 rounded-2xl p-4"
           >
             <summary className="font-semibold text-white cursor-pointer list-none flex items-center justify-between gap-3">
               <span>{item.question}</span>
@@ -886,9 +929,9 @@ function renderFaqSection(faqs: { question: string; answer: string }[]) {
 }
 
 function renderPricingBreakdown(includedContent: any, notIncludedContent: any, pricingDetailsContent: any, locale: string) {
-  const incTitle = locale === 'de' ? 'Im Preis inbegriffen' : locale === 'fr' ? 'Inclus dans le prix' : locale === 'pl' ? 'W cenie' : 'What is Included';
-  const notIncTitle = locale === 'de' ? 'Nicht inbegriffen' : locale === 'fr' ? 'Non inclus' : locale === 'pl' ? 'Opcjonalnie / Płatne' : 'Not Included / Extras';
-  const detailsTitle = locale === 'de' ? 'Wichtige Details' : locale === 'fr' ? 'Détails importants' : locale === 'pl' ? 'Ważne informacje' : 'Important Details';
+  const incTitle = locale === 'de' ? 'Inbegriffen' : locale === 'fr' ? 'Inclus' : locale === 'pl' ? 'W cenie' : 'Includes';
+  const notIncTitle = locale === 'de' ? 'Nicht inbegriffen' : locale === 'fr' ? 'Non inclus' : locale === 'pl' ? 'Nie zawarte' : 'Not suitable / Extras';
+  const detailsTitle = locale === 'de' ? 'Wichtige Informationen' : locale === 'fr' ? 'Informations importantes' : locale === 'pl' ? 'Ważne informacje' : 'Important information';
 
   const extractItems = (content: any): string[] => {
     if (!content) return [];
@@ -907,58 +950,45 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
   const notIncludedItems = extractItems(notIncludedContent);
 
   return (
-    <div className="space-y-8 my-6">
-      {(includedItems.length > 0 || notIncludedItems.length > 0) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {includedItems.length > 0 && (
-            <div className="bg-[#0b1322] border border-sky-500/30 rounded-3xl p-6 md:p-7 shadow-xl">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 font-bold">✓</div>
-                <div>
-                  <h3 className="text-lg md:text-xl font-bold text-white">{incTitle}</h3>
-                  <span className="text-xs text-sky-300/80 font-medium">Included in this package</span>
-                </div>
+    <div className="space-y-8 border-t border-white/10 pt-8">
+      {includedItems.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start border-b border-white/10 pb-8">
+          <div className="md:col-span-3">
+            <h3 className="text-base sm:text-lg font-bold text-white">{incTitle}</h3>
+          </div>
+          <div className="md:col-span-9 space-y-2.5">
+            {includedItems.map((item, idx) => (
+              <div key={idx} className="flex items-start gap-3 text-slate-200 text-sm leading-relaxed">
+                <span className="text-emerald-400 font-bold mt-0.5 shrink-0">✓</span>
+                <span>{item}</span>
               </div>
-              <div className="space-y-2.5">
-                {includedItems.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 p-3 rounded-2xl bg-[#08101e] border border-white/10">
-                    <span className="text-sky-400 mt-0.5 text-sm shrink-0">●</span>
-                    <span className="text-slate-100 text-sm leading-snug">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            ))}
+          </div>
+        </div>
+      )}
 
-          {notIncludedItems.length > 0 && (
-            <div className="bg-[#0b1120] border border-white/10 rounded-3xl p-6 md:p-7 shadow-xl">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-2xl bg-slate-800 border border-white/10 flex items-center justify-center text-slate-300 font-bold">+</div>
-                <div>
-                  <h3 className="text-lg md:text-xl font-bold text-white">{notIncTitle}</h3>
-                  <span className="text-xs text-slate-400 font-medium">Extra fees or optional</span>
-                </div>
+      {notIncludedItems.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start border-b border-white/10 pb-8">
+          <div className="md:col-span-3">
+            <h3 className="text-base sm:text-lg font-bold text-white">{notIncTitle}</h3>
+          </div>
+          <div className="md:col-span-9 space-y-2.5">
+            {notIncludedItems.map((item, idx) => (
+              <div key={idx} className="flex items-start gap-3 text-slate-300 text-sm leading-relaxed">
+                <span className="text-rose-400 font-bold mt-0.5 shrink-0">✕</span>
+                <span>{item}</span>
               </div>
-              <div className="space-y-2.5">
-                {notIncludedItems.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 p-3 rounded-2xl bg-[#070c18] border border-white/10">
-                    <span className="text-slate-400 mt-0.5 text-sm shrink-0">○</span>
-                    <span className="text-slate-200 text-sm leading-snug">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       )}
 
       {pricingDetailsContent && (
-        <div className="bg-[#0b1322] border border-sky-500/20 rounded-3xl p-6 md:p-7 shadow-xl">
-          <h3 className="text-lg font-bold text-sky-300 mb-3 flex items-center gap-2">
-            <span>ℹ️</span>
-            <span>{detailsTitle}</span>
-          </h3>
-          <div className="text-slate-200 text-sm leading-relaxed">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 items-start border-b border-white/10 pb-8">
+          <div className="md:col-span-3">
+            <h3 className="text-base sm:text-lg font-bold text-white">{detailsTitle}</h3>
+          </div>
+          <div className="md:col-span-9 text-slate-200 text-sm leading-relaxed">
             {Array.isArray(pricingDetailsContent) ? (
               <PortableText value={pricingDetailsContent} components={portableTextComponents} />
             ) : (
@@ -1062,7 +1092,7 @@ function renderSingleSection(
   if (section._type === 'splitSection') {
     const isImageLeft = section.layoutDirection === 'imageLeft';
     const buttonText = section.ctaText?.[currentLang] || section.ctaText?.en || 'Book Now';
-    const buttonUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, `/contact?service=${slug}`);
+    const buttonUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, '#booking');
     const resolvedImage = section.imageUrl || section.bgImageUrl;
     const videoUrl = section.bgVideoUrl || section.videoUrl;
     const imageAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
@@ -1071,10 +1101,10 @@ function renderSingleSection(
     return (
       <section
         key={index}
-        className="bg-[#0b1322] border border-sky-500/20 rounded-[24px] overflow-hidden p-6 sm:p-8 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center shadow-xl"
+        className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-lg"
       >
         <div
-          className={`md:col-span-6 relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-sky-400/15 shadow-lg bg-slate-950 ${
+          className={`md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950 ${
             isImageLeft ? 'md:order-1' : 'md:order-2'
           }`}
         >
@@ -1086,7 +1116,7 @@ function renderSingleSection(
               alt={`${imageAltTitle} - ${BRAND_NAME}`}
               title={imageAltTitle}
               fill
-              sizes="(max-width: 768px) 100vw, 50vw"
+              sizes="(max-width: 768px) 100vw, 45vw"
               className="object-cover"
             />
           ) : (
@@ -1097,24 +1127,21 @@ function renderSingleSection(
         </div>
 
         <div
-          className={`md:col-span-6 flex flex-col items-start text-start space-y-4 ${
+          className={`md:col-span-7 flex flex-col items-start text-start space-y-3 ${
             isImageLeft ? 'md:order-2' : 'md:order-1'
           }`}
         >
-          <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-950/90 text-sky-300 border border-sky-400/25">
-            {BRAND_NAME} • Red Sea
-          </span>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-snug">
+          <h2 className="text-xl md:text-2xl font-bold text-white leading-snug">
             {section.title?.[currentLang] || section.title?.en}
           </h2>
-          <div className="max-w-none text-slate-200 text-sm sm:text-base leading-relaxed text-start w-full">
+          <div className="max-w-none text-slate-200 text-sm leading-relaxed text-start w-full">
             {descContent && <PortableText value={descContent} components={portableTextComponents} />}
           </div>
           <Link
             href={buttonUrl}
             title={buttonText}
             aria-label={buttonText}
-            className="mt-2 px-6 py-3 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-2 text-sm cursor-pointer w-max"
+            className="mt-2 px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow flex items-center gap-2 text-sm cursor-pointer w-max"
           >
             <span>{buttonText}</span>
           </Link>
@@ -1127,63 +1154,67 @@ function renderSingleSection(
     const resolvedHeroImage = section.imageUrl || section.bgImageUrl;
     const videoUrl = section.bgVideoUrl;
     const heroBtnText = section.ctaText?.[currentLang] || section.ctaText?.en;
-    const heroBtnUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, slug ? `/contact?service=${slug}` : '#');
+    const heroBtnUrl = formatUrl(section.ctaUrl?.[currentLang] || section.ctaUrl?.en, '#booking');
     const heroAltTitle = section.title?.[currentLang] || section.title?.en || pageName;
     const heroBadge = section.badge?.[currentLang] || section.badge?.en;
     const subtitleContent = section.subtitle?.[currentLang] || section.subtitle?.en;
 
     return (
-      <div key={index} className="bg-[#0b1322] border border-sky-500/20 rounded-[24px] p-6 sm:p-8 md:p-10 text-start shadow-xl flex flex-col items-start">
+      <section key={index} className="bg-[#0b1322] border border-white/10 rounded-2xl p-6 sm:p-8 text-start shadow-lg space-y-4">
         {heroBadge && (
-          <span className="mb-3 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-400/30">
+          <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-300 border border-sky-400/30">
             {heroBadge}
           </span>
         )}
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 text-white">{section.title?.[currentLang] || section.title?.en}</h2>
-        <div className="text-slate-200 max-w-none mb-6 text-start text-sm sm:text-base leading-relaxed w-full">
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
+          {section.title?.[currentLang] || section.title?.en}
+        </h2>
+        <div className="text-slate-200 max-w-none text-start text-sm sm:text-base leading-relaxed w-full">
           {subtitleContent && <PortableText value={subtitleContent} components={portableTextComponents} />}
         </div>
         {heroBtnText && (
-          <Link
-            href={heroBtnUrl}
-            title={heroBtnText}
-            aria-label={heroBtnText}
-            className="mb-6 px-6 py-3.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-3 cursor-pointer text-sm sm:text-base"
-          >
-            <span>{heroBtnText}</span>
-          </Link>
+          <div className="pt-1">
+            <Link
+              href={heroBtnUrl}
+              title={heroBtnText}
+              aria-label={heroBtnText}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-bold rounded-xl transition-all shadow cursor-pointer text-sm"
+            >
+              <span>{heroBtnText}</span>
+            </Link>
+          </div>
         )}
         {videoUrl ? (
-          <div className="relative w-full h-[260px] sm:h-[350px] md:h-[430px] rounded-2xl overflow-hidden mt-1 shadow-2xl bg-black">
+          <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3 bg-black">
             <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
           </div>
         ) : resolvedHeroImage ? (
-          <div className="relative w-full h-[260px] sm:h-[350px] md:h-[430px] rounded-2xl overflow-hidden mt-1 shadow-2xl">
-            <Image src={resolvedHeroImage} alt={`${heroAltTitle} - ${BRAND_NAME} Hurghada`} title={heroAltTitle} fill sizes="100vw" className="object-cover" />
+          <div className="relative w-full h-[240px] sm:h-[340px] rounded-xl overflow-hidden mt-3">
+            <Image src={resolvedHeroImage} alt={`${heroAltTitle} - ${BRAND_NAME} Hurghada`} title={heroAltTitle} fill sizes="(max-width: 1024px) 100vw, 65vw" className="object-cover" />
           </div>
         ) : null}
-      </div>
+      </section>
     );
   }
 
   if (section._type === 'sliderSection') {
     const sliderTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
     return (
-      <div key={index} className="space-y-6">
-        {sliderTitle && <h2 className="text-2xl sm:text-3xl font-bold text-start text-white">{sliderTitle}</h2>}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      <div key={index} className="space-y-4">
+        {sliderTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{sliderTitle}</h2>}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {section.slides?.map((slide: any, sIdx: number) => {
             const captionText = slide.caption?.[currentLang] || slide.caption?.en || pageName;
             const slideHref = slide.slideUrl?.[currentLang] || slide.slideUrl?.en;
             return (
-              <div key={sIdx} className="bg-[#0b1322] border border-sky-500/20 rounded-2xl overflow-hidden shadow-lg group">
+              <div key={sIdx} className="bg-[#0b1322] border border-white/10 rounded-2xl overflow-hidden shadow group">
                 {slide.imageUrl && (
                   <div className="relative aspect-video w-full overflow-hidden">
                     <Image src={slide.imageUrl} alt={`${captionText} - ${BRAND_NAME}`} title={captionText} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
                   </div>
                 )}
                 {captionText && (
-                  <div className="p-4 flex items-center justify-between">
+                  <div className="p-3.5 flex items-center justify-between">
                     <span className="font-semibold text-white text-sm">{captionText}</span>
                     {slideHref && (
                       <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs text-sky-400 hover:underline">
@@ -1202,11 +1233,11 @@ function renderSingleSection(
 
   if (section._type === 'gridCardsSection') {
     return (
-      <div key={index} className="space-y-6">
+      <div key={index} className="space-y-5">
         {(section.sectionTitle?.[currentLang] || section.sectionTitle?.en) && (
-          <h2 className="text-2xl sm:text-3xl font-bold text-start mb-6 text-white">{section.sectionTitle?.[currentLang] || section.sectionTitle?.en}</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{section.sectionTitle?.[currentLang] || section.sectionTitle?.en}</h2>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {section.cards?.map((card: any, cIdx: number) => {
             const resolvedTitle =
               card.linkedTitle?.[currentLang] ||
@@ -1234,19 +1265,19 @@ function renderSingleSection(
             return (
               <div
                 key={cIdx}
-                className="bg-[#0b1120] border border-sky-500/20 rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 transition-all duration-300"
+                className="bg-[#0b1120] border border-white/10 rounded-2xl p-4 flex flex-col justify-between shadow-lg text-start relative group hover:border-sky-400/50 transition-all duration-300"
               >
                 <input type="checkbox" id={modalId} className="peer hidden" />
                 <div>
                   {card.cardImageUrl && (
-                    <div className="relative aspect-[16/10] rounded-xl sm:rounded-2xl overflow-hidden mb-3.5">
+                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5">
                       <Image
                         src={card.cardImageUrl}
                         alt={`${resolvedTitle} - ${BRAND_NAME} Hurghada`}
                         title={resolvedTitle}
                         fill
                         priority={cIdx === 0}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        sizes="(max-width: 768px) 100vw, 50vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       {card.badgeText && (
@@ -1264,8 +1295,8 @@ function renderSingleSection(
                     </div>
                   )}
 
-                  <h2 className="text-lg sm:text-xl font-bold text-white mb-1.5 leading-snug">{resolvedTitle}</h2>
-                  <div className="flex items-center gap-1.5 text-sky-400 text-xs font-medium mb-2.5 w-max">
+                  <h2 className="text-lg font-bold text-white mb-1 leading-snug">{resolvedTitle}</h2>
+                  <div className="flex items-center gap-1.5 text-sky-400 text-xs font-medium mb-2 w-max">
                     <span>{BRAND_NAME}</span>
                   </div>
 
@@ -1280,7 +1311,7 @@ function renderSingleSection(
                   )}
 
                   {displayFeatures.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mb-4 border-b border-white/10 pb-3.5">
+                    <div className="flex flex-wrap gap-1.5 mb-3 border-b border-white/10 pb-3">
                       {displayFeatures.map((feat: any, fIdx: number) =>
                         feat?.featureText ? (
                           <div key={fIdx} className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-900 border border-white/10 rounded-lg text-[11px] font-medium text-slate-200">
@@ -1339,8 +1370,8 @@ function renderSingleSection(
   if (section._type === 'customHtmlSection') {
     const customTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
     return (
-      <div key={index} className="space-y-8 w-full pt-8">
-        {customTitle && <h2 className="text-2xl sm:text-3xl font-bold text-start mb-6 text-white">{customTitle}</h2>}
+      <div key={index} className="space-y-6 w-full pt-4">
+        {customTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{customTitle}</h2>}
         {section.htmlCode && <div className="w-full custom-html-wrapper" dangerouslySetInnerHTML={{ __html: section.htmlCode }} />}
       </div>
     );
@@ -1349,8 +1380,8 @@ function renderSingleSection(
   if (section._type === 'internalLinksSection') {
     const internalTitle = section.sectionTitle?.[currentLang] || section.sectionTitle?.en;
     return (
-      <div key={index} className="space-y-8 pt-12 border-t border-white/10 w-full">
-        {internalTitle && <h2 className="text-2xl sm:text-3xl font-bold text-start text-white">{internalTitle}</h2>}
+      <div key={index} className="space-y-6 pt-10 border-t border-white/10 w-full">
+        {internalTitle && <h2 className="text-xl sm:text-2xl font-bold text-start text-white">{internalTitle}</h2>}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {section.pages?.map((page: any, pIdx: number) => {
             if (!page?.slug) return null;
@@ -1362,20 +1393,20 @@ function renderSingleSection(
                 href={pageUrl}
                 title={pageTitle}
                 aria-label={pageTitle}
-                className="group bg-[#0b1322] border border-sky-500/20 hover:border-sky-400 rounded-2xl overflow-hidden p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg cursor-pointer"
+                className="group bg-[#0b1322] border border-white/10 hover:border-sky-400 rounded-2xl overflow-hidden p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 shadow-lg cursor-pointer"
               >
                 <div>
                   {page.imageUrl ? (
-                    <div className="relative aspect-video rounded-xl overflow-hidden mb-4 border border-white/5">
+                    <div className="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/5">
                       <Image src={page.imageUrl} alt={`${pageTitle} - ${BRAND_NAME}`} title={pageTitle} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     </div>
                   ) : (
-                    <div className="w-full h-32 bg-slate-800 rounded-xl mb-4 flex items-center justify-center text-slate-400 text-xs">No Image Available</div>
+                    <div className="w-full h-32 bg-slate-800 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">No Image Available</div>
                   )}
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
+                  <h3 className="text-lg font-bold text-white mb-1 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
                 </div>
-                <div className="mt-4 flex items-center gap-2 text-sky-400 font-semibold text-sm group-hover:translate-x-1 transition-transform">
-                  <span>Explore More</span>
+                <div className="mt-3 flex items-center gap-2 text-sky-400 font-semibold text-sm group-hover:translate-x-1 transition-transform">
+                  <span>Explore More →</span>
                 </div>
               </Link>
             );
