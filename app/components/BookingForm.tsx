@@ -2,25 +2,33 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function BookingForm({ adultPrice = 150, childPrice = 150, locale, serviceName, formTitle }: any) {
+export default function BookingForm({ adultPrice = 150, childPrice, locale, serviceName, formTitle }: any) {
   const router = useRouter();
   const [date, setDate] = useState('');
-  
+
   const [adults, setAdults] = useState<number | string>('');
   const [children, setChildren] = useState<number | string>('');
-  
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
   const [notes, setNotes] = useState('');
-  
+
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  const totalCost = ((Number(adults) || 0) * Number(adultPrice)) + ((Number(children) || 0) * Number(childPrice));
+  const numericAdultPrice = Number(adultPrice) || 0;
+  const effectiveChildPrice =
+    typeof childPrice === 'number' && childPrice > 0 && childPrice !== numericAdultPrice
+      ? childPrice
+      : numericAdultPrice / 2;
+
+  const totalCost =
+    ((Number(adults) || 0) * numericAdultPrice) +
+    ((Number(children) || 0) * effectiveChildPrice);
 
   const displayTitle = formTitle || (serviceName ? `Book: ${serviceName}` : 'Send an Inquiry');
 
@@ -47,19 +55,18 @@ export default function BookingForm({ adultPrice = 150, childPrice = 150, locale
       <h3 className="text-2xl font-extrabold mb-6 text-white">
         {isMounted ? displayTitle : 'Send an Inquiry'}
       </h3>
-      
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <div className="flex justify-between text-xs text-amber-400 mb-1 font-semibold">
             <span>Date</span>
-            <span>1 day</span>
           </div>
-          <input 
-            type="date" 
-            required 
+          <input
+            type="date"
+            required
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none" 
+            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none"
           />
         </div>
 
@@ -67,85 +74,85 @@ export default function BookingForm({ adultPrice = 150, childPrice = 150, locale
           <div>
             <div className="flex justify-between text-xs text-amber-400 mb-1 font-semibold">
               <span>Adults</span>
-              <span>€ {adultPrice}</span>
+              <span>€ {numericAdultPrice}</span>
             </div>
-            <input 
-              type="number" 
-              min="1" 
+            <input
+              type="number"
+              min="1"
               placeholder="0"
               required
               value={adults}
-              onChange={(e) => setAdults(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-              className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none font-bold" 
+              onChange={(e) => setAdults(e.target.value === '' ? '' : Number.parseInt(e.target.value, 10))}
+              className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none font-bold"
             />
           </div>
           <div>
             <div className="flex justify-between text-xs text-amber-400 mb-1 font-semibold">
               <span>Children</span>
-              <span>€ {childPrice}</span>
+              <span>€ {effectiveChildPrice}</span>
             </div>
-            <input 
-              type="number" 
-              min="0" 
+            <input
+              type="number"
+              min="0"
               placeholder="0"
               value={children}
-              onChange={(e) => setChildren(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
-              className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none font-bold" 
+              onChange={(e) => setChildren(e.target.value === '' ? '' : Number.parseInt(e.target.value, 10))}
+              className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none font-bold"
             />
           </div>
         </div>
 
         <div>
-          <input 
-            type="text" 
-            placeholder="Full Name" 
+          <input
+            type="text"
+            placeholder="Full Name"
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500" 
+            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500"
           />
         </div>
 
         <div>
-          <input 
-            type="email" 
-            placeholder="Email" 
+          <input
+            type="email"
+            placeholder="Email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500" 
+            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500"
           />
         </div>
 
         <div>
-          <input 
-            type="tel" 
-            placeholder="Phone" 
+          <input
+            type="tel"
+            placeholder="Phone"
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500" 
+            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500"
           />
         </div>
 
         <div>
-          <input 
-            type="text" 
-            placeholder="Country (e.g. United Kingdom, Italy...)" 
+          <input
+            type="text"
+            placeholder="Country (e.g. United Kingdom, Italy...)"
             required
             value={country}
             onChange={(e) => setCountry(e.target.value)}
-            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500" 
+            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500"
           />
         </div>
 
         <div>
-          <textarea 
-            placeholder="Notes" 
-            rows={3} 
+          <textarea
+            placeholder="Notes"
+            rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500 resize-none" 
+            className="w-full bg-white text-zinc-900 rounded-xl px-4 py-3 text-sm focus:outline-none placeholder:text-zinc-500 resize-none"
           />
         </div>
 
@@ -154,7 +161,7 @@ export default function BookingForm({ adultPrice = 150, childPrice = 150, locale
           <span className="text-2xl font-extrabold text-amber-400">€ {totalCost}</span>
         </div>
 
-        <button 
+        <button
           type="submit"
           title="Book Now"
           aria-label="Book Now"
