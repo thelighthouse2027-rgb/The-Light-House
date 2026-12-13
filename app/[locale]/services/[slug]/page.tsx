@@ -23,7 +23,7 @@ const SECONDARY_WHATSAPP = '201036930803';
 const CARD_SURFACE_CLASS =
   'bg-[#090e1a] border border-white/15 rounded-[28px] shadow-lg transition-all duration-500 hover:border-sky-400/50';
 const LONG_DESC_BOX_CLASS =
-  'bg-indigo-950/20 border border-indigo-400/25 rounded-[28px] shadow-lg transition-all duration-500 hover:border-indigo-400/40';
+  'bg-[#090e1a] border border-indigo-400/25 rounded-[28px] shadow-lg transition-all duration-500 hover:border-indigo-400/40';
 const BTN_PRIMARY_CLASS =
   'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-extrabold rounded-xl transition-all duration-300 shadow text-sm cursor-pointer hover:scale-[1.02]';
 const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-extrabold text-start text-white';
@@ -561,8 +561,10 @@ function MediaFrame({
     if (blendMode === 'tripBlend') {
       return (
         <>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090e1a]/85 via-transparent to-[#090e1a]/20" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#090e1a]/35 via-transparent to-[#090e1a]/35" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-[#090e1a]/35 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#090e1a]/50 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#090e1a]/50 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/75 to-transparent" />
         </>
       );
     }
@@ -1340,9 +1342,25 @@ function renderHeroSection(
   const heroTitle = resolveSectionHeading(section.title, currentLang, pageName, 'Trip & Dive Details');
   const heroBadge = resolveLocalizedText(section.badge, currentLang);
   const subtitleContent = resolveMultiLangValue(section.subtitle, currentLang);
+  const hasMedia = Boolean(resolvedHeroImage || videoUrl);
 
   return (
-    <section key={key} className={`${LONG_DESC_BOX_CLASS} p-5 sm:p-6 text-start space-y-4`}>
+    <section key={key} className={`${LONG_DESC_BOX_CLASS} overflow-hidden p-5 sm:p-6 text-start space-y-4`}>
+      {hasMedia && (
+        <div className="group -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 mb-2 bg-[#090e1a]">
+          <MediaFrame
+            imageUrl={resolvedHeroImage}
+            videoUrl={videoUrl}
+            alt={`${heroTitle} - ${BRAND_NAME} Hurghada`}
+            title={heroTitle}
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 60vw, 760px"
+            priority={isPrimaryHero}
+            blendMode="tripBlend"
+            wrapperClass="relative w-full h-[240px] sm:h-[340px] overflow-hidden"
+          />
+        </div>
+      )}
+
       {heroBadge && (
         <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-black text-sky-300 border border-sky-400/35">
           {heroBadge}
@@ -1357,18 +1375,6 @@ function renderHeroSection(
           <PrimaryCtaLink href={heroBtnUrl} label={heroBtnText} className="inline-flex items-center gap-2 px-6 py-3" />
         </div>
       )}
-      <div className="group rounded-2xl overflow-hidden mt-3 bg-[#090e1a]">
-        <MediaFrame
-          imageUrl={resolvedHeroImage}
-          videoUrl={videoUrl}
-          alt={`${heroTitle} - ${BRAND_NAME} Hurghada`}
-          title={heroTitle}
-          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 60vw, 760px"
-          priority={isPrimaryHero}
-          blendMode="tripBlend"
-          wrapperClass="relative w-full h-[240px] sm:h-[340px] overflow-hidden"
-        />
-      </div>
     </section>
   );
 }
