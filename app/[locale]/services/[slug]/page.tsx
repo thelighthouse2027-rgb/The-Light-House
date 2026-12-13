@@ -21,7 +21,7 @@ const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
 const CARD_SURFACE_CLASS =
-  'bg-black border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/50';
+  'bg-[#090e1a] border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/50';
 const LONG_DESC_BOX_CLASS =
   'bg-indigo-950/20 border border-indigo-400/25 rounded-2xl shadow-lg transition-all duration-500 hover:border-indigo-400/40';
 const BTN_PRIMARY_CLASS =
@@ -30,7 +30,7 @@ const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-extrabold text-start text-
 const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
 
 const SIDEBAR_FORM_CLASS =
-  'bg-black border border-white/15 rounded-2xl p-3.5 shadow-xl space-y-2 text-sm text-white [&_form]:space-y-1.5 [&_label]:mb-0.5 [&_label]:text-xs [&_label]:font-bold [&_label]:text-slate-200 [&_span]:text-white [&_span]:font-bold [&_strong]:text-white [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-3 [&_input]:text-sm [&_select]:py-1.5 [&_select]:px-3 [&_select]:text-sm [&_textarea]:py-1 [&_textarea]:px-3 [&_textarea]:text-sm [&_textarea]:min-h-[46px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-sm [&_button[type="submit"]]:font-extrabold';
+  'bg-[#090e1a] border border-white/15 rounded-2xl p-3.5 shadow-xl space-y-2 text-sm text-white [&_form]:space-y-1.5 [&_label]:mb-0.5 [&_label]:text-xs [&_label]:font-bold [&_label]:text-slate-200 [&_span]:text-white [&_span]:font-bold [&_strong]:text-white [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-3 [&_input]:text-sm [&_select]:py-1.5 [&_select]:px-3 [&_select]:text-sm [&_textarea]:py-1 [&_textarea]:px-3 [&_textarea]:text-sm [&_textarea]:min-h-[46px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-sm [&_button[type="submit"]]:font-extrabold';
 
 type UrlFormatter = (rawUrl: string | undefined, defaultSlug: string) => string;
 type PriceResolver = (card: any) => number | null;
@@ -552,7 +552,10 @@ function MediaFrame({
       <div className={`${wrapperClass} shadow-[0_4px_12px_rgba(0,0,0,0.35)]`}>
         <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
         {fadeBottom && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/50 to-transparent" />
+          <>
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#090e1a]/25 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/65 to-transparent" />
+          </>
         )}
       </div>
     );
@@ -572,7 +575,10 @@ function MediaFrame({
           className="object-cover brightness-105 contrast-105 group-hover:scale-105 transition-transform duration-700 ease-out"
         />
         {fadeBottom && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/50 to-transparent" />
+          <>
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#090e1a]/25 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/65 to-transparent" />
+          </>
         )}
       </div>
     );
@@ -916,7 +922,7 @@ export default async function ServiceDetailPage({
         </div>
       </header>
 
-      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/15 bg-black shadow-[0_6px_18px_rgba(0,0,0,0.4)] transition-all duration-500 hover:border-sky-400/50">
+      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/15 bg-[#090e1a] shadow-[0_6px_18px_rgba(0,0,0,0.4)] transition-all duration-500 hover:border-sky-400/50">
         <MediaFrame
           imageUrl={pageData.mainCoverImageUrl}
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
@@ -1125,7 +1131,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
     <div className="space-y-6 border-t border-white/10 pt-6">
       {includedItems.length > 0 && (
         <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-3`}>
-          <h3 className="text-base sm:text-lg font-extrabold text-sky-300">{incTitle}</h3>
+          <h2 className="text-base sm:text-lg font-extrabold text-sky-300">{incTitle}</h2>
           <div className="space-y-2.5">
             {includedItems.map((item) => (
               <div key={item} className="flex items-start gap-3 text-slate-100 text-[15px] sm:text-base leading-relaxed">
@@ -1140,8 +1146,8 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className="bg-black border border-red-500/25 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-red-400/45">
-          <h3 className="text-base sm:text-lg font-extrabold text-red-400">{excludedTitle}</h3>
+        <div className="bg-[#090e1a] border border-red-500/25 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-red-400/45">
+          <h2 className="text-base sm:text-lg font-extrabold text-red-400">{excludedTitle}</h2>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
               <div key={item} className="flex items-start gap-3 text-slate-300 text-[15px] sm:text-base leading-relaxed">
@@ -1157,7 +1163,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
 
       {pricingDetailsContent && (
         <div className={`${CARD_SURFACE_CLASS} border-sky-500/25 p-5 sm:p-6 space-y-2`}>
-          <h3 className="text-base sm:text-lg font-extrabold text-sky-300">{detailsTitle}</h3>
+          <h2 className="text-base sm:text-lg font-extrabold text-sky-300">{detailsTitle}</h2>
           <div className="text-slate-200 text-[15px] sm:text-base leading-relaxed">
             <RichOrPlainText content={pricingDetailsContent} />
           </div>
@@ -1271,7 +1277,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
       className={`${LONG_DESC_BOX_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
     >
       <div
-        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/15 bg-black ${
+        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/15 bg-[#090e1a] ${
           isImageLeft ? 'md:order-1' : 'md:order-2'
         }`}
       >
@@ -1284,7 +1290,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
           wrapperClass="relative w-full h-full"
         />
         {!videoUrl && !resolvedImage && (
-          <div className="w-full h-full bg-black flex items-center justify-center text-slate-400 text-sm">
+          <div className="w-full h-full bg-[#090e1a] flex items-center justify-center text-slate-400 text-sm">
             No Media Available
           </div>
         )}
@@ -1337,7 +1343,7 @@ function renderHeroSection(
           <PrimaryCtaLink href={heroBtnUrl} label={heroBtnText} className="inline-flex items-center gap-2 px-6 py-3" />
         </div>
       )}
-      <div className="group rounded-xl overflow-hidden mt-3 bg-black border border-white/15">
+      <div className="group rounded-xl overflow-hidden mt-3 bg-[#090e1a] border border-white/15">
         <MediaFrame
           imageUrl={resolvedHeroImage}
           videoUrl={videoUrl}
@@ -1357,14 +1363,14 @@ function renderSliderSection(section: any, currentLang: SupportedLocale, formatU
   return (
     <div key={key} className="space-y-4">
       {sliderTitle && <h2 className={SECTION_TITLE_CLASS}>{sliderTitle}</h2>}
-      <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 sm:grid sm:grid-cols-2 md:grid-cols-3 sm:overflow-visible sm:pb-0">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {section.slides?.map((slide: any, sIdx: number) => {
           const captionText = resolveLocalizedText(slide.caption, currentLang, pageName);
           const slideHref = resolveLocalizedText(slide.slideUrl, currentLang);
           return (
             <div
               key={slide._key || `${key}-slide-${sIdx}`}
-              className={`${CARD_SURFACE_CLASS} min-w-[82%] sm:min-w-0 snap-center overflow-hidden group hover:-translate-y-1`}
+              className={`${CARD_SURFACE_CLASS} overflow-hidden group hover:-translate-y-1`}
             >
               <MediaFrame
                 imageUrl={slide.imageUrl}
@@ -1374,8 +1380,8 @@ function renderSliderSection(section: any, currentLang: SupportedLocale, formatU
                 wrapperClass="relative aspect-video w-full overflow-hidden"
               />
               {captionText && (
-                <div className="p-3.5 flex items-center justify-between bg-black">
-                  <span className="font-bold text-white text-sm sm:text-[15px]">{captionText}</span>
+                <div className="p-3.5 flex items-center justify-between bg-[#090e1a]">
+                  <p className="font-bold text-white text-sm sm:text-[15px] m-0">{captionText}</p>
                   {slideHref && (
                     <Link href={formatUrl(slideHref, '#')} title={captionText} aria-label={captionText} className="text-xs sm:text-sm text-sky-400 hover:underline font-bold">
                       View →
@@ -1409,7 +1415,7 @@ function renderGridCardsSection(
   return (
     <div key={key} className="space-y-5">
       {gridHeading && <h2 className={SECTION_TITLE_CLASS}>{gridHeading}</h2>}
-      <div className="flex overflow-x-auto snap-x snap-mandatory gap-5 pb-2 md:grid md:grid-cols-2 lg:grid-cols-3 md:overflow-visible md:pb-0">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {section.cards?.map((card: any, cIdx: number) => {
           const resolvedTitle = formatCleanDisplayTitle(
             resolveLocalizedText(card.linkedTitle, currentLang) ||
@@ -1439,7 +1445,7 @@ function renderGridCardsSection(
           return (
             <div
               key={cardKey}
-              className="min-w-[85%] md:min-w-0 snap-center bg-[#090e1a] border border-sky-400/20 rounded-[28px] overflow-hidden p-4 flex flex-col justify-between shadow-[0_14px_34px_rgba(2,6,23,0.75)] text-start relative group hover:border-sky-400/50 hover:-translate-y-1 transition-all duration-300"
+              className="bg-[#090e1a] border border-sky-400/20 rounded-[28px] overflow-hidden p-4 flex flex-col justify-between shadow-[0_14px_34px_rgba(2,6,23,0.75)] text-start relative group hover:border-sky-400/50 hover:-translate-y-1 transition-all duration-300"
             >
               <input type="checkbox" id={modalId} className="peer hidden" />
               <div>
@@ -1449,11 +1455,11 @@ function renderGridCardsSection(
                   title={resolvedTitle}
                   priority={!hasHeroImage && index === 0 && cIdx === 0}
                   sizes="(max-width: 640px) 520px, (max-width: 1024px) 50vw, 33vw"
-                  wrapperClass="relative aspect-[16/10] rounded-xl overflow-hidden mb-3.5 border border-white/10"
+                  wrapperClass="relative aspect-[16/10] rounded-2xl overflow-hidden mb-3.5 border border-white/10"
                   fadeBottom
                 />
 
-                <h3 className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</h3>
+                <p className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</p>
 
                 {displayPrice && (
                   <div className="flex items-baseline gap-1.5 mb-2.5">
@@ -1497,7 +1503,7 @@ function renderGridCardsSection(
                 <div className="hidden peer-checked:flex fixed inset-0 z-[99999] items-center justify-center p-4">
                   <label htmlFor={modalId} className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"></label>
                   <div className="relative z-10 bg-[#090e1a] border border-sky-500/35 rounded-3xl shadow-2xl p-6 w-80 text-white flex flex-col items-center text-center">
-                    <h3 className="text-base font-extrabold text-slate-100 mb-2">Select an app to open</h3>
+                    <p className="text-base font-extrabold text-slate-100 mb-2">Select an app to open</p>
                     <p className="text-xs text-slate-400 mb-6 leading-relaxed">Choose your preferred WhatsApp line to inquire directly.</p>
                     <div className="flex items-center justify-center gap-8 mb-6 w-full">
                       {WA_LINES.map((item) => {
@@ -1560,11 +1566,11 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
                   wrapperClass="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/10"
                 />
                 {!page.imageUrl && (
-                  <div className="w-full h-32 bg-black border border-white/10 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">
+                  <div className="w-full h-32 bg-[#090e1a] border border-white/10 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">
                     No Image Available
                   </div>
                 )}
-                <h3 className="text-lg font-extrabold text-white mb-1 group-hover:text-sky-400 transition-colors">{pageTitle}</h3>
+                <p className="text-lg font-extrabold text-white mb-1 group-hover:text-sky-400 transition-colors">{pageTitle}</p>
               </div>
               <div className="mt-3 flex items-center gap-2 text-sky-400 font-bold text-sm group-hover:translate-x-1 transition-transform">
                 <span>Explore More →</span>
