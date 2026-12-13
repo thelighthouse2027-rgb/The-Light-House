@@ -21,16 +21,16 @@ const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
 
 const CARD_SURFACE_CLASS =
-  'bg-[#090e1a] border border-white/15 rounded-2xl shadow-lg transition-all duration-500 hover:border-sky-400/50';
+  'bg-[#090e1a] border border-white/15 rounded-[28px] shadow-lg transition-all duration-500 hover:border-sky-400/50';
 const LONG_DESC_BOX_CLASS =
-  'bg-indigo-950/20 border border-indigo-400/25 rounded-2xl shadow-lg transition-all duration-500 hover:border-indigo-400/40';
+  'bg-indigo-950/20 border border-indigo-400/25 rounded-[28px] shadow-lg transition-all duration-500 hover:border-indigo-400/40';
 const BTN_PRIMARY_CLASS =
   'px-5 py-2.5 bg-gradient-to-r from-[#0284c7] to-[#2563eb] hover:from-[#0369a1] hover:to-[#1d4ed8] text-white font-extrabold rounded-xl transition-all duration-300 shadow text-sm cursor-pointer hover:scale-[1.02]';
 const SECTION_TITLE_CLASS = 'text-xl sm:text-2xl font-extrabold text-start text-white';
 const MINOR_TITLE_WORDS = new Set(['and', 'or', 'of', 'the', 'in', 'at', 'to', 'for', 'on', 'with']);
 
 const SIDEBAR_FORM_CLASS =
-  'bg-[#090e1a] border border-white/15 rounded-2xl p-3.5 shadow-xl space-y-2 text-sm text-white [&_form]:space-y-1.5 [&_label]:mb-0.5 [&_label]:text-xs [&_label]:font-bold [&_label]:text-slate-200 [&_span]:text-white [&_span]:font-bold [&_strong]:text-white [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-3 [&_input]:text-sm [&_select]:py-1.5 [&_select]:px-3 [&_select]:text-sm [&_textarea]:py-1 [&_textarea]:px-3 [&_textarea]:text-sm [&_textarea]:min-h-[46px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-sm [&_button[type="submit"]]:font-extrabold';
+  'bg-[#090e1a] border border-white/15 rounded-[28px] p-3.5 shadow-xl space-y-2 text-sm text-white [&_form]:space-y-1.5 [&_label]:mb-0.5 [&_label]:text-xs [&_label]:font-bold [&_label]:text-slate-200 [&_span]:text-white [&_span]:font-bold [&_strong]:text-white [&_strong]:font-black [&_input]:py-1.5 [&_input]:px-3 [&_input]:text-sm [&_select]:py-1.5 [&_select]:px-3 [&_select]:text-sm [&_textarea]:py-1 [&_textarea]:px-3 [&_textarea]:text-sm [&_textarea]:min-h-[46px] [&_button[type="submit"]]:py-2 [&_button[type="submit"]]:text-sm [&_button[type="submit"]]:font-extrabold';
 
 type UrlFormatter = (rawUrl: string | undefined, defaultSlug: string) => string;
 type PriceResolver = (card: any) => number | null;
@@ -536,7 +536,7 @@ function MediaFrame({
   sizes,
   wrapperClass,
   priority = false,
-  fadeBottom = false,
+  blendMode = 'none',
 }: {
   imageUrl?: string;
   videoUrl?: string;
@@ -545,24 +545,41 @@ function MediaFrame({
   sizes: string;
   wrapperClass: string;
   priority?: boolean;
-  fadeBottom?: boolean;
+  blendMode?: 'none' | 'cardBleed' | 'tripBlend';
 }) {
+  const renderOverlays = () => {
+    if (blendMode === 'cardBleed') {
+      return (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#090e1a]/30 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[#090e1a]/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#090e1a]/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/70 to-transparent" />
+        </>
+      );
+    }
+    if (blendMode === 'tripBlend') {
+      return (
+        <>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090e1a]/85 via-transparent to-[#090e1a]/20" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#090e1a]/35 via-transparent to-[#090e1a]/35" />
+        </>
+      );
+    }
+    return null;
+  };
+
   if (videoUrl) {
     return (
-      <div className={`${wrapperClass} shadow-[0_4px_12px_rgba(0,0,0,0.35)]`}>
+      <div className={wrapperClass}>
         <video src={videoUrl} autoPlay loop muted playsInline className="w-full h-full object-cover" />
-        {fadeBottom && (
-          <>
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#090e1a]/25 to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/65 to-transparent" />
-          </>
-        )}
+        {renderOverlays()}
       </div>
     );
   }
   if (imageUrl) {
     return (
-      <div className={`${wrapperClass} shadow-[0_4px_12px_rgba(0,0,0,0.35)]`}>
+      <div className={wrapperClass}>
         <Image
           src={imageUrl}
           alt={alt}
@@ -574,12 +591,7 @@ function MediaFrame({
           sizes={sizes}
           className="object-cover brightness-105 contrast-105 group-hover:scale-105 transition-transform duration-700 ease-out"
         />
-        {fadeBottom && (
-          <>
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-[#090e1a]/25 to-transparent" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/65 to-transparent" />
-          </>
-        )}
+        {renderOverlays()}
       </div>
     );
   }
@@ -922,13 +934,14 @@ export default async function ServiceDetailPage({
         </div>
       </header>
 
-      <div className="group mb-8 rounded-3xl overflow-hidden border border-white/15 bg-[#090e1a] shadow-[0_6px_18px_rgba(0,0,0,0.4)] transition-all duration-500 hover:border-sky-400/50">
+      <div className="group mb-8 rounded-[28px] overflow-hidden border border-white/15 bg-[#090e1a] shadow-[0_14px_34px_rgba(2,6,23,0.75)] transition-all duration-500 hover:border-sky-400/50">
         <MediaFrame
           imageUrl={pageData.mainCoverImageUrl}
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
           title={displayHeading}
           sizes="(max-width: 1024px) 100vw, 80vw"
           priority={!hasHeroImage && !hasCardsSection}
+          blendMode="tripBlend"
           wrapperClass="relative w-full h-[260px] sm:h-[380px] md:h-[460px] overflow-hidden"
         />
       </div>
@@ -1146,7 +1159,7 @@ function renderPricingBreakdown(includedContent: any, notIncludedContent: any, p
       )}
 
       {notIncludedItems.length > 0 && (
-        <div className="bg-[#090e1a] border border-red-500/25 rounded-2xl p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-red-400/45">
+        <div className="bg-[#090e1a] border border-red-500/25 rounded-[28px] p-5 sm:p-6 space-y-3 shadow-lg transition-all duration-500 hover:border-red-400/45">
           <h2 className="text-base sm:text-lg font-extrabold text-red-400">{excludedTitle}</h2>
           <div className="space-y-2.5">
             {notIncludedItems.map((item) => (
@@ -1277,7 +1290,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
       className={`${LONG_DESC_BOX_CLASS} overflow-hidden p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center`}
     >
       <div
-        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-white/15 bg-[#090e1a] ${
+        className={`group md:col-span-5 relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#090e1a] ${
           isImageLeft ? 'md:order-1' : 'md:order-2'
         }`}
       >
@@ -1287,6 +1300,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
           alt={`${sectionTitle} - ${BRAND_NAME}`}
           title={sectionTitle}
           sizes="(max-width: 768px) 100vw, 40vw"
+          blendMode="tripBlend"
           wrapperClass="relative w-full h-full"
         />
         {!videoUrl && !resolvedImage && (
@@ -1343,7 +1357,7 @@ function renderHeroSection(
           <PrimaryCtaLink href={heroBtnUrl} label={heroBtnText} className="inline-flex items-center gap-2 px-6 py-3" />
         </div>
       )}
-      <div className="group rounded-xl overflow-hidden mt-3 bg-[#090e1a] border border-white/15">
+      <div className="group rounded-2xl overflow-hidden mt-3 bg-[#090e1a]">
         <MediaFrame
           imageUrl={resolvedHeroImage}
           videoUrl={videoUrl}
@@ -1351,6 +1365,7 @@ function renderHeroSection(
           title={heroTitle}
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 60vw, 760px"
           priority={isPrimaryHero}
+          blendMode="tripBlend"
           wrapperClass="relative w-full h-[240px] sm:h-[340px] overflow-hidden"
         />
       </div>
@@ -1377,6 +1392,7 @@ function renderSliderSection(section: any, currentLang: SupportedLocale, formatU
                 alt={`${captionText} - ${BRAND_NAME}`}
                 title={captionText}
                 sizes="(max-width: 768px) 100vw, 33vw"
+                blendMode="tripBlend"
                 wrapperClass="relative aspect-video w-full overflow-hidden"
               />
               {captionText && (
@@ -1455,8 +1471,8 @@ function renderGridCardsSection(
                   title={resolvedTitle}
                   priority={!hasHeroImage && index === 0 && cIdx === 0}
                   sizes="(max-width: 640px) 520px, (max-width: 1024px) 50vw, 33vw"
-                  wrapperClass="relative aspect-[16/10] rounded-2xl overflow-hidden mb-3.5 border border-white/10"
-                  fadeBottom
+                  wrapperClass="relative -mx-4 -mt-4 aspect-[16/10] overflow-hidden mb-3"
+                  blendMode="cardBleed"
                 />
 
                 <p className="text-lg sm:text-xl font-extrabold text-white mb-2 leading-snug">{resolvedTitle}</p>
@@ -1563,10 +1579,11 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
                   alt={`${pageTitle} - ${BRAND_NAME}`}
                   title={pageTitle}
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  wrapperClass="relative aspect-video rounded-xl overflow-hidden mb-3 border border-white/10"
+                  blendMode="tripBlend"
+                  wrapperClass="relative aspect-video rounded-2xl overflow-hidden mb-3"
                 />
                 {!page.imageUrl && (
-                  <div className="w-full h-32 bg-[#090e1a] border border-white/10 rounded-xl mb-3 flex items-center justify-center text-slate-400 text-xs">
+                  <div className="w-full h-32 bg-[#090e1a] rounded-2xl mb-3 flex items-center justify-center text-slate-400 text-xs">
                     No Image Available
                   </div>
                 )}
