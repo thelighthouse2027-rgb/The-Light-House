@@ -941,10 +941,10 @@ export default async function ServiceDetailPage({
           imageUrl={pageData.mainCoverImageUrl}
           alt={`${displayHeading} - ${BRAND_NAME} Hurghada`}
           title={displayHeading}
-          sizes="(max-width: 1024px) 100vw, 80vw"
-          priority={!hasHeroImage && !hasCardsSection}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1200px"
+          priority
           blendMode="tripBlend"
-          wrapperClass="relative w-full h-[260px] sm:h-[380px] md:h-[460px] overflow-hidden"
+          wrapperClass="relative w-full h-[240px] sm:h-[360px] md:h-[440px] overflow-hidden"
         />
       </div>
 
@@ -1301,7 +1301,7 @@ function renderSplitSection(section: any, currentLang: SupportedLocale, formatUr
           videoUrl={videoUrl}
           alt={`${sectionTitle} - ${BRAND_NAME}`}
           title={sectionTitle}
-          sizes="(max-width: 768px) 100vw, 40vw"
+          sizes="(max-width: 768px) 100vw, 420px"
           blendMode="tripBlend"
           wrapperClass="relative w-full h-full"
         />
@@ -1353,7 +1353,7 @@ function renderHeroSection(
             videoUrl={videoUrl}
             alt={`${heroTitle} - ${BRAND_NAME} Hurghada`}
             title={heroTitle}
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 60vw, 760px"
+            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 85vw, 1100px"
             priority={isPrimaryHero}
             blendMode="tripBlend"
             wrapperClass="relative w-full h-[240px] sm:h-[340px] overflow-hidden"
@@ -1397,7 +1397,7 @@ function renderSliderSection(section: any, currentLang: SupportedLocale, formatU
                 imageUrl={slide.imageUrl}
                 alt={`${captionText} - ${BRAND_NAME}`}
                 title={captionText}
-                sizes="(max-width: 768px) 100vw, 33vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                 blendMode="tripBlend"
                 wrapperClass="relative aspect-video w-full overflow-hidden"
               />
@@ -1476,7 +1476,7 @@ function renderGridCardsSection(
                   alt={`${resolvedTitle} - ${BRAND_NAME} Hurghada`}
                   title={resolvedTitle}
                   priority={!hasHeroImage && index === 0 && cIdx === 0}
-                  sizes="(max-width: 640px) 520px, (max-width: 1024px) 50vw, 33vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                   wrapperClass="relative -mx-4 -mt-4 aspect-[16/10] overflow-hidden mb-3"
                   blendMode="cardBleed"
                 />
@@ -1584,7 +1584,7 @@ function renderInternalLinksSection(section: any, currentLang: SupportedLocale, 
                   imageUrl={page.imageUrl}
                   alt={`${pageTitle} - ${BRAND_NAME}`}
                   title={pageTitle}
-                  sizes="(max-width: 768px) 100vw, 33vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                   blendMode="tripBlend"
                   wrapperClass="relative aspect-video rounded-2xl overflow-hidden mb-3"
                 />
