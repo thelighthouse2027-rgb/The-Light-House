@@ -282,7 +282,7 @@ function makeProvider(lang: SupportedLocale) {
     logo: `${SITE_URL}/logo.png`,
     image: [DEFAULT_SERVICE_IMAGE, `${SITE_URL}/images/hero-bg.jpg`],
     telephone: `+${LIGHTHOUSE_WHATSAPP}`,
-    email: 'therighthouse2027@gmail.com',
+    email: 'thelighthouse2027@gmail.com',
     priceRange: '€€',
     paymentAccepted: 'Cash, Credit Card, Debit Card, NFC Mobile Payment',
     currenciesAccepted: 'EUR, USD, EGP',
