@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { client } from '@/sanity/lib/client';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -826,15 +827,7 @@ export default async function ServiceDetailPage({
   const pageData = await getFlexiblePage(slug, locale);
 
   if (!pageData) {
-    return (
-      <main className="min-h-screen pt-40 text-center text-white bg-black">
-        <h1 className="text-3xl font-bold mb-4">Service Not Found</h1>
-        <p className="text-slate-400 mb-6">Could not find service with slug: {slug}</p>
-        <Link href={`/${locale}`} title="Back to Home" aria-label="Back to Home" className="text-sky-400 underline">
-          Back to Home
-        </Link>
-      </main>
-    );
+    notFound();
   }
 
   const { currentLang, pageName, canonicalUrl: canonicalPageUrl } = buildRouteInfo(locale, slug, pageData);
