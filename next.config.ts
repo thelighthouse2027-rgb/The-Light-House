@@ -114,12 +114,12 @@ const nextConfig: NextConfig = {
 
       // 3. تحويل أي رابط قديم يخص features لصفحة الخدمات الرئيسية
       {
-        source: '/:locale(en|de|fr|pl)/features/:slug*',
+        source: '/:locale(en|de|fr|pl)/features/:path+',
         destination: '/:locale/services',
         permanent: true,
       },
       {
-        source: '/features/:slug*',
+        source: '/features/:path+',
         destination: '/en/services',
         permanent: true,
       },
