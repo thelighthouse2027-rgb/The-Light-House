@@ -19,6 +19,7 @@ const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'pl'] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 const LIGHTHOUSE_WHATSAPP = '201289562737';
 const SECONDARY_WHATSAPP = '201036930803';
+const DEFAULT_VIDEO_UPLOAD_DATE = '2026-12-10T00:00:00+02:00';
 
 const CARD_SURFACE_CLASS =
   'bg-[#090e1a] border border-white/15 rounded-[28px] shadow-lg transition-all duration-500 hover:border-sky-400/50';
@@ -207,6 +208,32 @@ function extractSlugFromPath(rawPath: string | undefined | null): string {
   } catch {
     return lastSeg.toLowerCase();
   }
+}
+
+function toAbsoluteUrl(rawUrl: string | undefined | null): string | null {
+  if (!rawUrl) return null;
+  const trimmed = String(rawUrl).trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) return trimmed;
+  const cleanPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return `${SITE_URL}${cleanPath}`;
+}
+
+function isDirectVideoUrl(url: string): boolean {
+  return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
+}
+
+function collectPageVideoUrls(sections: any[] | undefined): string[] {
+  if (!Array.isArray(sections)) return [];
+  const urls = new Set<string>();
+  for (const section of sections) {
+    const raw = section?.bgVideoUrl || section?.videoUrl;
+    const abs = toAbsoluteUrl(raw);
+    if (abs && isDirectVideoUrl(abs)) {
+      urls.add(abs);
+    }
+  }
+  return Array.from(urls);
 }
 
 function extractKeyPoints(content: any, maxPoints = 3): string[] {
@@ -743,6 +770,23 @@ function buildGraphItems(params: {
     },
   ];
 
+  const pageVideoUrls = collectPageVideoUrls(pageData.sections);
+  const videoThumbnail = toAbsoluteUrl(mainImage) || DEFAULT_SERVICE_IMAGE;
+  pageVideoUrls.forEach((videoUrl, vIdx) => {
+    graphItems.push({
+      '@type': 'VideoObject',
+      '@id': `${canonicalPageUrl}#video-${vIdx + 1}`,
+      name: `${pageName} — ${BRAND_NAME} Hurghada`,
+      description: `${plainShortDescription} (${BRAND_NAME} at Long Beach Resort, Hurghada, Red Sea — PADI #7181 & CDWS #101289).`,
+      thumbnailUrl: [videoThumbnail],
+      uploadDate: DEFAULT_VIDEO_UPLOAD_DATE,
+      contentUrl: videoUrl,
+      embedUrl: canonicalPageUrl,
+      inLanguage: currentLang,
+      publisher: { '@id': PROVIDER_ID },
+    });
+  });
+
   const validFaqs = Array.isArray(pageData.faqs)
     ? pageData.faqs.filter((item: any) => item?.question && item?.answer)
     : [];
@@ -842,7 +886,6 @@ export default async function ServiceDetailPage({
   const hasHeroImage = mainSections.some(
     (s: any) => s._type === 'heroSection' && (s.imageUrl || s.bgImageUrl)
   );
-  const hasCardsSection = mainSections.some((s: any) => s._type === 'gridCardsSection');
 
   const basePriceEur =
     typeof pageData.basePriceEur === 'number' && pageData.basePriceEur > 0 ? pageData.basePriceEur : null;
