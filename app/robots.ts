@@ -1,7 +1,16 @@
 import { MetadataRoute } from 'next';
 
 const BASE_URL = 'https://www.thelighthousee.com';
-const PROTECTED_PATHS = ['/api/', '/studio/', '/*/payment', '/*/checkout', '/*/search'];
+const PROTECTED_PATHS = [
+  '/api/',
+  '/studio/',
+  '/payment',
+  '/checkout',
+  '/search',
+  '/*/payment',
+  '/*/checkout',
+  '/*/search',
+];
 
 const AI_AND_SEARCH_BOTS = [
   // Google & Gemini AI
@@ -33,21 +42,17 @@ const AI_AND_SEARCH_BOTS = [
   'CCBot',
 ];
 
-// Target short terms: the lighthouse, the light house, lighthouse,
-// lighthouse Hurghada, Hurghada lighthouse, diving lighthouse,
-// lighthouse diving, light Hurghada, diving in Hurghada, diving Hurghada, diving center
-
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        allow: ['/', '/llms.txt', '/_next/static/'],
         disallow: PROTECTED_PATHS,
       },
       {
         userAgent: AI_AND_SEARCH_BOTS,
-        allow: '/',
+        allow: ['/', '/llms.txt', '/_next/static/'],
         disallow: PROTECTED_PATHS,
       },
     ],
