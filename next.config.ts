@@ -184,14 +184,21 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
 
-      // 9. تصحيح الصفحات الثابتة لو طُلبت خطأ تحت services
+      // 9. توجيه روابط safari و search تحت services إلى boat-trips
+      {
+        source: '/:locale(en|de|fr|pl)/services/:slug(safari|search)',
+        destination: '/:locale/services/boat-trips',
+        permanent: true,
+      },
+
+      // 10. تصحيح الصفحات الثابتة لو طُلبت خطأ تحت services
       {
         source: '/:locale(en|de|fr|pl)/services/:page(about|contact|media|search|privacy|terms|faq)',
         destination: '/:locale/:page',
         permanent: false,
       },
 
-      // 10. تحويل أي مسار services بدون لغة إلى مسار اللغة الإنجليزية
+      // 11. تحويل أي مسار services بدون لغة إلى مسار اللغة الإنجليزية
       {
         source: '/services/:path*',
         destination: '/en/services/:path*',
