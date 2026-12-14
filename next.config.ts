@@ -112,7 +112,55 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
 
-      // 3. تحويل أي رابط قديم يخص features لصفحة الخدمات الرئيسية
+      // 3. توجيه روابط السنوركلنج والجزر والرحلات البحرية القديمة إلى boat-trips
+      {
+        source: '/:locale(en|de|fr|pl)/:slug(coral-reefs|snorkeling|hurghada-giftun-islands|vip-dolphin)',
+        destination: '/:locale/services/boat-trips',
+        permanent: true,
+      },
+      {
+        source: '/:locale(en|de|fr|pl)/features/:slug(coral-reefs|snorkeling|hurghada-giftun-islands|vip-dolphin)',
+        destination: '/:locale/services/boat-trips',
+        permanent: true,
+      },
+
+      // 4. توجيه روابط التخصصات القديمة إلى specialties
+      {
+        source: '/:locale(en|de|fr|pl)/:slug(underwater-photography|night-diving|wreck-diving|underwater-navigator-specialty|peak-performance-buoyancy-specialty)',
+        destination: '/:locale/services/specialties',
+        permanent: true,
+      },
+      {
+        source: '/:locale(en|de|fr|pl)/features/:slug(underwater-photography|night-diving|wreck-diving|underwater-navigator-specialty|peak-performance-buoyancy-specialty)',
+        destination: '/:locale/services/specialties',
+        permanent: true,
+      },
+
+      // 5. توجيه روابط الكورسات القديمة إلى diving-courses
+      {
+        source: '/:locale(en|de|fr|pl)/:slug(padi-open-water-referral)',
+        destination: '/:locale/services/diving-courses',
+        permanent: true,
+      },
+      {
+        source: '/:locale(en|de|fr|pl)/features/:slug(padi-open-water-referral)',
+        destination: '/:locale/services/diving-courses',
+        permanent: true,
+      },
+
+      // 6. توجيه روابط الغطس اليومي والتجارب القديمة إلى daily-diving
+      {
+        source: '/:locale(en|de|fr|pl)/:slug(5-days-diving-10-dives|diving-experience)',
+        destination: '/:locale/services/daily-diving',
+        permanent: true,
+      },
+      {
+        source: '/:locale(en|de|fr|pl)/features/:slug(5-days-diving-10-dives|diving-experience)',
+        destination: '/:locale/services/daily-diving',
+        permanent: true,
+      },
+
+      // 7. أي رابط features قديم آخر يتوجه لصفحة الخدمات الرئيسية
       {
         source: '/:locale(en|de|fr|pl)/features/:path+',
         destination: '/:locale/services',
@@ -124,36 +172,26 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
 
-      // 4. تحويل روابط الخدمات المحذوفة أو غير المتاحة (مثل quad-or-buggy-tour) لصفحة الخدمات
+      // 8. تحويل الأنشطة غير المتاحة (مثل quad-or-buggy-tour) لصفحة الخدمات
       {
-        source:
-          '/:locale(en|de|fr|pl)/:slug(coral-reefs|underwater-photography|night-diving|diving-experience|wreck-diving|snorkeling|hurghada-giftun-islands|vip-dolphin|5-days-diving-10-dives|padi-open-water-referral|underwater-navigator-specialty|peak-performance-buoyancy-specialty|quad-or-buggy-tour)',
+        source: '/:locale(en|de|fr|pl)/:slug(quad-or-buggy-tour)',
         destination: '/:locale/services',
         permanent: true,
       },
       {
-        source:
-          '/:locale(en|de|fr|pl)/services/:slug(quad-or-buggy-tour)',
+        source: '/:locale(en|de|fr|pl)/services/:slug(quad-or-buggy-tour)',
         destination: '/:locale/services',
         permanent: true,
       },
 
-      // 5. تصحيح الصفحات الثابتة لو طُلبت خطأ تحت services
+      // 9. تصحيح الصفحات الثابتة لو طُلبت خطأ تحت services
       {
         source: '/:locale(en|de|fr|pl)/services/:page(about|contact|media|search|privacy|terms|faq)',
         destination: '/:locale/:page',
         permanent: false,
       },
 
-      // 6. تحويل أي رابط خدمة مباشر قديم إلى مساره الحالي تحت services
-      {
-        source:
-          '/:locale(en|de|fr|pl)/:slug((?!services$|about$|contact$|media$|search$|privacy$|terms$|faq$|studio$|api$|_next$|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$)[^/]+)',
-        destination: '/:locale/services/:slug',
-        permanent: true,
-      },
-
-      // 7. تحويل أي مسار services بدون لغة إلى مسار اللغة الإنجليزية
+      // 10. تحويل أي مسار services بدون لغة إلى مسار اللغة الإنجليزية
       {
         source: '/services/:path*',
         destination: '/en/services/:path*',
