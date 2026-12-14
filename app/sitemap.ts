@@ -10,17 +10,6 @@ const STATIC_LAST_MOD = new Date('2026-12-10');
 
 export const revalidate = 3600;
 
-const SITEMAP_ENTITY_PROFILES = [
-  'https://maps.app.goo.gl/gzKJCPirGvcorPrT7',
-  'https://g.page/r/Ce5BwiKcBEpPEBM/review',
-  'https://www.padi.com/dive-center/egypt/the-lighthouse-diving-center/',
-  'https://www.cdws.travel/members/safari-boats/hurghada/thelighthouse/7181',
-  'https://www.tripadvisor.com/Attraction_Review-g27118717-d34863356-Reviews-The_Light_House_Diving_Center-Hurghada_1_Hurghada_Red_Sea_and_Sinai.html',
-  'https://www.facebook.com/profile.php?id=61594850792813',
-  'https://www.instagram.com/thelighthouse_hurghada/',
-  'https://www.tiktok.com/@thelighthouse_hurghada',
-];
-
 const LOCALE_GEO_CONTEXT: Record<LocaleCode, string> = {
   en: 'Diving in Hurghada at The Light House Diving Center (PADI #7181, CDWS #101289), Long Beach Resort, Hurghada, Red Sea, Egypt.',
   de: 'Tauchen in Hurghada bei The Light House Diving Center (PADI #7181, CDWS #101289), Long Beach Resort, Hurghada, Rotes Meer.',
@@ -202,13 +191,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.8,
       media: globalMedia,
-    },
-    {
-      path: '/search',
-      label: 'Explore Diving Packages & Courses in Hurghada',
-      changeFrequency: 'weekly',
-      priority: 0.75,
-      media: ['/diving.webp'],
     },
     {
       path: '/privacy',
