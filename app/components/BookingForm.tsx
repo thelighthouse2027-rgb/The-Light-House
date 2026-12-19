@@ -92,7 +92,7 @@ export default function BookingForm({
       notes: notes || '',
     });
 
-    router.push(`/${locale}/checkout?${queryParams.toString()}`);
+    router.push(`/${locale}/services/checkout?${queryParams.toString()}`);
   };
 
   return (
